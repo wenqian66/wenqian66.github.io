@@ -1,0 +1,59 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description?: string;
+  wide?: boolean;
+}
+
+const { title, description = "Projects and small engineering tools.", wide = false } = Astro.props;
+const path = Astro.url.pathname;
+const nav = [
+  { href: "/", label: "Home" },
+  { href: "/projects/", label: "Projects" },
+  { href: "/tools/fit-calculator/", label: "Fit Calculator" },
+  { href: "/about/", label: "About" },
+];
+const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+  </head>
+  <body class="min-h-screen bg-canvas text-ink">
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:rounded focus:bg-panel focus:px-3 focus:py-2">
+      Skip to content
+    </a>
+    <header class="border-b border-line bg-panel">
+      <nav class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-4 sm:px-6" aria-label="Main">
+        <a href="/" class="mr-auto text-[15px] font-semibold tracking-tight">Projects &amp; Tools</a>
+        {nav.map((item) => (
+          <a
+            href={item.href}
+            class:list={[
+              "text-sm transition-colors",
+              isActive(item.href) ? "font-medium text-ink" : "text-muted hover:text-ink",
+            ]}
+            aria-current={isActive(item.href) ? "page" : undefined}
+          >
+            {item.label}
+          </a>
+        ))}
+      </nav>
+    </header>
+    <main id="main" class:list={["mx-auto px-4 py-10 sm:px-6", wide ? "max-w-6xl" : "max-w-3xl"]}>
+      <slot />
+    </main>
+    <footer class="border-t border-line">
+      <div class="mx-auto max-w-6xl px-4 py-6 text-xs text-muted sm:px-6">
+        Local preview build. Nothing on this site is a deployment or measured GPU result unless stated.
+      </div>
+    </footer>
+  </body>
+</html>

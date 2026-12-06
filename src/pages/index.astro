@@ -1,0 +1,31 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="Projects & Tools" description="Engineering projects and small tools, starting with a GPU memory Fit Calculator.">
+  <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">Projects &amp; Tools</h1>
+  <p class="mt-4 text-lg text-muted">
+    Engineering projects presented through things you can use. Each page leads with a working interface and
+    explains the decisions behind it.
+  </p>
+
+  <section class="mt-10">
+    <h2 class="text-sm font-semibold uppercase tracking-wide text-muted">Featured</h2>
+    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+      <a href="/tools/fit-calculator/" class="group rounded-lg border border-line bg-panel p-5 hover:border-accent">
+        <p class="text-xs font-medium uppercase tracking-wide text-accent">Tool</p>
+        <p class="mt-1 text-lg font-semibold group-hover:text-accent">Fit Calculator</p>
+        <p class="mt-1 text-sm text-muted">
+          Estimate GPU memory for a model serving configuration, with unknown components shown as unknown.
+        </p>
+      </a>
+      <a href="/projects/ai-infra/" class="group rounded-lg border border-line bg-panel p-5 hover:border-accent">
+        <p class="text-xs font-medium uppercase tracking-wide text-accent">Project</p>
+        <p class="mt-1 text-lg font-semibold group-hover:text-accent">AI Inference Deployment Agent</p>
+        <p class="mt-1 text-sm text-muted">
+          Planning and deploying LLM inference workloads with explicit memory coverage and human approval.
+        </p>
+      </a>
+    </div>
+  </section>
+</BaseLayout>

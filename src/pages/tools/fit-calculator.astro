@@ -1,0 +1,39 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import FitCalculator from "../../components/FitCalculator";
+---
+
+<BaseLayout
+  title="Fit Calculator"
+  description="Estimate GPU memory for a model serving configuration, with modeled components and missing coverage shown separately."
+  wide
+>
+  <header class="mb-8 max-w-3xl">
+    <p class="text-sm text-muted"><a href="/projects/ai-infra/" class="hover:text-ink">AI Inference Deployment Agent</a> / Tool</p>
+    <h1 class="mt-1 text-3xl font-semibold tracking-tight">Fit Calculator</h1>
+    <p class="mt-2 text-muted">Estimate GPU memory for a model serving configuration.</p>
+  </header>
+  <FitCalculator client:load />
+  <section class="mt-10 max-w-3xl text-sm text-muted">
+    <h2 class="text-base font-semibold text-ink">About these numbers</h2>
+    <p class="mt-2">
+      The calculator runs the deployment agent's existing Python memory estimator on a CPU server. Enter a
+      Hugging Face model: the service pins its revision to a commit, reads its config and safetensors headers
+      (never the weights), and runs the same estimator the agent uses. It does not start a GPU, call a language
+      model, or look at any cluster.
+    </p>
+    <p class="mt-2">
+      Public models are read without credentials. For a gated or private model, add a Hugging Face token with
+      read access to it (for gated models, accept the model's terms or get access approval on Hugging Face
+      first). The token is sent to this calculator's backend only to read that repository's metadata; it is
+      not stored, and requests that use it bypass the service's shared caches.
+    </p>
+    <p class="mt-2">
+      Being able to read a repository does not make the model supported. GGUF or PyTorch-only checkpoints,
+      multimodal and encoder-decoder models, Mamba-style state layers, mixed KV page layouts, and quantization
+      methods the pinned vLLM version does not register are refused with a specific reason, with or without a
+      token. Supported models still get partial results: CUDA graph memory and several runtime buffers are not
+      modeled for this profile, and the calculator says so instead of counting them as zero.
+    </p>
+  </section>
+</BaseLayout>
