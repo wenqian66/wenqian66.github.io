@@ -1,13 +1,13 @@
-// @ts-check
 import { defineConfig } from "astro/config";
 import react from "@astrojs/react";
 import tailwindcss from "@tailwindcss/vite";
 
-// Static site. The Fit Calculator calls a separate FastAPI service whose
-// base URL is PUBLIC_FIT_API_BASE (see .env.example).
 export default defineConfig({
+  site: "https://wenqian66.github.io",
   output: "static",
   trailingSlash: "always",
   integrations: [react()],
-  vite: { plugins: [tailwindcss()] },
+  vite: {
+    plugins: [tailwindcss()],
+  },
 });
