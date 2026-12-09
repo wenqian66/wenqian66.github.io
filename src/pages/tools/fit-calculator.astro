@@ -1,10 +1,9 @@
 ---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import FitCalculator from "../../components/FitCalculator";
 const fitApiConfigured =
   import.meta.env.DEV ||
   Boolean(import.meta.env.PUBLIC_FIT_API_BASE);
-
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import FitCalculator from "../../components/FitCalculator";
 ---
 
 <BaseLayout
@@ -46,7 +45,7 @@ import FitCalculator from "../../components/FitCalculator";
   )
 }
   <section class="mt-10 max-w-3xl text-sm text-muted">
-    <h2 class="text-base font-semibold text-ink">About these numbers</h2>
+    <h2 class="text-base font-semibold text-ink">What the estimator does</h2>
     <p class="mt-2">
       The calculator runs the deployment agent's existing Python memory estimator on a CPU server. Enter a
       Hugging Face model: the service pins its revision to a commit, reads its config and safetensors headers
