@@ -236,7 +236,7 @@ export default function WeightsView({ data }: { data: EstimateResponse }) {
         )}
         {notModeled.length > 0 && (
           <div className="rounded border border-warn/40 bg-warn-soft px-3 py-2">
-            <p className="font-medium text-warn">Not modeled, so not included</p>
+            <p className="font-medium text-warn">Not modeled or retained through fallback</p>
             <ul className="mt-1 space-y-1">
               {notModeled.map(([name, step]) => (
                 <li key={name}>

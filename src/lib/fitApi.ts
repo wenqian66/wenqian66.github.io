@@ -122,6 +122,16 @@ export interface ModelInfo {
     };
   };
   support?: { status: "supported" };
+  /**
+   * Text-only deployment of a multimodal checkpoint (vLLM --language-model-only).
+   * These fields are absent for text models.
+   */
+  deployment_mode?: "language_model_only";
+  multimodal_inputs_enabled?: false;
+  /** Weights count every checkpoint tensor, multimodal towers included. */
+  weight_scope?: "full_checkpoint_conservative";
+  engine_flags?: string[];
+  deployment_mode_evidence?: Record<string, unknown>;
   /** Present on a resolve response. */
   settings?: SettingOptions;
 }
@@ -433,6 +443,50 @@ export interface MoeBackendRecord {
   resolved: boolean;
 }
 
+/** Operation an entry resolves (core `OperationIdentity`). */
+export interface BackendOperationIdentity {
+  /** "attention", "linear", "moe" or "ssm". */
+  branch: string;
+  /** Attention group id, layer index, module path or layer-range group. */
+  group_or_layer: string;
+  module: string;
+  /** "prefill", "decode" or "both". */
+  phase: string;
+  execution_stage: string | null;
+}
+
+/**
+ * One backend selection the estimator made (core `BackendResolutionEntry`,
+ * fit/v1 `explanation.backend_resolution.*[]`), passed through unchanged.
+ */
+export interface BackendResolutionEntry {
+  identity: BackendOperationIdentity;
+  /** "resolved", "conditional", "unresolved", "unsupported" or "not_applicable". */
+  status: string;
+  backend_class: string | null;
+  /** Producer-specific trace items, e.g. [candidate, verdict, reason]. */
+  candidates_tried: unknown[] | null;
+  source_ref: string | null;
+  /** A list of [description, bytes_or_formula, owner] items, or named effects (MoE). */
+  storage_effects: unknown[] | Record<string, unknown> | null;
+  uncovered_items: string[] | null;
+  condition: string | null;
+  fallback_backend: string | null;
+  operation_fields: Record<string, unknown> | null;
+}
+
+/** Each key is null when the estimator recorded no entries for that branch. */
+export interface BackendResolution {
+  /** One entry per attention group and phase. */
+  attention: BackendResolutionEntry[] | null;
+  /** One entry per linear module. */
+  linear: BackendResolutionEntry[] | null;
+  /** One entry per MoE layer group. */
+  moe: BackendResolutionEntry[] | null;
+  /** One entry per recurrent layer group, phase and module. */
+  ssm: BackendResolutionEntry[] | null;
+}
+
 /** Quantization provenance; every key may be absent in older responses. */
 export interface QuantizationInfo {
   method?: string | null;
@@ -476,6 +530,10 @@ export interface GuardInfo {
 export interface Explanation {
   /** Absent in responses from services before this field was added. */
   backends?: { attention?: AttentionBackendRecord | null; moe?: MoeBackendRecord | null } | null;
+  /** The estimator's actual backend selections; absent in older responses. */
+  backend_resolution?: BackendResolution;
+  /** Where the KV estimate's inputs came from (e.g. "adapter_calculated"); absent in older responses. */
+  kv_input_source?: string | null;
   weights: {
     path: WeightPath;
     path_description: string | null;

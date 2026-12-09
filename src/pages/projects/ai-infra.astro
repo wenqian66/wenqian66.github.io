@@ -1,86 +1,14 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import PipelineSteps from "../../components/PipelineSteps";
-
-const steps = [
-  {
-    title: "Resolve the model",
-    summary: "Request to checked fields",
-    detail:
-      "A natural-language request is turned into structured fields by a language model, then checked deterministically against the model's pinned Hugging Face configuration before anything else uses it.",
-  },
-  {
-    title: "Check fit",
-    summary: "Format, hardware, memory",
-    detail:
-      "Candidate engines are filtered by artifact format and hardware. For vLLM, GPU memory is estimated as five components with explicit coverage, so unknown parts stay unknown instead of becoming zero.",
-  },
-  {
-    title: "Choose the engine",
-    summary: "Constraint, user, or measured",
-    detail:
-      "The engine is fixed by a hard constraint, chosen by the user, or picked from measured benchmark results after an approval gate. It is not guessed from the model name alone.",
-  },
-  {
-    title: "Validate engine arguments",
-    summary: "Cited, then checked",
-    detail:
-      "Extra launch flags proposed by a language model are accepted only when they cite the supplied engine and model documentation and pass deterministic validation; otherwise the plan is held for review.",
-  },
-  {
-    title: "Approve the configuration",
-    summary: "Rendered, inspected, approved",
-    detail:
-      "Generated Helm values are rendered and inspected against the local chart. Deployment requires explicit human approval.",
-  },
-  {
-    title: "Verify the deployment",
-    summary: "Ready only after checks",
-    detail:
-      "After installation, the release is checked for readiness and a bounded functional request before it is reported as ready. A plan that was only prepared is reported as a plan, not a deployment.",
-  },
-];
+import DeploymentWalkthrough from "../../components/DeploymentWalkthrough";
 ---
 
 <BaseLayout
   title="AI Inference Deployment Agent"
   description="A planning and deployment agent for LLM inference workloads, with a public GPU memory calculator built from its estimator."
+  wide
 >
   <p class="text-sm text-muted"><a href="/projects/" class="hover:text-ink">Projects</a> / AI Infra</p>
   <h1 class="mt-1 text-3xl font-semibold tracking-tight">AI Inference Deployment Agent</h1>
-  <p class="mt-3 text-lg text-muted">
-    An agent that plans LLM inference deployments on a shared GPU cluster: it checks model requirements, estimates GPU
-    memory, chooses an engine, and validates the launch configuration before a human approves it.
-  </p>
-
-  <div class="mt-6 rounded-lg border border-line bg-panel p-4">
-    <p class="font-medium">Try the Fit Calculator</p>
-    <p class="mt-1 text-sm text-muted">
-      The agent's memory estimator for public Hugging Face models on one GPU and engine profile. Unknown parts stay
-      unknown.
-    </p>
-    <a
-      href="/tools/fit-calculator/"
-      class="mt-3 inline-flex items-center gap-2 rounded bg-accent px-4 py-2.5 text-sm font-medium text-white hover:opacity-90"
-    >
-      Open Fit Calculator <span aria-hidden="true">→</span>
-    </a>
-  </div>
-
-  <section class="mt-10">
-    <h2 class="text-xl font-semibold">How the agent works</h2>
-    <p class="mt-1 text-sm text-muted">The website does not run any of these deployment steps.</p>
-    <div class="mt-4">
-      <PipelineSteps client:visible steps={steps} />
-    </div>
-  </section>
-
-  <section class="mt-10">
-    <h2 class="text-xl font-semibold">What is and is not claimed</h2>
-    <ul class="mt-3 list-disc space-y-1.5 pl-5 text-sm text-muted">
-      <li>The calculator runs the estimator's formulas only. Its figures are not GPU measurements.</li>
-      <li>One engine version and one GPU profile, single GPU. Models are limited to what the estimator supports for that profile.</li>
-      <li>No accuracy percentage is claimed. Comparing estimates with measurements needs matching boundaries and configurations, which this release does not include.</li>
-    </ul>
-  </section>
+  <div class="mt-6"><DeploymentWalkthrough client:load /></div>
 </BaseLayout>

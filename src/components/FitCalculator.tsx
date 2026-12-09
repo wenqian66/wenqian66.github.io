@@ -577,7 +577,7 @@ export default function FitCalculator() {
             disabled={loading || modelLoading || (!loadedModel && !values.model_id.trim())}
             className="min-h-10 rounded bg-accent px-4 text-sm font-medium text-white hover:opacity-90 disabled:opacity-60"
           >
-            {loading ? "Estimating…" : modelLoading ? "Loading…" : !loadedModel ? "Load model" : result ? "Recalculate" : "Estimate"}
+            {loading ? "Estimating…" : modelLoading ? "Loading metadata…" : !loadedModel ? "Load model metadata" : result ? "Recalculate memory" : "Calculate memory"}
           </button>
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
@@ -588,7 +588,7 @@ export default function FitCalculator() {
               onClick={() => loadModel(values.model_id, values.revision)}
               className="min-h-8 text-accent underline underline-offset-2 disabled:opacity-60"
             >
-              Reload model
+              Load model metadata
             </button>
           )}
           {profile.examples.map((example) => (
@@ -682,7 +682,14 @@ export default function FitCalculator() {
               </div>
             }
           />
-          {loadedModel && <ModelCard model={loadedModel} />}
+          {loadedModel && (
+            <ModelCard
+              model={loadedModel}
+              weights={result && result.data.model.model_id === loadedModel.model_id && result.data.model.revision === loadedModel.revision
+                ? result.data.explanation.weights
+                : null}
+            />
+          )}
         </div>
         {kvResetNote && (
           <p role="status" className="mt-2 text-xs text-warn">

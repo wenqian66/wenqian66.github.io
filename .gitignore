@@ -3,3 +3,4 @@ dist/
 .astro/
 .DS_Store
 *.pre-display-v2.bak
+.env

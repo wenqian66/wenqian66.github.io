@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import type { RecurrentState, RecurrentStateEvidence, RecurrentStateGroup } from "../../lib/fitApi";
-import { formatBytes, formatInt, humanize } from "../../lib/format";
+import { displayValue, formatBytes, formatInt, humanize } from "../../lib/format";
 import { CardRow, type CardSpec } from "./CalcCards";
 
 /*
@@ -22,6 +22,18 @@ const ROLE_LABEL: Record<string, string> = {
   precondition_enforced: "Precondition, enforced",
   precondition_annotated: "Precondition, annotated",
 };
+
+/**
+ * A condition's returned value as text: booleans and strings literally (false
+ * stays "false", "" stays visible), numbers formatted, arrays and objects
+ * field by field.
+ */
+const conditionValueText = (value: unknown): string =>
+  typeof value === "boolean"
+    ? String(value)
+    : typeof value === "string"
+      ? value === "" ? '""' : value
+      : displayValue(value);
 
 const GROUP_LABEL: Record<string, string> = {
   linear_attention: "Gated DeltaNet",
@@ -75,6 +87,11 @@ export function RecurrentEvidence({ evidence }: { evidence: RecurrentStateEviden
                   <span>
                     <span className="sr-only">{item.holds ? "Holds: " : "Does not hold: "}</span>
                     {item.condition}
+                    {item.value !== null && item.value !== undefined && (
+                      <span className="ml-1.5 text-muted">
+                        value: <span className="font-mono text-ink">{conditionValueText(item.value)}</span>
+                      </span>
+                    )}
                     {item.role && (
                       <span className="ml-1.5 rounded bg-warn/10 px-1 py-px text-[10px] font-medium uppercase tracking-wide text-muted">
                         {ROLE_LABEL[item.role] ?? humanize(item.role)}

@@ -55,6 +55,20 @@ export const STEP_STATUS_LABELS: Record<string, string> = {
   not_modeled: "Not modeled",
 };
 
+/** Human-facing names for weight estimator methods; raw ids remain available as provenance. */
+export const WEIGHT_ESTIMATOR_LABELS: Record<string, string> = {
+  per_tensor_unquantized_tp1_estimate: "Per-tensor runtime estimate · unquantized · TP=1",
+  runtime_weight_estimate_marlin_mxfp4: "MXFP4 Marlin expert-layout estimate",
+};
+
+export function weightEstimatorLabel(method: string, path?: string): string {
+  if (WEIGHT_ESTIMATOR_LABELS[method]) return WEIGHT_ESTIMATOR_LABELS[method];
+  if (path === "unquantized_per_tensor") return "Per-tensor runtime estimate · unquantized";
+  if (path === "quantized_per_tensor") return "Per-layer quantized runtime estimate";
+  if (path === "checkpoint_bytes") return "Checkpoint-baseline weight estimate";
+  return humanize(method);
+}
+
 /** Short label for a component, without the long service label. */
 export function shortLabel(component: Component): string {
   return component.key === "activation"
@@ -136,11 +150,12 @@ export function attentionSourceLabel(record: AttentionBackendRecord | null | und
 }
 
 /**
- * The resolver's status "not_required": this estimate needs no attention
- * backend choice. It says nothing about which backend the engine picks at
- * runtime, so it is never shown as "none selected" or "not resolved".
+ * The KV resolver's status "not_required": its KV dtype support check is not
+ * needed for this KV dtype. It says nothing about which attention backend the
+ * estimator or the engine uses (explanation.backend_resolution.attention), so
+ * it is never shown as "none selected", "not resolved" or "not needed".
  */
-export const ATTENTION_NOT_REQUIRED = "Selection not required for this estimate";
+export const ATTENTION_NOT_REQUIRED = "KV dtype support check: not required";
 export function attentionSelectionNotRequired(record: AttentionBackendRecord | null | undefined): boolean {
   return Boolean(record) && record!.value === null && record!.status === "not_required";
 }

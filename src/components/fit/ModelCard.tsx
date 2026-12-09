@@ -1,6 +1,8 @@
-import type { ModelInfo } from "../../lib/fitApi";
+import type { EstimateResponse, ModelInfo } from "../../lib/fitApi";
 import { formatBytes, formatInt } from "../../lib/format";
+import { weightEstimatorLabel } from "../../lib/presentation";
 import Disclosure from "./Disclosure";
+import TextOnlyNote from "./TextOnlyNote";
 
 export const WEIGHT_PATH_LABELS: Record<ModelInfo["weight_path"], string> = {
   unquantized_per_tensor: "Per-tensor (unquantized)",
@@ -11,7 +13,8 @@ export const WEIGHT_PATH_LABELS: Record<ModelInfo["weight_path"], string> = {
 };
 
 /** Compact summary of the loaded model, with the full facts on demand. */
-export default function ModelCard({ model }: { model: ModelInfo }) {
+export default function ModelCard({ model, weights = null }: { model: ModelInfo; weights?: EstimateResponse["explanation"]["weights"] | null }) {
+  const pathLabel = weights ? weightEstimatorLabel(weights.method, weights.path) : WEIGHT_PATH_LABELS[model.weight_path];
   const rows: [string, string][] = [
     ["Pinned commit", model.revision],
     ["Requested revision", model.requested_revision],
@@ -25,7 +28,7 @@ export default function ModelCard({ model }: { model: ModelInfo }) {
       )} tensors`,
     ],
     ["Max context", `${formatInt(model.context_limit)} tokens`],
-    ["Weight path", WEIGHT_PATH_LABELS[model.weight_path]],
+    ["Weight path", pathLabel],
   ];
   return (
     <div className="rounded border border-line bg-canvas/60 p-3">
@@ -37,6 +40,15 @@ export default function ModelCard({ model }: { model: ModelInfo }) {
         {model.requested_revision !== model.revision && <> (from “{model.requested_revision}”)</>} ·{" "}
         {formatBytes(model.checkpoint.total_bytes)} checkpoint · {formatInt(model.context_limit)} max context
       </p>
+      <TextOnlyNote model={model} />
+      <p className="mt-2 text-xs leading-relaxed text-muted">
+        <span className="font-medium text-ink">Metadata provenance:</span>{" "}
+        Pinned revision → model config → {model.checkpoint.shard_count} safetensors file{model.checkpoint.shard_count === 1 ? "" : "s"} →{" "}
+        {formatInt(model.checkpoint.tensor_count)} tensor headers → {pathLabel}
+      </p>
+      {weights?.method === "runtime_weight_estimate_marlin_mxfp4" && (
+        <p className="mt-1 text-xs text-muted">Non-expert checkpoint baseline plus padded runtime expert layout.</p>
+      )}
       <div className="mt-1">
         <Disclosure level="inline" title="Model details">
           <dl className="space-y-0.5 text-xs">
@@ -47,6 +59,11 @@ export default function ModelCard({ model }: { model: ModelInfo }) {
               </div>
             ))}
           </dl>
+          {weights && (
+            <p className="mt-2 break-all text-[11px] text-muted">
+              Estimator identifier: <span className="font-mono">{weights.method}</span>
+            </p>
+          )}
         </Disclosure>
         {model.structure && model.structure.variants.length > 0 && (
           <Disclosure level="inline" title="Layer architecture">
