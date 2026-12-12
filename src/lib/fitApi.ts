@@ -632,6 +632,33 @@ export interface EstimateRequest {
   runtime_dtype?: string;
   kv_cache_dtype?: string;
   max_num_batched_tokens?: number;
+  vllm_batch_invariant?: "default" | "enabled" | "disabled";
+  vllm_marlin_input_dtype?: "default" | "int8" | "fp8";
+  vllm_disabled_kernels?: string;
+}
+
+export interface BackendEnvironmentSelections {
+  vllm_batch_invariant: "default" | "enabled" | "disabled";
+  vllm_marlin_input_dtype: "default" | "int8" | "fp8";
+  vllm_disabled_kernels: string;
+}
+
+/** Request fields for the website's selected vLLM environment scenario. */
+export function backendEnvironmentRequestFields(
+  values: BackendEnvironmentSelections,
+): Pick<
+  EstimateRequest,
+  "vllm_batch_invariant" | "vllm_marlin_input_dtype" | "vllm_disabled_kernels"
+> {
+  const kernels = values.vllm_disabled_kernels
+    .split(",")
+    .map((item) => item.trim())
+    .join(",");
+  return {
+    vllm_batch_invariant: values.vllm_batch_invariant,
+    vllm_marlin_input_dtype: values.vllm_marlin_input_dtype,
+    ...(kernels ? { vllm_disabled_kernels: kernels } : {}),
+  };
 }
 
 export class ApiError extends Error {

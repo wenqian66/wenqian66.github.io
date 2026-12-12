@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import {
   ApiError,
   checkedToken,
+  backendEnvironmentRequestFields,
   fetchProfile,
   postEstimate,
   resolveModel,
@@ -22,7 +23,7 @@ import { Playground, ResultSummary } from "./fit/ResultPanel";
 const MODEL_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,95}\/[A-Za-z0-9][A-Za-z0-9._-]{0,95}$/;
 const REVISION = /^[A-Za-z0-9][A-Za-z0-9._/-]{0,127}$/;
 
-interface FormValues {
+export interface FormValues {
   model_id: string;
   revision: string;
   available_vram_gib: string;
@@ -32,6 +33,9 @@ interface FormValues {
   runtime_dtype: string;
   kv_cache_dtype: string;
   max_num_batched_tokens: string;
+  vllm_batch_invariant: "default" | "enabled" | "disabled";
+  vllm_marlin_input_dtype: "default" | "int8" | "fp8";
+  vllm_disabled_kernels: string;
 }
 
 type FieldErrors = Partial<Record<keyof FormValues, string>>;
@@ -105,7 +109,21 @@ function validateRun(values: FormValues, profile: Profile, model: ModelInfo): Fi
       errors.kv_cache_dtype = `Not available with runtime dtype ${runtime} for this model.`;
     }
   }
+  if (values.vllm_batch_invariant === "enabled") {
+    errors.vllm_batch_invariant = "Batch-invariant mode requires compute capability 9.0 or newer and is unavailable on this A100 profile.";
+  }
+  if (values.vllm_disabled_kernels.trim()) {
+    const kernel = /^[A-Za-z_][A-Za-z0-9_.]*$/;
+    const entries = values.vllm_disabled_kernels.split(",").map((item) => item.trim());
+    if (entries.some((item) => !kernel.test(item))) {
+      errors.vllm_disabled_kernels = "Enter comma-separated kernel class names.";
+    }
+  }
   return errors;
+}
+
+export function isSubmittedFormStale(current: FormValues, submitted: FormValues): boolean {
+  return (Object.keys(current) as (keyof FormValues)[]).some((key) => current[key] !== submitted[key]);
 }
 
 function Field({
@@ -191,6 +209,9 @@ export default function FitCalculator() {
     runtime_dtype: "",
     kv_cache_dtype: "",
     max_num_batched_tokens: "",
+    vllm_batch_invariant: "default",
+    vllm_marlin_input_dtype: "default",
+    vllm_disabled_kernels: "",
   });
   const [contextTouched, setContextTouched] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -352,8 +373,7 @@ export default function FitCalculator() {
   const stale = useMemo(
     () =>
       result !== null &&
-      ((Object.keys(values) as (keyof FormValues)[]).some((key) => values[key] !== result.submitted[key]) ||
-        !loadedModel),
+      (isSubmittedFormStale(values, result.submitted) || !loadedModel),
     [result, values, loadedModel],
   );
 
@@ -386,6 +406,7 @@ export default function FitCalculator() {
       ...(submitted.max_num_batched_tokens.trim()
         ? { max_num_batched_tokens: Number(submitted.max_num_batched_tokens) }
         : {}),
+      ...backendEnvironmentRequestFields(submitted),
     };
     const token = tokenForRequest();
     if (token === null) return;
@@ -457,7 +478,16 @@ export default function FitCalculator() {
       ? result.data.resolved_inputs
       : null;
 
-  const changeAdvanced = (key: "runtime_dtype" | "kv_cache_dtype" | "max_num_batched_tokens", value: string) => {
+  const changeAdvanced = (
+    key:
+      | "runtime_dtype"
+      | "kv_cache_dtype"
+      | "max_num_batched_tokens"
+      | "vllm_batch_invariant"
+      | "vllm_marlin_input_dtype"
+      | "vllm_disabled_kernels",
+    value: string,
+  ) => {
     update(key)(value);
     if (key !== "runtime_dtype") {
       setKvResetNote(null);
@@ -647,6 +677,9 @@ export default function FitCalculator() {
               runtime_dtype: values.runtime_dtype,
               kv_cache_dtype: values.kv_cache_dtype,
               max_num_batched_tokens: values.max_num_batched_tokens,
+              vllm_batch_invariant: values.vllm_batch_invariant,
+              vllm_marlin_input_dtype: values.vllm_marlin_input_dtype,
+              vllm_disabled_kernels: values.vllm_disabled_kernels,
             }}
             onChange={changeAdvanced}
             options={loadedModel?.settings ?? null}
@@ -655,6 +688,9 @@ export default function FitCalculator() {
               runtime_dtype: fieldErrors.runtime_dtype,
               kv_cache_dtype: fieldErrors.kv_cache_dtype,
               max_num_batched_tokens: fieldErrors.max_num_batched_tokens,
+              vllm_batch_invariant: fieldErrors.vllm_batch_invariant,
+              vllm_marlin_input_dtype: fieldErrors.vllm_marlin_input_dtype,
+              vllm_disabled_kernels: fieldErrors.vllm_disabled_kernels,
             }}
             revisionLabel={cleanRevision(values.revision).slice(0, 12)}
             revisionSlot={

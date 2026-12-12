@@ -7,6 +7,9 @@ export interface AdvancedValues {
   runtime_dtype: string;
   kv_cache_dtype: string;
   max_num_batched_tokens: string;
+  vllm_batch_invariant: "default" | "enabled" | "disabled";
+  vllm_marlin_input_dtype: "default" | "int8" | "fp8";
+  vllm_disabled_kernels: string;
 }
 
 type AdvancedKey = keyof AdvancedValues;
@@ -97,7 +100,10 @@ export default function AdvancedSettings({
   revisionLabel: string;
 }) {
   const row = (key: string) => resolved?.find((item) => item.key === key);
-  const overrides = (Object.keys(values) as AdvancedKey[]).filter((key) => values[key].trim() !== "").length;
+  const overrides = (Object.keys(values) as AdvancedKey[]).filter((key) => {
+    if (key === "vllm_batch_invariant" || key === "vllm_marlin_input_dtype") return values[key] !== "default";
+    return values[key].trim() !== "";
+  }).length;
   const effectiveRuntime = values.runtime_dtype || options?.runtime_dtype.automatic_value || "";
   const kvChoices = options?.kv_cache_dtype.choices_by_runtime_dtype[effectiveRuntime] ?? [];
   const summaryParts = [
@@ -140,6 +146,9 @@ export default function AdvancedSettings({
           <p className="text-xs text-muted">Load a model to see the settings it accepts.</p>
         ) : (
           <>
+            <p className="text-xs text-muted">
+              These settings describe the vLLM environment to estimate. Defaults leave the variables unset.
+            </p>
             <SettingRow
               title="Runtime dtype"
               description="The number format the engine computes in. Unquantized weights are cast to it."
@@ -259,6 +268,85 @@ export default function AdvancedSettings({
               {errors.max_num_batched_tokens && (
                 <p className="mt-1 text-xs text-bad">{errors.max_num_batched_tokens}</p>
               )}
+            </SettingRow>
+
+            <SettingRow
+              title="Batch-invariant mode"
+              description="Controls VLLM_BATCH_INVARIANT for the estimated configuration."
+              htmlFor="vllm_batch_invariant"
+              showReset={false}
+              footer={
+                errors.vllm_batch_invariant ? (
+                  <p className="text-xs text-bad">{errors.vllm_batch_invariant}</p>
+                ) : (
+                  <p className="text-xs text-muted">Enabled requires NVIDIA compute capability 9.0 or newer.</p>
+                )
+              }
+            >
+              <select
+                id="vllm_batch_invariant"
+                value={values.vllm_batch_invariant}
+                onChange={(event) => onChange("vllm_batch_invariant", event.target.value)}
+                aria-invalid={Boolean(errors.vllm_batch_invariant)}
+                className="min-h-10 w-full rounded border border-line bg-panel px-2 text-sm"
+              >
+                <option value="default">Default (unset)</option>
+                <option value="enabled" disabled>Enabled (unavailable on A100)</option>
+                <option value="disabled">Disabled</option>
+              </select>
+            </SettingRow>
+
+            <SettingRow
+              title="Marlin input dtype"
+              description="Controls VLLM_MARLIN_INPUT_DTYPE for compatible quantized modules."
+              htmlFor="vllm_marlin_input_dtype"
+              showReset={false}
+              footer={
+                errors.vllm_marlin_input_dtype && (
+                  <p className="text-xs text-bad">{errors.vllm_marlin_input_dtype}</p>
+                )
+              }
+            >
+              <select
+                id="vllm_marlin_input_dtype"
+                value={values.vllm_marlin_input_dtype}
+                onChange={(event) => onChange("vllm_marlin_input_dtype", event.target.value)}
+                aria-invalid={Boolean(errors.vllm_marlin_input_dtype)}
+                className="min-h-10 w-full rounded border border-line bg-panel px-2 text-sm"
+              >
+                <option value="default">Default (unset)</option>
+                <option value="int8">int8</option>
+                <option value="fp8">fp8</option>
+              </select>
+            </SettingRow>
+
+            <SettingRow
+              title="Disabled kernels"
+              description="Comma-separated vLLM kernel class names to place in VLLM_DISABLED_KERNELS."
+              htmlFor="vllm_disabled_kernels"
+              showReset={values.vllm_disabled_kernels !== ""}
+              onReset={() => onChange("vllm_disabled_kernels", "")}
+              footer={
+                errors.vllm_disabled_kernels ? (
+                  <p className="text-xs text-bad">{errors.vllm_disabled_kernels}</p>
+                ) : (
+                  <p className="text-xs text-muted">Leave empty for Default (unset).</p>
+                )
+              }
+            >
+              <input
+                id="vllm_disabled_kernels"
+                type="text"
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="Default (unset)"
+                value={values.vllm_disabled_kernels}
+                onChange={(event) => onChange("vllm_disabled_kernels", event.target.value)}
+                aria-invalid={Boolean(errors.vllm_disabled_kernels)}
+                className={`min-h-10 w-full rounded border bg-panel px-3 text-sm ${
+                  errors.vllm_disabled_kernels ? "border-bad" : "border-line"
+                }`}
+              />
             </SettingRow>
 
             <div className="border-t border-line pt-3 text-xs text-muted">
