@@ -770,6 +770,8 @@ export default function FitCalculator() {
                   document.getElementById(coverageId)?.scrollIntoView({ behavior: "smooth", block: "start" }),
                 );
               }}
+              coverageOpen={coverageOpen}
+              coverageId={coverageId}
             />
             <Playground
               data={result.data}

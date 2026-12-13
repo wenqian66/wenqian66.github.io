@@ -3,7 +3,6 @@ import { formatBytes, formatInt } from "../../lib/format";
 import {
   affectedComponents,
   COMPONENT_COLORS,
-  partialSummary,
   requestChanges,
   shortLabel,
   type Comparison,
@@ -63,6 +62,8 @@ export function ResultSummary({
   selected,
   onSelect,
   onShowCoverage,
+  coverageOpen,
+  coverageId,
 }: {
   data: EstimateResponse;
   stale: boolean;
@@ -71,11 +72,30 @@ export function ResultSummary({
   selected: ComponentKey;
   onSelect: (key: ComponentKey) => void;
   onShowCoverage: () => void;
+  coverageOpen: boolean;
+  coverageId: string;
 }) {
   const exceeds = data.budget.relation === "exceeds";
   const upperBound = data.budget.recurrent_upper_bound;
   const mayFit = exceeds && upperBound?.case === "exceeds_may_fit";
-  const summary = partialSummary(data);
+  const hasCountedValue = data.components.some((component) => component.value_bytes !== null);
+  const hasMissingMemory = data.result.completeness === "partial";
+  const missingComponentNames = [...new Set(
+    data.components
+      .filter((component) => component.value_bytes === null || component.gaps.length > 0)
+      .map(shortLabel),
+  )];
+  const headline = !hasCountedValue
+    ? "Estimate unavailable"
+    : exceeds
+      ? "Exceeds available VRAM"
+      : "Fits within available VRAM";
+  const headlineTone = !hasCountedValue
+    ? "border-warn/40 bg-warn-soft text-ink"
+    : exceeds
+      ? "border-bad/40 bg-bad-soft text-bad"
+      : "border-good bg-good-soft text-good";
+  const overBudgetBytes = Math.max(0, data.result.modeled_total_bytes - data.budget.available_bytes);
   const previousValues = new Map(comparison?.previous.components.map((item) => [item.key, item.value_bytes]));
   const pendingComponents = affectedComponents(data, pendingInputs);
 
@@ -83,33 +103,34 @@ export function ResultSummary({
     <div className={stale ? "opacity-60" : ""}>
       <section aria-labelledby="result-heading">
         <h3 id="result-heading" className="sr-only">Result</h3>
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <p className={`rounded px-2 py-0.5 text-xs font-semibold uppercase tracking-wide ${summary ? "bg-warn-soft text-warn" : "bg-line/60 text-ink"}`}>
-            {summary ? "Partial estimate" : "Estimate"}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <p className={`rounded px-2 py-0.5 text-xs font-semibold uppercase tracking-wide ${hasMissingMemory ? "bg-warn-soft text-warn" : "bg-line/60 text-ink"}`}>
+            {hasMissingMemory ? "Partial estimate" : "Estimate"}
           </p>
-          <p className="text-3xl font-semibold tracking-tight tabular-nums">
-            {formatBytes(data.result.modeled_total_bytes)}
-            <span className="ml-2 text-base font-normal text-muted">modeled</span>
-          </p>
-          <p className="text-sm text-muted">of your {formatBytes(data.budget.available_bytes)} budget</p>
         </div>
-        {summary && (
-          <p className="mt-2 text-sm">
-            {summary}{" "}
-            <button type="button" onClick={onShowCoverage} className="text-accent underline underline-offset-2">
-              What's missing
-            </button>
+        <div role="status" aria-live="polite" className={`mt-2 rounded border px-3 py-2 ${headlineTone}`}>
+          <p className="text-lg font-semibold">{headline}</p>
+          <p className="mt-0.5 text-sm tabular-nums">
+            {hasCountedValue
+              ? `${formatBytes(data.result.modeled_total_bytes)} estimated · ${formatBytes(data.budget.available_bytes)} available`
+              : `No counted estimate is available · ${formatBytes(data.budget.available_bytes)} available`}
           </p>
+          {hasCountedValue && exceeds && (
+            <p className="mt-0.5 text-sm font-medium tabular-nums">{formatBytes(overBudgetBytes)} over budget</p>
+          )}
+        </div>
+        {hasMissingMemory && (
+          <div role="note" className="mt-2 rounded border border-warn/40 bg-warn-soft px-3 py-2 text-sm text-ink">
+            <p className="font-medium">Some memory is not included</p>
+            {missingComponentNames.length > 0 && (
+              <p className="mt-0.5 text-muted">Affected: {missingComponentNames.join(", ")}.</p>
+            )}
+            <button type="button" onClick={onShowCoverage} aria-controls={coverageId} aria-expanded={coverageOpen}
+              className="mt-1 text-accent underline underline-offset-2">
+              View details
+            </button>
+          </div>
         )}
-        <p className={`mt-2 rounded border px-3 py-2 text-sm ${mayFit ? "border-warn/40 bg-warn-soft text-ink" : exceeds ? "border-bad/40 bg-bad-soft text-bad" : "border-line bg-canvas text-ink"}`}>
-          {mayFit
-            ? "The modeled memory exceeds your budget, but only because of a conservative recurrent state estimate."
-            : exceeds
-            ? "The modeled memory alone exceeds your budget."
-            : summary
-              ? "The modeled memory is within your budget. This is not a confirmed fit: the memory that is not modeled also needs room."
-              : "The modeled memory is within your budget."}
-        </p>
         {upperBound && (upperBound.qualifier ?? upperBound.note) && (
           <p role="note" aria-label="Recurrent state upper bound" className="mt-2 rounded border border-warn/40 bg-warn-soft px-3 py-2 text-sm">
             {upperBound.qualifier ?? upperBound.note}
