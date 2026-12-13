@@ -337,6 +337,8 @@ export interface ExpertLayout {
   non_expert_bytes: number | null;
   tensors_checkpoint?: ExpertTensor[];
   tensors_runtime?: ExpertTensor[];
+  checkpoint_reference_kind?: "formula_baseline";
+  value_source?: "runtime_modeled";
 }
 
 /** Intermediates of tools.fit_calculator._aggregate_rule_component_values. */
@@ -372,6 +374,9 @@ export interface TensorRecord {
   dtype?: string;
   stored_bytes?: number;
   runtime_bytes?: number | null;
+  checkpoint_fallback_bytes?: number | null;
+  value_source?: "runtime_modeled" | "checkpoint_fallback";
+  reason?: string | null;
   runtime_dtype?: string;
   status?: string;
   kind?: string | null;
@@ -407,7 +412,8 @@ export interface QuantizedLayerSummary {
     reason: string;
     module_count: number;
     checkpoint_bytes: number;
-    runtime_bytes: number;
+    runtime_bytes: number | null;
+    value_source: "runtime_modeled" | "checkpoint_fallback";
     examples: string[];
   }[];
   unattributed_storage: Record<string, unknown>;
@@ -543,7 +549,19 @@ export interface Explanation {
     runtime_layout?: Record<string, unknown> & { expert_layout?: ExpertLayout | null };
     boundary: string;
     rank_scope: string | null;
-    value_bytes: number;
+    value_bytes: number | null;
+    candidate_bytes?: number | null;
+    modeled_bytes?: number | null;
+    checkpoint_fallback_bytes?: number;
+    fallback_items?: {
+      kind: string;
+      name: string;
+      checkpoint_bytes: number;
+      reason: string;
+      detail?: string | null;
+      value_source: "checkpoint_fallback";
+    }[];
+    excluded_items?: { kind: string; name: string; bytes: number; reason: string }[];
     checkpoint: {
       format: string;
       selection_source: string;

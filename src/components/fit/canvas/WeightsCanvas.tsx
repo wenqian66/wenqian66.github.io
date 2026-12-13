@@ -39,23 +39,6 @@ function Extent({ rows, cols, padRows = 0, padCols = 0, label }: { rows: number;
   );
 }
 
-/** Zoom on the corner where padding is added: the last k rows and columns. */
-function CornerZoom({ padRows, padCols }: { padRows: number; padCols: number }) {
-  const k = Math.max(padRows, padCols, 1) * 4;
-  const S = 120;
-  const u = S / k;
-  return (
-    <figure className="rounded border border-warn/50 bg-warn-soft/40 p-2">
-      <svg viewBox={`0 0 ${S + 2} ${S + 2}`} className="h-32 w-32" role="img"
-        aria-label={`Corner zoom: last ${k} rows and columns, ${padRows} rows and ${padCols} columns added`}>
-        <rect x={1} y={1} width={S} height={S} fill="url(#w-hatch)" stroke={COLOR} />
-        <rect x={1} y={1} width={(k - padCols) * u} height={(k - padRows) * u} fill={COLOR} opacity={0.85} />
-      </svg>
-      <figcaption className="text-[11px] text-muted">Corner zoom: last {fmt(k)} rows and columns. Added: {fmt(padRows)} rows, {fmt(padCols)} columns.</figcaption>
-    </figure>
-  );
-}
-
 function shapeText(shape?: number[]) {
   return shape && shape.length ? `[${shape.map(fmt).join(", ")}]` : "not returned";
 }
@@ -71,12 +54,13 @@ function dtypeText(dtype?: string) {
 
 function tensorAction(tensor: TensorRecord): string {
   if (tensor.status === "stored_only") return "Runtime size is not estimated per tensor on this path; the model total follows the selected estimator boundary.";
+  if (tensor.value_source === "checkpoint_fallback") return tensor.reason ?? "The runtime loading rule is unavailable, so only the checkpoint reference is shown.";
   if (tensor.padding_bytes) return "Vocabulary rows are padded to the vLLM runtime boundary.";
   if (tensor.dtype && tensor.runtime_dtype && dtypeText(tensor.dtype) !== dtypeText(tensor.runtime_dtype)) {
     return `Cast from ${dtypeText(tensor.dtype)} to ${dtypeText(tensor.runtime_dtype)} for runtime storage.`;
   }
   if (tensor.shard && tensor.shard !== "replicated") return "Sharded according to the returned tensor-parallel loading record.";
-  if (tensor.stored_bytes === tensor.runtime_bytes) return "Copied from the checkpoint without a size change.";
+  if (tensor.stored_bytes === tensor.runtime_bytes) return "Runtime calculated — same size.";
   return "Included in the runtime tensor records.";
 }
 
@@ -86,6 +70,26 @@ function sameShape(left?: number[], right?: number[]): boolean {
 }
 
 function TensorComparison({ tensor }: { tensor: TensorRecord }) {
+  const fallback = tensor.value_source === "checkpoint_fallback";
+  const hasCheckpoint = typeof tensor.stored_bytes === "number";
+  const hasRuntime = typeof tensor.runtime_bytes === "number" && !fallback;
+  if (fallback) {
+    return (
+      <div className="rounded border border-warn/50 bg-warn-soft/40 p-3 text-xs">
+        <p className="font-medium">Checkpoint fallback</p>
+        <p className="mt-1 font-mono">{shown(tensor.checkpoint_fallback_bytes ?? tensor.stored_bytes, fmt)} B</p>
+        <p className="mt-1 text-muted">{tensorAction(tensor)}</p>
+      </div>
+    );
+  }
+  if (!hasCheckpoint && hasRuntime) {
+    return (
+      <div className="rounded border border-line bg-canvas/60 p-3 text-xs">
+        <p className="font-medium">Modeled runtime</p>
+        <p className="mt-1 font-mono">{shown(tensor.runtime_bytes, fmt)} B</p>
+      </div>
+    );
+  }
   const checkpointShape = tensor.shape;
   const runtimeShape = tensor.status === "stored_only"
     ? undefined
@@ -98,14 +102,14 @@ function TensorComparison({ tensor }: { tensor: TensorRecord }) {
     ? tensor.stored_bytes !== tensor.runtime_bytes
     : false;
   const changedCell = "bg-warn-soft font-medium text-ink";
-  const runtimeUnavailable = tensor.status === "stored_only";
+  const runtimeUnavailable = tensor.status === "stored_only" || !hasRuntime;
   const result = runtimeUnavailable
     ? "Runtime size not estimated"
     : typeof tensor.stored_bytes !== "number" || typeof tensor.runtime_bytes !== "number"
       ? "Size comparison unavailable"
       : sizeChanged
         ? "Size changed"
-        : "No size change";
+        : "Runtime calculated — same size";
   const anyChanged = shapeChanged || dtypeChanged || sizeChanged;
 
   return (
@@ -190,7 +194,8 @@ export default function WeightsCanvas({ data, previous }: { data: EstimateRespon
   const perTensorOperandsComplete = perTensorParts.every(([, value]) => typeof value === "number");
   const perTensorOk = recordSum !== null && !Number.isNaN(recordSum) && perTensorOperandsComplete
     && recordSum + perTensorParts.reduce((sum, [, value]) => sum + (value as number), 0) === w.value_bytes;
-  const mxOk = layout && layout.non_expert_bytes !== null && layout.padded_expert_bytes !== null && layout.non_expert_bytes + layout.padded_expert_bytes === w.value_bytes;
+  const mxOk = layout && layout.non_expert_bytes !== null && layout.padded_expert_bytes !== null
+    && layout.non_expert_bytes + layout.padded_expert_bytes === w.candidate_bytes;
 
   const select = (key: string) => setSel(key);
   const switchScope = (next: "layer" | "other" | "experts") => {
@@ -203,14 +208,13 @@ export default function WeightsCanvas({ data, previous }: { data: EstimateRespon
   // ---------- tensor view ----------
   let tensorView = null;
   if (scope === "experts" && xCk && xRt) {
-    const [, r0, c0] = xCk.shape;
     const [, r1, c1] = xRt.shape;
     tensorView = (
       <div className="min-w-0 rounded-lg border border-line bg-panel p-3 shadow-sm">
         <p className="text-xs text-muted">Selected expert tensor layout</p>
         <p className="mt-1 font-semibold">Representative expert layout · {xCk.label}</p>
         <p className="mt-1 text-[11px] text-muted">
-          One representative formula, not an individual measurement · × {shown(numExperts, fmt)} experts per layer · × {shown(layout?.num_layers, fmt)} layers
+          One runtime-layout formula, not an individual measurement · × {shown(numExperts, fmt)} experts per layer · × {shown(layout?.num_layers, fmt)} layers
         </p>
         <div className="flex flex-wrap gap-1.5">
           {expertTensorsCk.map((item, index) => (
@@ -220,19 +224,16 @@ export default function WeightsCanvas({ data, previous }: { data: EstimateRespon
         </div>
         <div className="mt-3 flex flex-wrap items-start gap-4">
           <button type="button" onClick={() => select("padding")} aria-pressed={sel === "padding"}
-            aria-label="Show Marlin padding details" className="rounded focus-visible:outline focus-visible:ring-2 focus-visible:ring-accent">
-            <Extent rows={r0} cols={c0} padRows={(r1 ?? r0) - r0} padCols={(c1 ?? c0) - c0}
-              label={`${xCk.name} for one expert: ${r0} by ${c0} at checkpoint dimensions, ${r1} by ${c1} after padding`} />
+            aria-label="Show Marlin runtime layout details" className="rounded focus-visible:outline focus-visible:ring-2 focus-visible:ring-accent">
+            <Extent rows={r1} cols={c1} label={`${xRt.name} modeled runtime layout for one expert: ${r1} by ${c1}`} />
           </button>
-          {sel === "padding" && <CornerZoom padRows={(r1 ?? r0) - r0} padCols={(c1 ?? c0) - c0} />}
           <dl className="grid grid-cols-[auto_auto] gap-x-3 gap-y-0.5 text-xs">
-            <dt className="text-muted">One expert, checkpoint</dt><dd className="font-mono">[{fmt(r0)}, {c0 !== undefined ? fmt(c0) : "—"}]</dd>
-            <dt className="text-muted">One expert, runtime</dt><dd className="font-mono">[{fmt(r1)}, {c1 !== undefined ? fmt(c1) : "—"}]</dd>
-            <dt className="text-muted">Storage</dt><dd className="font-mono">{xCk.dtype} · {xCk.bytes_per_element} B</dd>
-            <dt className="text-muted">All experts, one layer</dt><dd className="font-mono">{formatBytes(xCk.bytes)} → {formatBytes(xRt.bytes)}</dd>
+            <dt className="text-muted">One expert, modeled runtime</dt><dd className="font-mono">[{fmt(r1)}, {c1 !== undefined ? fmt(c1) : "—"}]</dd>
+            <dt className="text-muted">Storage</dt><dd className="font-mono">{xRt.dtype} · {xRt.bytes_per_element} B</dd>
+            <dt className="text-muted">All experts, one layer</dt><dd className="font-mono">{formatBytes(xRt.bytes)}</dd>
           </dl>
         </div>
-        <p className="mt-1 text-[11px] text-muted">Shape illustration · not to scale. Solid: checkpoint extent · hatched: rows/columns added for the {String(w.runtime_layout?.backend)} kernel. Select or focus the drawing and press Enter for padding details.</p>
+        <p className="mt-1 text-[11px] text-muted">Shape illustration · not to scale. The hatched extent shows the modeled {String(w.runtime_layout?.backend)} runtime layout. The formula baseline is not presented as checkpoint tensor storage.</p>
       </div>
     );
   } else if (tensor) {
@@ -262,7 +263,10 @@ export default function WeightsCanvas({ data, previous }: { data: EstimateRespon
           )}
           <dl className="grid grid-cols-[auto_auto] gap-x-3 gap-y-0.5 text-xs">
             <dt className="text-muted">Shape</dt><dd className="font-mono">{shapeText(shape)}</dd>
-            {tensor.status === "stored_only" ? (
+            {tensor.value_source === "checkpoint_fallback" ? (
+              <><dt className="text-muted">Checkpoint fallback</dt><dd className="font-mono">{shown(tensor.checkpoint_fallback_bytes ?? tensor.stored_bytes, fmt)}</dd>
+                <dt className="text-muted">Reason</dt><dd className="text-warn">{tensor.reason ?? "runtime loading rule unavailable"}</dd></>
+            ) : tensor.status === "stored_only" ? (
               <><dt className="text-muted">Runtime</dt><dd className="text-warn">not estimated per tensor on this path</dd></>
             ) : (
               <><dt className="text-muted">Estimated runtime dtype</dt><dd className="font-mono">{dtypeText(tensor.runtime_dtype)}</dd>
@@ -282,22 +286,25 @@ export default function WeightsCanvas({ data, previous }: { data: EstimateRespon
     files: { title: "Selected checkpoint files on disk", meaning: "Bytes of the selected safetensors files. They include file headers; the headers are metadata, not GPU-resident tensors.", values: [["Files", fmt(files.length)], ["File bytes", shown(fileBytes, fmt)]], source: "tools.weight_gib (file selection)" },
     records: { title: "Runtime tensor records · model total", meaning: "Model-wide runtime tensor bytes derived from safetensors header metadata and the pinned loading rules; no weight payload was downloaded.", values: [["Bytes", shown(recordSum, fmt)]], source: "tensor_records" },
     runtime: {
-      title: "Estimated runtime weights · model total", meaning: w.path_description ?? "The estimator's model-wide weight result, not measured GPU memory.",
-      values: [["Bytes", fmt(w.value_bytes)], ["Boundary", w.boundary], ...(prevValue !== undefined && prevValue !== w.value_bytes ? ([["Previous", fmt(prevValue)]] as [string, string][]) : [])],
-      step: mxOk ? <>{fmt(layout!.non_expert_bytes!)} + {fmt(layout!.padded_expert_bytes!)} = {fmt(w.value_bytes)}</>
-        : perTensorOk ? <>{fmt(recordSum!)} (all runtime tensor records){perTensorParts.map(([label, v]) => ` + ${fmt(v!)} ${label.toLowerCase()}`).join("")} = {fmt(w.value_bytes)}</> : undefined,
+      title: "Runtime-modeled weight subtotal", meaning: w.path_description ?? "The estimator's eligible runtime-modeled weight subtotal, not measured GPU memory.",
+      values: [["Bytes", shown(w.value_bytes, fmt)], ["Boundary", w.boundary], ...(prevValue !== undefined && prevValue !== w.value_bytes ? ([["Previous", shown(prevValue, fmt)]] as [string, string][]) : [])],
+      step: mxOk ? <>{fmt(layout!.padded_expert_bytes!)} modeled + {fmt(layout!.non_expert_bytes!)} fallback = {fmt(w.candidate_bytes!)}</>
+        : perTensorOk ? <>{fmt(recordSum!)} (all runtime tensor records){perTensorParts.map(([label, v]) => ` + ${fmt(v!)} ${label.toLowerCase()}`).join("")} = {shown(w.value_bytes, fmt)}</> : undefined,
       source: w.method,
     },
   };
   if (tensor && scope !== "experts") {
-    details.tensor = { title: tensor.name, meaning: tensorAction(tensor), values: [["Checkpoint", `${dtypeText(tensor.dtype)} · ${shown(tensor.stored_bytes, fmt)} B`], ["Estimated runtime", tensor.status === "stored_only" ? "not estimated" : `${dtypeText(tensor.runtime_dtype)} · ${shown(tensor.runtime_bytes, fmt)} B`], ["Layer index from", w.tensors?.index_source ?? "—"]], source: "tensor_records" };
+    const tensorValues: [string, string][] = tensor.value_source === "checkpoint_fallback"
+      ? [["Checkpoint fallback", `${dtypeText(tensor.dtype)} · ${shown(tensor.checkpoint_fallback_bytes ?? tensor.stored_bytes, fmt)} B`]]
+      : [["Checkpoint", `${dtypeText(tensor.dtype)} · ${shown(tensor.stored_bytes, fmt)} B`], ["Estimated runtime", tensor.status === "stored_only" ? "not estimated" : `${dtypeText(tensor.runtime_dtype)} · ${shown(tensor.runtime_bytes, fmt)} B`]];
+    details.tensor = { title: tensor.name, meaning: tensorAction(tensor), values: [...tensorValues, ["Layer index from", w.tensors?.index_source ?? "—"]], source: "tensor_records" };
     if (tensor.padding_bytes) details.vocab_padding = { title: "Vocab padding", meaning: "Embedding and output-head rows are padded to the profile's vocab padding size; the added rows are counted as padding, separately from the tensor's own bytes.", values: [["Rows", fmt(shapeRows(tensor))], ["Padded rows", fmt(tensor.padded_rows ?? 0)], ["Added bytes", fmt(tensor.padding_bytes)]], source: "_estimate_unquantized_weight_bytes (vocab padding)" };
   }
   if (scope === "experts" && xCk && xRt && layout) {
-    details.tensor = { title: `${xCk.label} (${xCk.name})`, meaning: "A representative packed MXFP4 expert tensor. The estimator applies this layout formula to identical experts; it does not measure each expert.", values: [["Shape, checkpoint", shapeText(xCk.shape)], ["Shape, estimated runtime", shapeText(xRt.shape)], ["Element", `${dtypeText(xCk.dtype)}, ${xCk.bytes_per_element} B`], ["All experts, one layer", `${fmt(xCk.bytes)} → ${fmt(xRt.bytes)}`]], source: "vllm.mxfp4_expert_tensors" };
-    details.padding = { title: "Kernel padding of this tensor", meaning: `The ${String(w.runtime_layout?.backend)} layout rounds hidden ${fmt(layout.hidden_size ?? 0)} → ${fmt(layout.hidden_size_padded ?? 0)} (multiple of ${layout.hidden_size_alignment}) and intermediate ${fmt(layout.intermediate_size ?? 0)} → ${fmt(layout.intermediate_size_padded ?? 0)} (multiple of ${layout.intermediate_size_alignment}).`, values: [["Per layer, checkpoint", fmt(xCk.bytes)], ["Per layer, runtime", fmt(xRt.bytes)], ["Layers", shown(layout.num_layers, fmt)]], source: `estimate_mxfp4_marlin_expert_bytes · ${String(w.runtime_layout?.profile_id)}` };
-    details.experts = { title: "Expert tensors · all layers and experts", meaning: "Checkpoint expert layout replaced by the padded runtime expert layout. The runtime value already includes padding; it is not added again.", values: [["Checkpoint expert tensors", shown(layout.unpadded_expert_bytes, fmt)], ["Padded runtime expert tensors", shown(layout.padded_expert_bytes, fmt)], ["Of which padding", layout.padded_expert_bytes !== null && layout.unpadded_expert_bytes !== null ? fmt(layout.padded_expert_bytes - layout.unpadded_expert_bytes) : "not returned"]], source: "expert_layout" };
-    details.residual = { title: "Checkpoint baseline remainder used by this estimator path", meaning: "Selected checkpoint-file bytes minus checkpoint expert bytes. Because the baseline is file size, this remainder includes safetensors headers; those headers are not GPU-resident tensors.", values: [["Bytes", shown(layout.non_expert_bytes, fmt)]], source: "estimate_runtime_weight_bytes" };
+    details.tensor = { title: `${xRt.label} (${xRt.name})`, meaning: "A representative modeled MXFP4 runtime tensor. The estimator applies this layout formula to identical experts; it does not measure each expert.", values: [["Modeled runtime shape", shapeText(xRt.shape)], ["Element", `${dtypeText(xRt.dtype)}, ${xRt.bytes_per_element} B`], ["All experts, one layer", fmt(xRt.bytes)]], source: "vllm.mxfp4_expert_tensors" };
+    details.padding = { title: "Kernel padding of this tensor", meaning: `The ${String(w.runtime_layout?.backend)} runtime formula rounds hidden ${fmt(layout.hidden_size ?? 0)} to ${fmt(layout.hidden_size_padded ?? 0)} (multiple of ${layout.hidden_size_alignment}) and intermediate ${fmt(layout.intermediate_size ?? 0)} to ${fmt(layout.intermediate_size_padded ?? 0)} (multiple of ${layout.intermediate_size_alignment}).`, values: [["Modeled runtime per layer", fmt(xRt.bytes)], ["Layers", shown(layout.num_layers, fmt)]], source: `estimate_mxfp4_marlin_expert_bytes · ${String(w.runtime_layout?.profile_id)}` };
+    details.experts = { title: "Modeled runtime expert tensors", meaning: "The padded expert subtotal is a runtime layout calculation. Its formula-derived unpadded baseline is not presented as a corresponding checkpoint tensor subtotal.", values: [["Padded runtime expert tensors", shown(layout.padded_expert_bytes, fmt)]], source: "expert_layout" };
+    details.residual = { title: "Checkpoint residual reference", meaning: "Selected checkpoint-file bytes minus formula-derived expert bytes. This is checkpoint fallback evidence, not verified unchanged runtime storage.", values: [["Checkpoint fallback", shown(layout.non_expert_bytes, fmt)]], source: "estimate_runtime_weight_bytes" };
   }
   perTensorParts.forEach(([label, value]) => {
     details[`p:${label}`] = {
@@ -337,7 +344,9 @@ export default function WeightsCanvas({ data, previous }: { data: EstimateRespon
   (w.quantized_layers?.groups ?? []).forEach((g, i) => {
     details[`q:${i}`] = {
       title: `Quantized modules · ${g.status ?? "status not returned"}`,
-      meaning: g.backend
+      meaning: g.value_source === "checkpoint_fallback"
+        ? "The runtime storage calculation did not complete, so this group is shown only at its checkpoint reference."
+        : g.backend
         ? `The pinned rules resolved the ${g.backend} kernel for these modules.`
         // The group's own stop reason is its "Reason" row below; the image-wide
         // unknown variables are shown once under the group list, not per group.
@@ -348,7 +357,9 @@ export default function WeightsCanvas({ data, previous }: { data: EstimateRespon
         ["Modules", fmt(g.module_count)],
         ["Kernel", g.backend ?? "not resolved"],
         ...(g.reason ? ([["Reason", g.reason]] as [string, string][]) : []),
-        ["Checkpoint → runtime", `${fmt(g.checkpoint_bytes)} → ${fmt(g.runtime_bytes)}`],
+        ...(g.value_source === "checkpoint_fallback"
+          ? ([['Checkpoint fallback', fmt(g.checkpoint_bytes)]] as [string, string][])
+          : ([["Checkpoint → runtime", `${fmt(g.checkpoint_bytes)} → ${fmt(g.runtime_bytes!)}`]] as [string, string][])),
         ...(g.examples.length ? ([["Examples", g.examples.join(", ")]] as [string, string][]) : []),
       ],
       tone: g.backend ? undefined : "warn",
@@ -389,13 +400,11 @@ export default function WeightsCanvas({ data, previous }: { data: EstimateRespon
           <p className="font-medium">Model-level checkpoint → runtime calculation</p>
           {layout && hasExpertLayout ? (
             <div className="mt-2 grid gap-1 sm:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] sm:items-center">
-              <EquationTerm label="Checkpoint files on disk · includes file headers" value={fileBytes} />
-              <span aria-hidden="true">−</span>
-              <EquationTerm label="Checkpoint expert tensors · all layers and experts" value={layout.unpadded_expert_bytes} />
+              <EquationTerm label="Modeled runtime expert tensors" value={layout.padded_expert_bytes} />
               <span aria-hidden="true">+</span>
-              <EquationTerm label="Padded runtime expert tensors · all layers and experts" value={layout.padded_expert_bytes} />
+              <EquationTerm label="Checkpoint residual fallback" value={layout.non_expert_bytes} />
               <span aria-hidden="true">=</span>
-              <EquationTerm label="Estimated runtime weights · model total" value={w.value_bytes} strong />
+              <EquationTerm label="Mixed weight candidate" value={w.candidate_bytes} strong />
             </div>
           ) : w.path === "unquantized_per_tensor" ? (
             <div className="mt-2 grid gap-1 sm:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr_auto_1fr] sm:items-center">
@@ -407,7 +416,7 @@ export default function WeightsCanvas({ data, previous }: { data: EstimateRespon
                   <span aria-hidden="true">{index === perTensorParts.length - 1 ? "=" : "+"}</span>
                 </div>
               ))}
-              <EquationTerm label="Estimated runtime weights · model total" value={w.value_bytes} strong />
+              <EquationTerm label="Runtime-modeled weight subtotal" value={w.value_bytes} strong />
             </div>
           ) : (
             <div className="mt-2 grid gap-1 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
@@ -416,7 +425,7 @@ export default function WeightsCanvas({ data, previous }: { data: EstimateRespon
                 <span>{pathLabel}</span>
               </div>
               <span aria-hidden="true">→</span>
-              <EquationTerm label="Estimated runtime weights · model total" value={w.value_bytes} strong />
+              <EquationTerm label="Runtime-modeled weight subtotal" value={w.value_bytes} strong />
             </div>
           )}
           <p className="mt-2 text-muted">Every number above is a backend-returned operand or total. Checkpoint-file bytes and estimated GPU tensor bytes have different boundaries even when their rounded GiB labels match.</p>
@@ -445,15 +454,14 @@ export default function WeightsCanvas({ data, previous }: { data: EstimateRespon
           <div className="space-y-2">
             {layout && hasExpertLayout ? (
               <>
-                <AccBox id="experts" title="Expert tensors · all layers and experts" value={`${formatBytes(layout.unpadded_expert_bytes)} → ${formatBytes(layout.padded_expert_bytes)}`}
-                  note={layout.padded_expert_bytes !== null && layout.unpadded_expert_bytes !== null ? `runtime includes +${formatBytes(layout.padded_expert_bytes - layout.unpadded_expert_bytes)} padding` : undefined} />
-                <AccBox id="residual" title="Checkpoint baseline remainder used by this estimator path" value={formatBytes(layout.non_expert_bytes)} note="includes file headers; not a sum of GPU tensors" />
+                <AccBox id="experts" title="Modeled runtime expert tensors" value={formatBytes(layout.padded_expert_bytes)} note="runtime layout formula; no checkpoint comparison is claimed" />
+                <AccBox id="residual" title="Checkpoint residual fallback" value={formatBytes(layout.non_expert_bytes)} note="file-size residual; not verified unchanged runtime storage" />
               </>
             ) : w.quantized_layers ? (
               <>
               {quantMeta && <p className="text-[11px] text-muted">{quantMeta}</p>}
               {w.quantized_layers.groups.map((g, i) => (
-                <AccBox key={i} id={`q:${i}`} title={`${g.module_count} modules · ${g.status ?? "status ?"}`} value={`${formatBytes(g.checkpoint_bytes)} → ${formatBytes(g.runtime_bytes)}`}
+                <AccBox key={i} id={`q:${i}`} title={`${g.module_count} modules · ${g.status ?? "status ?"}`} value={g.value_source === "checkpoint_fallback" ? `Checkpoint fallback ${formatBytes(g.checkpoint_bytes)}` : `${formatBytes(g.checkpoint_bytes)} → ${formatBytes(g.runtime_bytes)}`}
                   note={g.backend ? (g.reason ? `${g.backend} · ${g.reason}` : g.backend) : g.reason ? `Kernel not resolved: ${g.reason}` : "Kernel not resolved"} />
               ))}
               {unknownEnvNote && w.quantized_layers.groups.some((g) => !g.backend) && (
@@ -466,7 +474,11 @@ export default function WeightsCanvas({ data, previous }: { data: EstimateRespon
                 {perTensorParts.map(([label, v]) => <AccBox key={label} id={`p:${label}`} title={`${label} · model-wide`} value={v === undefined ? "not returned" : v === 0 ? "None" : `${v > 0 ? "+" : ""}${formatBytes(v)}`} note={v === 0 ? "0 B exact" : undefined} />)}
               </>
             )}
-            <AccBox id="runtime" title={`Estimated runtime weights · model total${mxOk || perTensorOk ? " (=)" : ""}`} value={formatBytes(w.value_bytes)} note={prevValue !== undefined && prevValue !== w.value_bytes ? `was ${formatBytes(prevValue)}` : undefined} />
+            {(w.fallback_items ?? []).map((item, index) => (
+              <AccBox key={`${item.kind}:${item.name}:${index}`} id={`fallback:${index}`} title={`Checkpoint fallback · ${item.name}`} value={formatBytes(item.checkpoint_bytes)} note={item.detail ?? item.reason} />
+            ))}
+            <AccBox id="runtime" title={`Runtime-modeled weight subtotal${mxOk || perTensorOk ? " (=)" : ""}`} value={formatBytes(w.value_bytes)} note={prevValue !== undefined && prevValue !== w.value_bytes ? `was ${formatBytes(prevValue)}` : undefined} />
+            {typeof w.candidate_bytes === "number" && <AccBox id="candidate" title="Mixed weight candidate" value={formatBytes(w.candidate_bytes)} note="runtime-modeled subtotal plus checkpoint fallback" />}
           </div>
         </div>
         <div className="flex flex-wrap gap-1.5">

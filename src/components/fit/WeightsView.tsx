@@ -123,12 +123,21 @@ export default function WeightsView({ data }: { data: EstimateResponse }) {
     },
     {
       id: "runtime",
-      title: "Runtime weights",
+      title: "Runtime modeled",
       value: formatBytes(weights.value_bytes),
       sub: gaps.length > 0 ? "partial: some steps not modeled" : "estimator result",
       tone: gaps.length > 0 ? "warn" : undefined,
       result: true,
     },
+    ...(typeof weights.candidate_bytes === "number" ? [{
+      id: "candidate",
+      title: "Weight candidate",
+      value: formatBytes(weights.candidate_bytes),
+      sub: (weights.checkpoint_fallback_bytes ?? 0) > 0
+        ? `${formatBytes(weights.checkpoint_fallback_bytes)} checkpoint fallback`
+        : "fully runtime modeled",
+      tone: (weights.checkpoint_fallback_bytes ?? 0) > 0 ? "warn" as const : undefined,
+    }] : []),
   ];
 
   let detail: ReactNode = null;
@@ -282,7 +291,7 @@ export default function WeightsView({ data }: { data: EstimateResponse }) {
         {weights.path_description && <p className="text-muted">{weights.path_description}</p>}
         <p>
           Result: <strong>{formatBytes(weights.value_bytes)}</strong>{" "}
-          <span className="font-mono text-[12.5px] text-muted">({formatInt(weights.value_bytes)} bytes, per GPU)</span>
+          <span className="font-mono text-[12.5px] text-muted">({typeof weights.value_bytes === "number" ? `${formatInt(weights.value_bytes)} bytes, per GPU` : "no eligible modeled subtotal"})</span>
         </p>
         <p className="text-xs text-muted">
           This is the estimator's own result, not a sum of the rounded values above.
@@ -301,11 +310,11 @@ export default function WeightsView({ data }: { data: EstimateResponse }) {
             <KeyValues rows={Object.entries(weights.quantization).map(([key, value]) => [humanize(key), value])} />
           </Disclosure>
         )}
-        {weights.runtime_layout?.expert_layout && (
+        {weights.runtime_layout?.expert_layout && typeof weights.candidate_bytes === "number" && (
           <ExpertLayoutView
             layout={weights.runtime_layout.expert_layout}
             backend={String(weights.runtime_layout.backend ?? "selected")}
-            runtimeBytes={weights.value_bytes}
+            runtimeBytes={weights.candidate_bytes}
           />
         )}
         {weights.runtime_layout && (
@@ -364,9 +373,10 @@ function ExpertLayoutView({
       <p className="font-medium">Expert layout for the {backend} kernel</p>
       <p className="mt-0.5 text-xs text-muted">
         {layout.num_layers ?? "?"} layers × {layout.num_experts ?? "?"} experts. The kernel rounds each expert dimension up
-        to a multiple of its alignment
+        to a multiple of its alignment. The unpadded dimensions are formula inputs,
+        not a matched checkpoint tensor subtotal
         {delta !== null && delta > 0
-          ? ", so the experts take more memory at runtime than at checkpoint dimensions."
+          ? ", and the modeled runtime layout includes that padding."
           : delta === 0
             ? "; these dimensions needed no padding."
             : "."}
@@ -375,7 +385,7 @@ function ExpertLayoutView({
         <table className="w-full text-left text-[13px]">
           <thead className="text-xs text-muted">
             <tr>
-              {["Dimension", "Checkpoint", "Runtime layout", "Multiple of"].map((h) => (
+              {["Dimension", "Formula input", "Runtime layout", "Multiple of"].map((h) => (
                 <th key={h} className="py-1 pr-3 font-normal">
                   {h}
                 </th>
@@ -400,19 +410,19 @@ function ExpertLayoutView({
         </table>
       </div>
       <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-4 gap-y-0.5 text-sm tabular-nums">
-        <dt className="text-muted">Expert weights at checkpoint dimensions</dt>
+        <dt className="text-muted">Formula-derived unpadded expert baseline</dt>
         <dd className="text-right">{formatBytes(layout.unpadded_expert_bytes)}</dd>
         <dt className="text-muted">Expert weights after padding</dt>
         <dd className="text-right">{formatBytes(layout.padded_expert_bytes)}</dd>
         <dt className="text-muted">Padding adds</dt>
         <dd className="text-right font-medium">{formatBytes(delta)}</dd>
-        <dt className="text-muted">Everything else, from checkpoint bytes</dt>
+        <dt className="text-muted">Checkpoint residual fallback</dt>
         <dd className="text-right">{formatBytes(layout.non_expert_bytes)}</dd>
       </dl>
       <p className="mt-2 text-xs text-muted">
         {adds
-          ? "Everything else plus the padded experts equals the runtime weights above."
-          : "These parts are shown as returned; they are not claimed to add up to the runtime weights."}{" "}
+          ? "The checkpoint residual plus modeled runtime experts equals the mixed weight candidate."
+          : "These parts are shown as returned; they are not claimed to add up to the mixed candidate."}{" "}
         This applies to this checkpoint, this kernel and the pinned profile only.
       </p>
     </div>

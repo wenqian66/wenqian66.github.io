@@ -32,7 +32,11 @@ function response(kind: "per-tensor" | "mxfp4"): EstimateResponse {
     method: mxfp4 ? "runtime_weight_estimate_marlin_mxfp4" : "per_tensor_unquantized_tp1_estimate",
     boundary: "per_tensor_runtime_estimate",
     rank_scope: "rank_local",
-    value_bytes: mxfp4 ? 1100 : 320,
+    value_bytes: mxfp4 ? 800 : 320,
+    candidate_bytes: mxfp4 ? 1100 : 320,
+    modeled_bytes: mxfp4 ? 800 : 320,
+    checkpoint_fallback_bytes: mxfp4 ? 300 : 0,
+    fallback_items: mxfp4 ? [{ kind: "checkpoint_residual", name: "non-expert file residual", checkpoint_bytes: 300, reason: "mxfp4_non_expert_checkpoint_residual", detail: "file residual", value_source: "checkpoint_fallback" as const }] : [],
     checkpoint: { format: "safetensors", selection_source: "index_weight_map", files: [{ file: "model.safetensors", size_bytes: 1000 }], tensor_count: 2 },
     loading_steps: mxfp4
       ? {
@@ -45,8 +49,8 @@ function response(kind: "per-tensor" | "mxfp4"): EstimateResponse {
       : steps,
     loading_adjustments: mxfp4 ? {} : { padding_delta: 10, tying_delta: -20, buffer_bytes: 30 },
     tensors: {
-      layer_groups: [{ first_layer: 0, last_layer: 0, tensors: [{ name: "input_layernorm.weight", shape: [4], dtype: "bfloat16", stored_bytes: 100, runtime_dtype: "BF16", runtime_bytes: 100, status: "loaded", shard: "replicated" }] }],
-      other: [{ name: "embed_tokens.weight", shape: [10, 10], dtype: "BF16", stored_bytes: 200, runtime_dtype: "bfloat16", runtime_bytes: 200, status: "loaded", shard: "replicated" }],
+      layer_groups: [{ first_layer: 0, last_layer: 0, tensors: [{ name: "input_layernorm.weight", shape: [4], dtype: "bfloat16", stored_bytes: 100, runtime_dtype: "BF16", runtime_bytes: 100, status: "loaded", shard: "replicated", value_source: "runtime_modeled" as const }] }],
+      other: [{ name: "embed_tokens.weight", shape: [10, 10], dtype: "BF16", stored_bytes: 200, runtime_dtype: "bfloat16", runtime_bytes: 200, status: "loaded", shard: "replicated", value_source: "runtime_modeled" as const }],
       tensor_count: 2,
       index_source: "checkpoint tensor name",
     },
@@ -104,7 +108,7 @@ describe("weight estimation explanation", () => {
     expect(screen.queryByText("Checkpoint metadata")).toBeNull();
     expect(screen.getByText("Model-level checkpoint → runtime calculation")).toBeTruthy();
     expect(screen.getByText("All runtime tensor records · model total")).toBeTruthy();
-    expect(screen.getByText("Estimated runtime weights · model total")).toBeTruthy();
+    expect(screen.getAllByText(/Runtime-modeled weight subtotal/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/320 B/).length).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: /Dtype conversion · Modeled/i })).toBeTruthy();
     expect(screen.getByRole("button", { name: /Tensor-parallel sharding · Not applicable/i })).toBeTruthy();
@@ -124,7 +128,7 @@ describe("weight estimation explanation", () => {
     const sizeRow = within(table).getByRole("rowheader", { name: "Size" }).closest("tr")!;
     expect(within(sizeRow).getAllByRole("cell").map((cell) => cell.textContent)).toEqual(["100 B", "100 B"]);
     expect(table.querySelectorAll("[data-changed='true']")).toHaveLength(0);
-    expect(screen.getByText("No size change")).toBeTruthy();
+    expect(screen.getByText("Runtime calculated — same size")).toBeTruthy();
 
     const illustration = screen.getByRole("img", { name: "input_layernorm.weight [4]" });
     expect(table.compareDocumentPosition(illustration) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -157,11 +161,10 @@ describe("weight estimation explanation", () => {
     render(<><ModelCard model={data.model} weights={data.explanation.weights} /><WeightsCanvas data={data} previous={null} /></>);
     expect(screen.getAllByText("MXFP4 Marlin expert-layout estimate").length).toBeGreaterThan(0);
     expect(screen.getByText("Non-expert checkpoint baseline plus padded runtime expert layout.")).toBeTruthy();
-    expect(screen.getByText("Checkpoint expert tensors · all layers and experts")).toBeTruthy();
-    expect(screen.getByText("Padded runtime expert tensors · all layers and experts")).toBeTruthy();
-    expect(screen.getAllByText(/Checkpoint baseline remainder used by this estimator path/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Modeled runtime expert tensors").length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Checkpoint residual fallback/).length).toBeGreaterThan(0);
     expect(screen.getByText(/× 128 experts per layer · × 36 layers/)).toBeTruthy();
-    expect(screen.getByText(/One representative formula, not an individual measurement/)).toBeTruthy();
+    expect(screen.getByText(/One runtime-layout formula, not an individual measurement/)).toBeTruthy();
     expect(screen.queryByText(/1 of 128/)).toBeNull();
     const partial = screen.getByRole("heading", { name: "Why this estimate is partial · 4 not counted" }).parentElement!;
     expect(within(partial).getAllByRole("listitem")).toHaveLength(4);
@@ -189,9 +192,59 @@ describe("weight estimation explanation", () => {
     expect(screen.getByText(/the estimator calculated this step/i)).toBeTruthy();
     expect(screen.getByText(/does not apply to this model and configuration/i)).toBeTruthy();
     expect(screen.getByText(/not a confirmed complete runtime allocation/i)).toBeTruthy();
-    const padding = screen.getByRole("button", { name: "Show Marlin padding details" });
+    const padding = screen.getByRole("button", { name: "Show Marlin runtime layout details" });
     padding.focus();
     await userEvent.keyboard("{Enter}");
     expect(screen.getByText("Kernel padding of this tensor")).toBeTruthy();
+  });
+
+  it("renders checkpoint fallback as one value without a runtime comparison", () => {
+    const data = response("per-tensor");
+    const tensor = data.explanation.weights.tensors!.layer_groups[0].tensors[0];
+    tensor.value_source = "checkpoint_fallback";
+    tensor.runtime_bytes = null;
+    tensor.checkpoint_fallback_bytes = 100;
+    tensor.reason = "Backend selection unresolved";
+    data.explanation.weights.value_bytes = 220;
+    data.explanation.weights.candidate_bytes = 320;
+    data.explanation.weights.checkpoint_fallback_bytes = 100;
+    data.explanation.weights.fallback_items = [{ kind: "module", name: "input_layernorm.weight", checkpoint_bytes: 100, reason: "backend_unresolved", detail: "Backend selection unresolved", value_source: "checkpoint_fallback" }];
+    render(<WeightsCanvas data={data} previous={null} />);
+    expect(screen.getAllByText("Checkpoint fallback").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Backend selection unresolved").length).toBeGreaterThan(0);
+    expect(screen.queryByRole("table", { name: "Checkpoint and estimated runtime tensor comparison" })).toBeNull();
+    expect(screen.queryByText(/100 B → 100 B/)).toBeNull();
+  });
+
+  it("renders mixed module groups without fabricating runtime bytes for fallback", () => {
+    const data = response("per-tensor");
+    data.explanation.weights.quantized_layers = {
+      module_count: 2,
+      groups: [
+        { status: "modeled", backend: "marlin", reason: "", value_source: "runtime_modeled", module_count: 1, checkpoint_bytes: 100, runtime_bytes: 120, examples: ["layers.0.qkv_proj"] },
+        { status: "not_modeled", backend: null, reason: "Backend unresolved", value_source: "checkpoint_fallback", module_count: 1, checkpoint_bytes: 80, runtime_bytes: null, examples: ["layers.1.qkv_proj"] },
+      ],
+      unattributed_storage: {},
+    };
+    data.explanation.weights.fallback_items = [{ kind: "experts", name: "MoE expert group", checkpoint_bytes: 200, reason: "expert_checkpoint_fallback", detail: "Expert layout unavailable", value_source: "checkpoint_fallback" }];
+    render(<WeightsCanvas data={data} previous={null} />);
+    expect(screen.getByText(/100 B → 120 B/)).toBeTruthy();
+    expect(screen.getByText(/Checkpoint fallback 80 B/)).toBeTruthy();
+    expect(screen.getByText("Checkpoint fallback · MoE expert group")).toBeTruthy();
+    expect(screen.getByText("Expert layout unavailable")).toBeTruthy();
+    expect(screen.queryByText(/80 B →/)).toBeNull();
+  });
+
+  it("shows a whole fallback reference without fabricated tensor graphics", () => {
+    const data = response("per-tensor");
+    data.explanation.weights.value_bytes = null;
+    data.explanation.weights.candidate_bytes = 1000;
+    data.explanation.weights.tensors = null;
+    data.explanation.weights.fallback_items = [{ kind: "whole_model", name: "main model", checkpoint_bytes: 1000, reason: "whole_checkpoint_fallback", detail: "Detailed loading calculation unavailable", value_source: "checkpoint_fallback" }];
+    render(<WeightsCanvas data={data} previous={null} />);
+    expect(screen.getByText("Checkpoint fallback · main model")).toBeTruthy();
+    expect(screen.getByText("Detailed loading calculation unavailable")).toBeTruthy();
+    expect(screen.getByText("No tensors in this scope.")).toBeTruthy();
+    expect(screen.queryByRole("table", { name: "Checkpoint and estimated runtime tensor comparison" })).toBeNull();
   });
 });
