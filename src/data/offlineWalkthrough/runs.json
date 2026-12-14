@@ -1,0 +1,4603 @@
+{
+  "comparison": [
+    {
+      "baseline": "4096",
+      "changed": true,
+      "expanded": "8192",
+      "field": "context",
+      "group": "Request"
+    },
+    {
+      "baseline": "false",
+      "changed": false,
+      "expanded": "false",
+      "field": "deploy",
+      "group": "Request"
+    },
+    {
+      "baseline": "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+      "changed": false,
+      "expanded": "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+      "field": "image",
+      "group": "Request"
+    },
+    {
+      "baseline": "[]",
+      "changed": false,
+      "expanded": "[]",
+      "field": "intended_features",
+      "group": "Request"
+    },
+    {
+      "baseline": "chat",
+      "changed": false,
+      "expanded": "chat",
+      "field": "intent",
+      "group": "Request"
+    },
+    {
+      "baseline": "4",
+      "changed": true,
+      "expanded": "8",
+      "field": "max_sequences",
+      "group": "Request"
+    },
+    {
+      "baseline": "Qwen/Qwen2.5-7B-Instruct",
+      "changed": false,
+      "expanded": "Qwen/Qwen2.5-7B-Instruct",
+      "field": "model",
+      "group": "Request"
+    },
+    {
+      "baseline": "Serve Qwen/Qwen2.5-7B-Instruct with vLLM, a context of 4096 tokens and a maximum of 4 concurrent sequences. Use it for ordinary chat.",
+      "changed": true,
+      "expanded": "Serve Qwen/Qwen2.5-7B-Instruct with vLLM, a context of 8192 tokens and a maximum of 8 concurrent sequences. Use it for ordinary chat.",
+      "field": "raw_request",
+      "group": "Request"
+    },
+    {
+      "baseline": "offline-qwen25-baseline",
+      "changed": true,
+      "expanded": "offline-qwen25-expanded",
+      "field": "release_name",
+      "group": "Request"
+    },
+    {
+      "baseline": "auto",
+      "changed": false,
+      "expanded": "auto",
+      "field": "requested_dtype",
+      "group": "Request"
+    },
+    {
+      "baseline": "false",
+      "changed": false,
+      "expanded": "false",
+      "field": "speculative_requested",
+      "group": "Request"
+    },
+    {
+      "baseline": "null",
+      "changed": false,
+      "expanded": "null",
+      "field": "cuda_graph_bytes",
+      "group": "Estimate"
+    },
+    {
+      "baseline": "20480",
+      "changed": true,
+      "expanded": "32768",
+      "field": "engine_cost_bytes",
+      "group": "Estimate"
+    },
+    {
+      "baseline": "940441600",
+      "changed": true,
+      "expanded": "3759013888",
+      "field": "kv_cache_bytes",
+      "group": "Estimate"
+    },
+    {
+      "baseline": "16427548096",
+      "changed": true,
+      "expanded": "19246132672",
+      "field": "modeled_total_bytes",
+      "group": "Estimate"
+    },
+    {
+      "baseline": "60881863232",
+      "changed": true,
+      "expanded": "58063278656",
+      "field": "remaining_for_unmodeled",
+      "group": "Estimate"
+    },
+    {
+      "baseline": "247463936",
+      "changed": false,
+      "expanded": "247463936",
+      "field": "transient_peak_bytes",
+      "group": "Estimate"
+    },
+    {
+      "baseline": "15239622080",
+      "changed": false,
+      "expanded": "15239622080",
+      "field": "weight_bytes",
+      "group": "Estimate"
+    },
+    {
+      "baseline": "partial",
+      "changed": false,
+      "expanded": "partial",
+      "field": "activation",
+      "group": "Coverage"
+    },
+    {
+      "baseline": "not_modeled",
+      "changed": false,
+      "expanded": "not_modeled",
+      "field": "cuda_graph",
+      "group": "Coverage"
+    },
+    {
+      "baseline": "partial",
+      "changed": false,
+      "expanded": "partial",
+      "field": "engine_cost",
+      "group": "Coverage"
+    },
+    {
+      "baseline": "complete",
+      "changed": false,
+      "expanded": "complete",
+      "field": "kv_cache",
+      "group": "Coverage"
+    },
+    {
+      "baseline": "complete",
+      "changed": false,
+      "expanded": "complete",
+      "field": "weights",
+      "group": "Coverage"
+    },
+    {
+      "baseline": "gpu",
+      "changed": false,
+      "expanded": "gpu",
+      "field": "accelerator",
+      "group": "Plan"
+    },
+    {
+      "baseline": "Qwen/Qwen2.5-7B-Instruct",
+      "changed": false,
+      "expanded": "Qwen/Qwen2.5-7B-Instruct",
+      "field": "artifact_repo",
+      "group": "Plan"
+    },
+    {
+      "baseline": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "changed": false,
+      "expanded": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "field": "artifact_revision",
+      "group": "Plan"
+    },
+    {
+      "baseline": "2048",
+      "changed": false,
+      "expanded": "2048",
+      "field": "effective_max_num_batched_tokens",
+      "group": "Plan"
+    },
+    {
+      "baseline": "4",
+      "changed": true,
+      "expanded": "8",
+      "field": "effective_max_num_seqs",
+      "group": "Plan"
+    },
+    {
+      "baseline": "vllm",
+      "changed": false,
+      "expanded": "vllm",
+      "field": "engine",
+      "group": "Plan"
+    },
+    {
+      "baseline": "v0.29.0",
+      "changed": false,
+      "expanded": "v0.29.0",
+      "field": "engine_version",
+      "group": "Plan"
+    },
+    {
+      "baseline": "0.19",
+      "changed": true,
+      "expanded": "0.22",
+      "field": "gpu_mem_util",
+      "group": "Plan"
+    },
+    {
+      "baseline": "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+      "changed": false,
+      "expanded": "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+      "field": "image",
+      "group": "Plan"
+    },
+    {
+      "baseline": "false",
+      "changed": false,
+      "expanded": "false",
+      "field": "ingress_enabled",
+      "group": "Plan"
+    },
+    {
+      "baseline": "940441600",
+      "changed": true,
+      "expanded": "3759013888",
+      "field": "kv_budget_bytes_requested",
+      "group": "Plan"
+    },
+    {
+      "baseline": "true",
+      "changed": false,
+      "expanded": "true",
+      "field": "kv_cache_complete",
+      "group": "Plan"
+    },
+    {
+      "baseline": "bfloat16",
+      "changed": false,
+      "expanded": "bfloat16",
+      "field": "kv_cache_dtype",
+      "group": "Plan"
+    },
+    {
+      "baseline": "4096",
+      "changed": true,
+      "expanded": "8192",
+      "field": "max_model_len",
+      "group": "Plan"
+    },
+    {
+      "baseline": "null",
+      "changed": false,
+      "expanded": "null",
+      "field": "max_num_batched_tokens",
+      "group": "Plan"
+    },
+    {
+      "baseline": "4",
+      "changed": true,
+      "expanded": "8",
+      "field": "max_num_seqs",
+      "group": "Plan"
+    },
+    {
+      "baseline": "offline-a100-node",
+      "changed": false,
+      "expanded": "offline-a100-node",
+      "field": "node",
+      "group": "Plan"
+    },
+    {
+      "baseline": "1",
+      "changed": false,
+      "expanded": "1",
+      "field": "pipeline_parallel",
+      "group": "Plan"
+    },
+    {
+      "baseline": "false",
+      "changed": false,
+      "expanded": "false",
+      "field": "profile_overhead",
+      "group": "Plan"
+    },
+    {
+      "baseline": "null",
+      "changed": false,
+      "expanded": "null",
+      "field": "quant_method_raw",
+      "group": "Plan"
+    },
+    {
+      "baseline": "bfloat16",
+      "changed": false,
+      "expanded": "bfloat16",
+      "field": "runtime_dtype",
+      "group": "Plan"
+    },
+    {
+      "baseline": "1",
+      "changed": false,
+      "expanded": "1",
+      "field": "tensor_parallel",
+      "group": "Plan"
+    },
+    {
+      "baseline": "api-key",
+      "changed": false,
+      "expanded": "api-key",
+      "field": "apiKey.secretKey",
+      "group": "YAML"
+    },
+    {
+      "baseline": "offline-qwen25-baseline-api-key",
+      "changed": true,
+      "expanded": "offline-qwen25-expanded-api-key",
+      "field": "apiKey.secretName",
+      "group": "YAML"
+    },
+    {
+      "baseline": "--served-model-name=Qwen/Qwen2.5-7B-Instruct",
+      "changed": false,
+      "expanded": "--served-model-name=Qwen/Qwen2.5-7B-Instruct",
+      "field": "config.EXTRA_ARGS[0]",
+      "group": "YAML"
+    },
+    {
+      "baseline": "--kv-cache-memory-bytes=940441600",
+      "changed": true,
+      "expanded": "--kv-cache-memory-bytes=3759013888",
+      "field": "config.EXTRA_ARGS[1]",
+      "group": "YAML"
+    },
+    {
+      "baseline": "--max-model-len=4096",
+      "changed": true,
+      "expanded": "--max-model-len=8192",
+      "field": "config.EXTRA_ARGS[2]",
+      "group": "YAML"
+    },
+    {
+      "baseline": "--tensor-parallel-size=1",
+      "changed": false,
+      "expanded": "--tensor-parallel-size=1",
+      "field": "config.EXTRA_ARGS[3]",
+      "group": "YAML"
+    },
+    {
+      "baseline": "--max-num-seqs=4",
+      "changed": true,
+      "expanded": "--max-num-seqs=8",
+      "field": "config.EXTRA_ARGS[4]",
+      "group": "YAML"
+    },
+    {
+      "baseline": "--dtype=bfloat16",
+      "changed": false,
+      "expanded": "--dtype=bfloat16",
+      "field": "config.EXTRA_ARGS[5]",
+      "group": "YAML"
+    },
+    {
+      "baseline": "--kv-cache-dtype=bfloat16",
+      "changed": false,
+      "expanded": "--kv-cache-dtype=bfloat16",
+      "field": "config.EXTRA_ARGS[6]",
+      "group": "YAML"
+    },
+    {
+      "baseline": "--revision=a09a35458c702b33eeacc393d103063234e8bc28",
+      "changed": false,
+      "expanded": "--revision=a09a35458c702b33eeacc393d103063234e8bc28",
+      "field": "config.EXTRA_ARGS[7]",
+      "group": "YAML"
+    },
+    {
+      "baseline": "Qwen/Qwen2.5-7B-Instruct",
+      "changed": false,
+      "expanded": "Qwen/Qwen2.5-7B-Instruct",
+      "field": "config.MODEL",
+      "group": "YAML"
+    },
+    {
+      "baseline": "/opt/ai-infra-vram",
+      "changed": false,
+      "expanded": "/opt/ai-infra-vram",
+      "field": "extraEnv.PYTHONPATH",
+      "group": "YAML"
+    },
+    {
+      "baseline": "vllm/vllm-openai",
+      "changed": false,
+      "expanded": "vllm/vllm-openai",
+      "field": "image.repository",
+      "group": "YAML"
+    },
+    {
+      "baseline": "v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+      "changed": false,
+      "expanded": "v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+      "field": "image.tag",
+      "group": "YAML"
+    },
+    {
+      "baseline": "false",
+      "changed": false,
+      "expanded": "false",
+      "field": "ingress.enabled",
+      "group": "YAML"
+    },
+    {
+      "baseline": "true",
+      "changed": false,
+      "expanded": "true",
+      "field": "instrumentation.enabled",
+      "group": "YAML"
+    },
+    {
+      "baseline": "sitecustomize_py",
+      "changed": false,
+      "expanded": "sitecustomize_py",
+      "field": "instrumentation.layout[0].key",
+      "group": "YAML"
+    },
+    {
+      "baseline": "sitecustomize.py",
+      "changed": false,
+      "expanded": "sitecustomize.py",
+      "field": "instrumentation.layout[0].path",
+      "group": "YAML"
+    },
+    {
+      "baseline": "ai_infra_vram_init_py",
+      "changed": false,
+      "expanded": "ai_infra_vram_init_py",
+      "field": "instrumentation.layout[1].key",
+      "group": "YAML"
+    },
+    {
+      "baseline": "ai_infra_vram/__init__.py",
+      "changed": false,
+      "expanded": "ai_infra_vram/__init__.py",
+      "field": "instrumentation.layout[1].path",
+      "group": "YAML"
+    },
+    {
+      "baseline": "ai_infra_vram_vllm_v0_29_py",
+      "changed": false,
+      "expanded": "ai_infra_vram_vllm_v0_29_py",
+      "field": "instrumentation.layout[2].key",
+      "group": "YAML"
+    },
+    {
+      "baseline": "ai_infra_vram/vllm_v0_29.py",
+      "changed": false,
+      "expanded": "ai_infra_vram/vllm_v0_29.py",
+      "field": "instrumentation.layout[2].path",
+      "group": "YAML"
+    },
+    {
+      "baseline": "ai_infra_vram_loader_py",
+      "changed": false,
+      "expanded": "ai_infra_vram_loader_py",
+      "field": "instrumentation.layout[3].key",
+      "group": "YAML"
+    },
+    {
+      "baseline": "ai_infra_vram/_loader.py",
+      "changed": false,
+      "expanded": "ai_infra_vram/_loader.py",
+      "field": "instrumentation.layout[3].path",
+      "group": "YAML"
+    },
+    {
+      "baseline": "ai_infra_vram_patch_py",
+      "changed": false,
+      "expanded": "ai_infra_vram_patch_py",
+      "field": "instrumentation.layout[4].key",
+      "group": "YAML"
+    },
+    {
+      "baseline": "ai_infra_vram/_patch.py",
+      "changed": false,
+      "expanded": "ai_infra_vram/_patch.py",
+      "field": "instrumentation.layout[4].path",
+      "group": "YAML"
+    },
+    {
+      "baseline": "/opt/ai-infra-vram",
+      "changed": false,
+      "expanded": "/opt/ai-infra-vram",
+      "field": "instrumentation.mount",
+      "group": "YAML"
+    },
+    {
+      "baseline": "476 characters · SHA-256 99423818fe1a74d02c929bd85cc0138906655df697bbb6ba45c0ecac28553609",
+      "changed": false,
+      "expanded": "476 characters · SHA-256 99423818fe1a74d02c929bd85cc0138906655df697bbb6ba45c0ecac28553609",
+      "field": "instrumentation.source.ai_infra_vram_init_py",
+      "group": "YAML"
+    },
+    {
+      "baseline": "1532 characters · SHA-256 98c298fd992b424267f3b40463120aa77a0c0dc46e7f8c1ce55f441117f1f8c4",
+      "changed": false,
+      "expanded": "1532 characters · SHA-256 98c298fd992b424267f3b40463120aa77a0c0dc46e7f8c1ce55f441117f1f8c4",
+      "field": "instrumentation.source.ai_infra_vram_loader_py",
+      "group": "YAML"
+    },
+    {
+      "baseline": "4849 characters · SHA-256 d0bc34ae490a1774bc8033ee420b951738a32830b5e44f2b85e9edff0bec1964",
+      "changed": false,
+      "expanded": "4849 characters · SHA-256 d0bc34ae490a1774bc8033ee420b951738a32830b5e44f2b85e9edff0bec1964",
+      "field": "instrumentation.source.ai_infra_vram_patch_py",
+      "group": "YAML"
+    },
+    {
+      "baseline": "20228 characters · SHA-256 d2ff87c612c5c3c84c9d9390a09be00da9c9a7d3aa2b7554926c5aec8214a423",
+      "changed": false,
+      "expanded": "20228 characters · SHA-256 d2ff87c612c5c3c84c9d9390a09be00da9c9a7d3aa2b7554926c5aec8214a423",
+      "field": "instrumentation.source.ai_infra_vram_vllm_v0_29_py",
+      "group": "YAML"
+    },
+    {
+      "baseline": "\"\"\"Mounted startup loader: install VRAM instrumentation import hook.\"\"\"\nfrom ai_infra_vram._loader import install\ninstall()\n",
+      "changed": false,
+      "expanded": "\"\"\"Mounted startup loader: install VRAM instrumentation import hook.\"\"\"\nfrom ai_infra_vram._loader import install\ninstall()\n",
+      "field": "instrumentation.source.sitecustomize_py",
+      "group": "YAML"
+    },
+    {
+      "baseline": "vllm-v0.29.0-v3",
+      "changed": false,
+      "expanded": "vllm-v0.29.0-v3",
+      "field": "instrumentation.version",
+      "group": "YAML"
+    },
+    {
+      "baseline": "offline-a100-node",
+      "changed": false,
+      "expanded": "offline-a100-node",
+      "field": "nodeName",
+      "group": "YAML"
+    }
+  ],
+  "runs": [
+    {
+      "artifactHashes": {
+        "artifacts/inspection.json": "3c74d80baebb894bdc3aa7de6cbd559ee0dc4ee230e9080ef694853a7c4f993f",
+        "artifacts/manifest.yaml.gz": "7ffcaceaad492f84c2f7ccfa47a378457c21c64e0771221feacc5281adf2f8bc",
+        "artifacts/values.json": "b0cdc4c6d14223822594b2785c83b1a9c9733e274622cef340dcae7b4dbb8e3b",
+        "artifacts/values.yaml": "535e01e88d6c134e737db972336fbe5c6c5d7dc8f86c1cc2e0d47fc2d35fe7d4",
+        "events.jsonl": "82637713221a7631115eaef2d6c2431d4434bfa37fdb624894ec1428d73cfd42",
+        "request.json": "b8022d0872ae22dec02fdc737d3b854a02109fddfd555767c2ba7d4dd6003915",
+        "source-hashes.json": "27dd1db53b90f8a48ece69656b1419e87b31c3339685d239f99ab1be7a3cc303"
+      },
+      "checks": {
+        "container_port": true,
+        "engine_config": true,
+        "extra_env": true,
+        "gpu_count_matches_tensor_parallel": true,
+        "image": true,
+        "ingress": true,
+        "instrumentation_configmap": true,
+        "instrumentation_mount": true,
+        "model_mount": true,
+        "node": true,
+        "resources": true,
+        "service_port": true,
+        "shared_memory_mount": true
+      },
+      "configuration": {
+        "base": [
+          {
+            "attribution": "verified request provenance and executed assignment",
+            "chartManaged": false,
+            "group": "Verified model",
+            "id": "--dtype",
+            "name": "Runtime dtype",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--dtype=bfloat16",
+            "source": "DeployPlan.runtime_dtype · vllm_auto_equivalent(v0.29.0)",
+            "validation": "config dtype bfloat16 is supported on GPU A100-80GB (cc=8.0)",
+            "value": "bfloat16"
+          },
+          {
+            "attribution": "executed assignment",
+            "chartManaged": true,
+            "group": "Engine defaults",
+            "id": "--host",
+            "name": "Listen address",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--host=0.0.0.0",
+            "source": "tools.engine_args._vllm_engine_args",
+            "validation": "The chart supplies this command argument.",
+            "value": "0.0.0.0"
+          },
+          {
+            "attribution": "verified request provenance and executed assignment",
+            "chartManaged": false,
+            "group": "Engine default",
+            "id": "--kv-cache-dtype",
+            "name": "KV cache dtype",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--kv-cache-dtype=bfloat16",
+            "source": "DeployPlan.kv_cache_dtype · vllm_kv_auto_model_dtype(v0.29.0)",
+            "validation": "no user KV dtype and no recognized checkpoint KV declaration; vLLM v0.29.0 'auto' uses the model dtype bfloat16 (vllm/utils/torch_utils.py:525-530 kv_cache_dtype_str_to_dtype: 'auto' -> model_config.dtype)",
+            "value": "bfloat16"
+          },
+          {
+            "attribution": "executed assignment",
+            "chartManaged": false,
+            "group": "Resource plan",
+            "id": "--kv-cache-memory-bytes",
+            "name": "KV allocation",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--kv-cache-memory-bytes=940441600",
+            "source": "DeployPlan.kv_budget_bytes_requested",
+            "validation": "Captured from the deterministic argument builder.",
+            "value": "940441600"
+          },
+          {
+            "attribution": "verified request provenance and executed assignment",
+            "chartManaged": false,
+            "group": "User request",
+            "id": "--max-model-len",
+            "name": "Context",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--max-model-len=4096",
+            "source": "DeployPlan.max_model_len · hf_config",
+            "validation": "Captured from the deterministic argument builder.",
+            "value": "4096"
+          },
+          {
+            "attribution": "verified request provenance and executed assignment",
+            "chartManaged": false,
+            "group": "User request",
+            "id": "--max-num-seqs",
+            "name": "Maximum sequences",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--max-num-seqs=4",
+            "source": "DeployPlan.max_num_seqs · verifier",
+            "validation": "Captured from the deterministic argument builder.",
+            "value": "4"
+          },
+          {
+            "attribution": "executed assignment",
+            "chartManaged": true,
+            "group": "Engine defaults",
+            "id": "--port",
+            "name": "Listen port",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--port=8000",
+            "source": "tools.engine_args._vllm_engine_args",
+            "validation": "The chart supplies this command argument.",
+            "value": "8000"
+          },
+          {
+            "attribution": "verified request provenance and executed assignment",
+            "chartManaged": false,
+            "group": "Verified model",
+            "id": "--revision",
+            "name": "Revision",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--revision=a09a35458c702b33eeacc393d103063234e8bc28",
+            "source": "DeployPlan.artifact_revision · resolved_huggingface_revision",
+            "validation": "pin the repository commit resolved by Hugging Face",
+            "value": "a09a35458c702b33eeacc393d103063234e8bc28"
+          },
+          {
+            "attribution": "verified request provenance and executed assignment",
+            "chartManaged": false,
+            "group": "Verified model",
+            "id": "--served-model-name",
+            "name": "Served name",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--served-model-name=Qwen/Qwen2.5-7B-Instruct",
+            "source": "DeployPlan.canonical_served_name · huggingface_hub",
+            "validation": "Captured from the deterministic argument builder.",
+            "value": "Qwen/Qwen2.5-7B-Instruct"
+          },
+          {
+            "attribution": "executed assignment",
+            "chartManaged": false,
+            "group": "Resource plan",
+            "id": "--tensor-parallel-size",
+            "name": "Tensor parallelism",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--tensor-parallel-size=1",
+            "source": "DeployPlan.tensor_parallel",
+            "validation": "Captured from the deterministic argument builder.",
+            "value": "1"
+          },
+          {
+            "attribution": "executed assignment",
+            "group": "Verified model",
+            "id": "model",
+            "name": "Model",
+            "operation": "Read from the captured plan.",
+            "origin": "Base",
+            "representation": "Qwen/Qwen2.5-7B-Instruct",
+            "source": "DeployPlan.artifact_repo",
+            "validation": "",
+            "value": "Qwen/Qwen2.5-7B-Instruct"
+          },
+          {
+            "attribution": "executed assignment",
+            "group": "Resource plan",
+            "id": "node",
+            "name": "Node",
+            "operation": "Read from the captured plan.",
+            "origin": "Base",
+            "representation": "offline-a100-node",
+            "source": "DeployPlan.node",
+            "validation": "",
+            "value": "offline-a100-node"
+          },
+          {
+            "attribution": "executed assignment",
+            "group": "Driver default",
+            "id": "ingress",
+            "name": "Ingress enabled",
+            "operation": "Read from the captured plan.",
+            "origin": "Base",
+            "representation": "false",
+            "source": "DeployPlan.ingress_enabled",
+            "validation": "",
+            "value": "false"
+          },
+          {
+            "attribution": "executed assignment",
+            "group": "Pinned engine",
+            "id": "image",
+            "name": "Engine image",
+            "operation": "Read from the captured plan.",
+            "origin": "Base",
+            "representation": "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+            "source": "DeployPlan.image",
+            "validation": "",
+            "value": "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1"
+          }
+        ],
+        "cacheDifferences": [],
+        "cacheLookup": "No entry for this key",
+        "combinedArguments": [
+          {
+            "item": "--served-model-name",
+            "value": "--served-model-name=Qwen/Qwen2.5-7B-Instruct"
+          },
+          {
+            "item": "--kv-cache-memory-bytes",
+            "value": "--kv-cache-memory-bytes=940441600"
+          },
+          {
+            "item": "--max-model-len",
+            "value": "--max-model-len=4096"
+          },
+          {
+            "item": "--tensor-parallel-size",
+            "value": "--tensor-parallel-size=1"
+          },
+          {
+            "item": "--max-num-seqs",
+            "value": "--max-num-seqs=4"
+          },
+          {
+            "item": "--dtype",
+            "value": "--dtype=bfloat16"
+          },
+          {
+            "item": "--kv-cache-dtype",
+            "value": "--kv-cache-dtype=bfloat16"
+          },
+          {
+            "item": "--revision",
+            "value": "--revision=a09a35458c702b33eeacc393d103063234e8bc28"
+          }
+        ],
+        "commandFragments": [
+          {
+            "end": 40,
+            "id": "spec.template.spec.containers[0].command[2]",
+            "item": "model",
+            "line": 846,
+            "start": 14,
+            "value": "Qwen/Qwen2.5-7B-Instruct"
+          },
+          {
+            "end": 30,
+            "id": "spec.template.spec.containers[0].command[3]",
+            "item": "--host",
+            "line": 847,
+            "start": 14,
+            "value": "--host=0.0.0.0"
+          },
+          {
+            "end": 27,
+            "id": "spec.template.spec.containers[0].command[4]",
+            "item": "--port",
+            "line": 848,
+            "start": 14,
+            "value": "--port=8000"
+          },
+          {
+            "end": 60,
+            "id": "spec.template.spec.containers[0].command[7]",
+            "item": "--served-model-name",
+            "line": 851,
+            "start": 14,
+            "value": "--served-model-name=Qwen/Qwen2.5-7B-Instruct"
+          },
+          {
+            "end": 49,
+            "id": "spec.template.spec.containers[0].command[8]",
+            "item": "--kv-cache-memory-bytes",
+            "line": 852,
+            "start": 14,
+            "value": "--kv-cache-memory-bytes=940441600"
+          },
+          {
+            "end": 36,
+            "id": "spec.template.spec.containers[0].command[9]",
+            "item": "--max-model-len",
+            "line": 853,
+            "start": 14,
+            "value": "--max-model-len=4096"
+          },
+          {
+            "end": 40,
+            "id": "spec.template.spec.containers[0].command[10]",
+            "item": "--tensor-parallel-size",
+            "line": 854,
+            "start": 14,
+            "value": "--tensor-parallel-size=1"
+          },
+          {
+            "end": 32,
+            "id": "spec.template.spec.containers[0].command[11]",
+            "item": "--max-num-seqs",
+            "line": 855,
+            "start": 14,
+            "value": "--max-num-seqs=4"
+          },
+          {
+            "end": 32,
+            "id": "spec.template.spec.containers[0].command[12]",
+            "item": "--dtype",
+            "line": 856,
+            "start": 14,
+            "value": "--dtype=bfloat16"
+          },
+          {
+            "end": 41,
+            "id": "spec.template.spec.containers[0].command[13]",
+            "item": "--kv-cache-dtype",
+            "line": 857,
+            "start": 14,
+            "value": "--kv-cache-dtype=bfloat16"
+          },
+          {
+            "end": 67,
+            "id": "spec.template.spec.containers[0].command[14]",
+            "item": "--revision",
+            "line": 858,
+            "start": 14,
+            "value": "--revision=a09a35458c702b33eeacc393d103063234e8bc28"
+          }
+        ],
+        "evidence": [
+          "engine_docs/chart-README.md",
+          "engine_docs/features/reasoning_outputs.md",
+          "engine_docs/supported_models.md",
+          "hf/README.md",
+          "hf/config.json"
+        ],
+        "expert": [],
+        "finalPlan": {
+          "artifact_repo": "Qwen/Qwen2.5-7B-Instruct",
+          "image": "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+          "ingress_enabled": false,
+          "node": "offline-a100-node"
+        },
+        "fragments": [
+          {
+            "end": 33,
+            "id": "config.MODEL",
+            "item": "model",
+            "line": 4,
+            "start": 9,
+            "value": "Qwen/Qwen2.5-7B-Instruct"
+          },
+          {
+            "end": 27,
+            "id": "nodeName",
+            "item": "node",
+            "line": 14,
+            "start": 10,
+            "value": "offline-a100-node"
+          },
+          {
+            "end": 16,
+            "id": "ingress.enabled",
+            "item": "ingress",
+            "line": 16,
+            "start": 11,
+            "value": false
+          },
+          {
+            "end": 30,
+            "id": "image.repository",
+            "item": "image",
+            "line": 18,
+            "start": 14,
+            "value": "vllm/vllm-openai"
+          },
+          {
+            "end": 86,
+            "id": "image.tag",
+            "item": "image",
+            "line": 19,
+            "start": 7,
+            "value": "v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1"
+          },
+          {
+            "end": 48,
+            "id": "config.EXTRA_ARGS[0]",
+            "item": "--served-model-name",
+            "line": 6,
+            "start": 4,
+            "value": "--served-model-name=Qwen/Qwen2.5-7B-Instruct"
+          },
+          {
+            "end": 37,
+            "id": "config.EXTRA_ARGS[1]",
+            "item": "--kv-cache-memory-bytes",
+            "line": 7,
+            "start": 4,
+            "value": "--kv-cache-memory-bytes=940441600"
+          },
+          {
+            "end": 24,
+            "id": "config.EXTRA_ARGS[2]",
+            "item": "--max-model-len",
+            "line": 8,
+            "start": 4,
+            "value": "--max-model-len=4096"
+          },
+          {
+            "end": 28,
+            "id": "config.EXTRA_ARGS[3]",
+            "item": "--tensor-parallel-size",
+            "line": 9,
+            "start": 4,
+            "value": "--tensor-parallel-size=1"
+          },
+          {
+            "end": 20,
+            "id": "config.EXTRA_ARGS[4]",
+            "item": "--max-num-seqs",
+            "line": 10,
+            "start": 4,
+            "value": "--max-num-seqs=4"
+          },
+          {
+            "end": 20,
+            "id": "config.EXTRA_ARGS[5]",
+            "item": "--dtype",
+            "line": 11,
+            "start": 4,
+            "value": "--dtype=bfloat16"
+          },
+          {
+            "end": 29,
+            "id": "config.EXTRA_ARGS[6]",
+            "item": "--kv-cache-dtype",
+            "line": 12,
+            "start": 4,
+            "value": "--kv-cache-dtype=bfloat16"
+          },
+          {
+            "end": 55,
+            "id": "config.EXTRA_ARGS[7]",
+            "item": "--revision",
+            "line": 13,
+            "start": 4,
+            "value": "--revision=a09a35458c702b33eeacc393d103063234e8bc28"
+          }
+        ],
+        "issues": [],
+        "merge": {},
+        "notes": [
+          "hf/config.json identifies Qwen2ForCausalLM, which engine_docs/supported_models.md lists for native generation. The 4096-token request is within the 32768-token checkpoint window. The long-context guidance in hf/README.md applies above that window. The Base arguments already specify the context and bfloat16."
+        ],
+        "source": "codex_offline",
+        "status": "ready",
+        "summary": "hf/config.json identifies Qwen2ForCausalLM, which engine_docs/supported_models.md lists for native generation. The 4096-token request is within the 32768-token checkpoint window. The long-context guidance in hf/README.md applies above that window. The Base arguments already specify the context and bfloat16.",
+        "validationRan": true
+      },
+      "consistency": {
+        "environment": true,
+        "extra_args_are_command_suffix": true,
+        "final_base_and_expert_equal_extra_args": true,
+        "gpu_limit": true,
+        "image": true,
+        "model": true,
+        "node": true,
+        "production_inspection": true,
+        "values_dict_equals_yaml": true
+      },
+      "engineReason": "The user selected this compatible, deployable engine.",
+      "estimates": [
+        {
+          "changes": {},
+          "coverage": {
+            "activation": "partial",
+            "cuda_graph": "not_modeled",
+            "engine_cost": "partial",
+            "kv_cache": "complete",
+            "weights": "complete"
+          },
+          "fit": "estimated_fit",
+          "memory": {
+            "cuda_graph_bytes": null,
+            "engine_cost_bytes": 20480,
+            "kv_cache_bytes": 940441600,
+            "modeled_total_bytes": 16427548096,
+            "remaining_for_unmodeled": 60881863232,
+            "transient_peak_bytes": 247463936,
+            "weight_bytes": 15239622080
+          },
+          "partial": true,
+          "reason": "initial candidate",
+          "unmodeled": [
+            "mlp_fused_act_quant_intermediate",
+            "dense_gated_caller_lifetime",
+            "rotary_embedding_cache",
+            "attention_softmax_workspace",
+            "sampling_logprobs_full_vocab",
+            "top_k_top_p_workspace",
+            "req_pool_metadata",
+            "cuda_context_overhead",
+            "pytorch_allocator_fragmentation",
+            "nccl_buffers",
+            "non_torch_allocations",
+            "cuda_graph",
+            "backend_request_unknown:explicit_attention_backend"
+          ]
+        },
+        {
+          "changes": {
+            "source_refs.additional_config": {
+              "after": "vllm/config/vllm.py:413; vllm/engine/arg_utils.py:776,1729,1772-1778,2612-2613",
+              "before": null,
+              "present": true,
+              "previously_present": false
+            },
+            "source_refs.explicit_attention_backend": {
+              "after": "vllm/config/attention.py:24-25,154-166; vllm/engine/arg_utils.py:756,1020-1022,2488-2499",
+              "before": null,
+              "present": true,
+              "previously_present": false
+            },
+            "source_refs.linear_backend": {
+              "after": "vllm/config/kernel.py:269,305-307; vllm/engine/arg_utils.py:540,1683-1685,2547-2548",
+              "before": null,
+              "present": true,
+              "previously_present": false
+            },
+            "source_refs.mamba_backend": {
+              "after": "vllm/config/mamba.py:40; vllm/engine/arg_utils.py:769,1030,2515-2520",
+              "before": null,
+              "present": true,
+              "previously_present": false
+            },
+            "source_refs.moe_backend": {
+              "after": "vllm/config/kernel.py:235,298-300; vllm/engine/arg_utils.py:1680-1682",
+              "before": null,
+              "present": true,
+              "previously_present": false
+            },
+            "source_refs.num_speculative_tokens": {
+              "after": "vllm/config/vllm.py:582-594; vllm/engine/arg_utils.py:1913-1937",
+              "before": null,
+              "present": true,
+              "previously_present": false
+            },
+            "source_refs.use_replayssm": {
+              "after": "vllm/config/cache.py:200; vllm/engine/arg_utils.py:767,1322,2108",
+              "before": null,
+              "present": true,
+              "previously_present": false
+            },
+            "sources.additional_config": {
+              "after": "version_default",
+              "before": "unknown",
+              "present": true,
+              "previously_present": true
+            },
+            "sources.explicit_attention_backend": {
+              "after": "version_default",
+              "before": "unknown",
+              "present": true,
+              "previously_present": true
+            },
+            "sources.linear_backend": {
+              "after": "version_default",
+              "before": "unknown",
+              "present": true,
+              "previously_present": true
+            },
+            "sources.mamba_backend": {
+              "after": "version_default",
+              "before": "unknown",
+              "present": true,
+              "previously_present": true
+            },
+            "sources.moe_backend": {
+              "after": "version_default",
+              "before": "unknown",
+              "present": true,
+              "previously_present": true
+            },
+            "sources.num_speculative_tokens": {
+              "after": "version_default",
+              "before": "unknown",
+              "present": true,
+              "previously_present": true
+            },
+            "sources.use_replayssm": {
+              "after": "version_default",
+              "before": "unknown",
+              "present": true,
+              "previously_present": true
+            },
+            "values.additional_config": {
+              "after": {},
+              "before": null,
+              "present": true,
+              "previously_present": true
+            },
+            "values.linear_backend": {
+              "after": "auto",
+              "before": null,
+              "present": true,
+              "previously_present": true
+            },
+            "values.mamba_backend": {
+              "after": "triton",
+              "before": null,
+              "present": true,
+              "previously_present": true
+            },
+            "values.moe_backend": {
+              "after": "auto",
+              "before": null,
+              "present": true,
+              "previously_present": true
+            },
+            "values.num_speculative_tokens": {
+              "after": 0,
+              "before": null,
+              "present": true,
+              "previously_present": true
+            },
+            "values.use_replayssm": {
+              "after": false,
+              "before": null,
+              "present": true,
+              "previously_present": true
+            }
+          },
+          "coverage": {
+            "activation": "partial",
+            "cuda_graph": "not_modeled",
+            "engine_cost": "partial",
+            "kv_cache": "complete",
+            "weights": "complete"
+          },
+          "fit": "estimated_fit",
+          "memory": {
+            "cuda_graph_bytes": null,
+            "engine_cost_bytes": 20480,
+            "kv_cache_bytes": 940441600,
+            "modeled_total_bytes": 16427548096,
+            "remaining_for_unmodeled": 60881863232,
+            "transient_peak_bytes": 247463936,
+            "weight_bytes": 15239622080
+          },
+          "partial": true,
+          "reason": "final launch reconciliation",
+          "unmodeled": [
+            "mlp_fused_act_quant_intermediate",
+            "dense_gated_caller_lifetime",
+            "rotary_embedding_cache",
+            "attention_softmax_workspace",
+            "sampling_logprobs_full_vocab",
+            "top_k_top_p_workspace",
+            "req_pool_metadata",
+            "cuda_context_overhead",
+            "pytorch_allocator_fragmentation",
+            "nccl_buffers",
+            "non_torch_allocations",
+            "cuda_graph"
+          ]
+        }
+      ],
+      "id": "qwen25-baseline",
+      "manifestHash": "f2a3d4897992bd4e34893772327227246cc635d14c4ea15e04884647f5a333be",
+      "model": {
+        "bundleHash": "eba19ae5a53706d09f8ab7f373418cebc50b71a853cc656c40a24ba4efb6b262",
+        "chartHash": "2e2a3a82f192c82d03f0c833e6c3ecf84cf4f771970adc89ccba3beb5f518a83",
+        "facts": {
+          "alternate_quantization_metadata": {
+            "config_json_keys": {
+              "compression_config": "absent",
+              "quantization_config": "absent"
+            },
+            "evidence": "revision file tree listing",
+            "files": {
+              "hf_quant_config.json": "absent",
+              "quant_config.json": "absent",
+              "quantize_config.json": "absent"
+            }
+          },
+          "architecture": "Qwen2ForCausalLM",
+          "checkpoint_bytes": 15231271888,
+          "dtype": "bfloat16",
+          "encoder_decoder": false,
+          "model_type": "qwen2",
+          "multimodal": false,
+          "params_b": 7.615616512,
+          "params_b_scope": {
+            "counted_dtype_elements": {
+              "BF16": 7615616512
+            },
+            "excluded_dtype_elements": {},
+            "parameter_count": 7615616512,
+            "scope": "safetensors_floating_point_elements"
+          },
+          "params_b_source": "bundle_safetensors_headers",
+          "params_b_unavailable_reason": null,
+          "quant_method": null
+        },
+        "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+        "schema": {
+          "engine_version": "v0.29.0",
+          "environment_image_digest": null,
+          "environment_verified": false,
+          "generation_method": "pinned_source_parse",
+          "image_digest": "sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+          "schema_file_sha256": "f65147feb2f3a1f4617fb575aace879282f136afbf7d3435d0830b5413374e92",
+          "source_sha": "98dff2a81d747d1dba01a47f939f48c3526d4206"
+        }
+      },
+      "plan": {
+        "accelerator": "gpu",
+        "artifact_repo": "Qwen/Qwen2.5-7B-Instruct",
+        "artifact_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+        "effective_max_num_batched_tokens": 2048,
+        "effective_max_num_seqs": 4,
+        "engine": "vllm",
+        "engine_version": "v0.29.0",
+        "gpu_mem_util": 0.19,
+        "image": "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+        "ingress_enabled": false,
+        "kv_budget_bytes_requested": 940441600,
+        "kv_cache_complete": true,
+        "kv_cache_dtype": "bfloat16",
+        "max_model_len": 4096,
+        "max_num_batched_tokens": null,
+        "max_num_seqs": 4,
+        "node": "offline-a100-node",
+        "pipeline_parallel": 1,
+        "profile_overhead": false,
+        "quant_method_raw": null,
+        "runtime_dtype": "bfloat16",
+        "tensor_parallel": 1
+      },
+      "reason": "Read-only plan completed.",
+      "request": {
+        "context": 4096,
+        "deploy": false,
+        "image": "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+        "intended_features": [],
+        "intent": "chat",
+        "max_sequences": 4,
+        "model": "Qwen/Qwen2.5-7B-Instruct",
+        "raw_request": "Serve Qwen/Qwen2.5-7B-Instruct with vLLM, a context of 4096 tokens and a maximum of 4 concurrent sequences. Use it for ordinary chat.",
+        "release_name": "offline-qwen25-baseline",
+        "requested_dtype": "auto",
+        "speculative_requested": false
+      },
+      "resource": {
+        "available_cpu_cores": 32,
+        "available_gib_per_gpu": 72,
+        "available_host_memory_gib": 256,
+        "compute_capability": "8.0",
+        "gpu": "A100-80GB",
+        "gpu_count": 2,
+        "node": "offline-a100-node",
+        "simulation_epoch": 1800000000,
+        "source": "synthetic_external_input",
+        "synthetic_idle_utilization_pct": 0,
+        "total_gib_per_gpu": 80,
+        "workloads": []
+      },
+      "runId": "qwen25-baseline/1-82637713221a-1f7432a9",
+      "status": "PLAN_READY",
+      "statuses": [
+        "Verified",
+        "Plan recorded",
+        "Locally verified",
+        "Not requested",
+        "Not executed",
+        "Not executed"
+      ],
+      "verified": {
+        "accelerator": {
+          "chosen_by": "default_gpu",
+          "reason": "automatic placement defaults to GPU when no verified CPU target node is specified",
+          "user_said": true,
+          "value": "gpu",
+          "verified_by": null
+        },
+        "concurrency": {
+          "chosen_by": "planner_default",
+          "reason": "not specified, benchmarks will use max_num_seqs",
+          "user_said": false,
+          "value": null,
+          "verified_by": null
+        },
+        "config_revision": {
+          "chosen_by": "resolved_huggingface_revision",
+          "reason": "pin the repository commit resolved by Hugging Face",
+          "user_said": false,
+          "value": "a09a35458c702b33eeacc393d103063234e8bc28",
+          "verified_by": null
+        },
+        "cpu_cores": {
+          "chosen_by": "planner_default",
+          "reason": "CPU core count not specified",
+          "user_said": false,
+          "value": null,
+          "verified_by": null
+        },
+        "engine": {
+          "chosen_by": null,
+          "reason": null,
+          "user_said": true,
+          "value": "vllm",
+          "verified_by": "engine_selector"
+        },
+        "kv_cache_dtype": {
+          "chosen_by": "deferred",
+          "reason": "KV cache dtype not specified; resolved per engine image from checkpoint KV metadata or the engine default",
+          "user_said": false,
+          "value": null,
+          "verified_by": null
+        },
+        "max_model_len": {
+          "chosen_by": null,
+          "reason": null,
+          "user_said": true,
+          "value": 4096,
+          "verified_by": "hf_config"
+        },
+        "max_num_batched_tokens": {
+          "chosen_by": "deferred",
+          "reason": "deferred until image_digest is known",
+          "user_said": false,
+          "value": null,
+          "verified_by": null
+        },
+        "max_num_seqs": {
+          "chosen_by": null,
+          "reason": null,
+          "user_said": true,
+          "value": 4,
+          "verified_by": "verifier"
+        },
+        "mm_limits": {
+          "chosen_by": "planner_default",
+          "reason": "not specified, engine default",
+          "user_said": false,
+          "value": null,
+          "verified_by": null
+        },
+        "model": {
+          "chosen_by": null,
+          "reason": null,
+          "user_said": true,
+          "value": "Qwen/Qwen2.5-7B-Instruct",
+          "verified_by": "huggingface_hub"
+        },
+        "multi_turn": {
+          "chosen_by": "planner_default",
+          "reason": "multi_turn not specified",
+          "user_said": false,
+          "value": false,
+          "verified_by": null
+        },
+        "runtime_dtype": {
+          "chosen_by": "hf_config.dtype",
+          "reason": "runtime dtype not specified",
+          "user_said": false,
+          "value": "bfloat16",
+          "verified_by": null
+        },
+        "speculative_requested": {
+          "chosen_by": "planner_default",
+          "reason": "speculative decoding not requested",
+          "user_said": false,
+          "value": false,
+          "verified_by": null
+        },
+        "target_node": {
+          "chosen_by": "planner_default",
+          "reason": "let fit_calculator pick a node",
+          "user_said": false,
+          "value": null,
+          "verified_by": null
+        },
+        "workload_hint": {
+          "chosen_by": null,
+          "reason": null,
+          "user_said": true,
+          "value": "chat",
+          "verified_by": "verifier"
+        }
+      }
+    },
+    {
+      "artifactHashes": {
+        "artifacts/inspection.json": "3c74d80baebb894bdc3aa7de6cbd559ee0dc4ee230e9080ef694853a7c4f993f",
+        "artifacts/manifest.yaml.gz": "88f351398ec46de79aba6f2cd01e5dac5890f1f3aef2714b1a79771e76c94917",
+        "artifacts/values.json": "fc13a8893fe3ae8d0260454613d2910cdd9e79ba1e3d823a8e03ddb54bb763ea",
+        "artifacts/values.yaml": "716f990e2a43ca21599364b3056f0c673d97043a32027c67c648ca52568f5f61",
+        "events.jsonl": "493bd2c3c27d15d079dbd6dd94675d5bf000ac049b77e301979b1c9afe8dce16",
+        "request.json": "d3c04016436a5e4f402678bf9b9749d5ea1bf172426b3b84896a6822ceec39ca",
+        "source-hashes.json": "27dd1db53b90f8a48ece69656b1419e87b31c3339685d239f99ab1be7a3cc303"
+      },
+      "checks": {
+        "container_port": true,
+        "engine_config": true,
+        "extra_env": true,
+        "gpu_count_matches_tensor_parallel": true,
+        "image": true,
+        "ingress": true,
+        "instrumentation_configmap": true,
+        "instrumentation_mount": true,
+        "model_mount": true,
+        "node": true,
+        "resources": true,
+        "service_port": true,
+        "shared_memory_mount": true
+      },
+      "configuration": {
+        "base": [
+          {
+            "attribution": "verified request provenance and executed assignment",
+            "chartManaged": false,
+            "group": "Verified model",
+            "id": "--dtype",
+            "name": "Runtime dtype",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--dtype=bfloat16",
+            "source": "DeployPlan.runtime_dtype · vllm_auto_equivalent(v0.29.0)",
+            "validation": "config dtype bfloat16 is supported on GPU A100-80GB (cc=8.0)",
+            "value": "bfloat16"
+          },
+          {
+            "attribution": "executed assignment",
+            "chartManaged": true,
+            "group": "Engine defaults",
+            "id": "--host",
+            "name": "Listen address",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--host=0.0.0.0",
+            "source": "tools.engine_args._vllm_engine_args",
+            "validation": "The chart supplies this command argument.",
+            "value": "0.0.0.0"
+          },
+          {
+            "attribution": "verified request provenance and executed assignment",
+            "chartManaged": false,
+            "group": "Engine default",
+            "id": "--kv-cache-dtype",
+            "name": "KV cache dtype",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--kv-cache-dtype=bfloat16",
+            "source": "DeployPlan.kv_cache_dtype · vllm_kv_auto_model_dtype(v0.29.0)",
+            "validation": "no user KV dtype and no recognized checkpoint KV declaration; vLLM v0.29.0 'auto' uses the model dtype bfloat16 (vllm/utils/torch_utils.py:525-530 kv_cache_dtype_str_to_dtype: 'auto' -> model_config.dtype)",
+            "value": "bfloat16"
+          },
+          {
+            "attribution": "executed assignment",
+            "chartManaged": false,
+            "group": "Resource plan",
+            "id": "--kv-cache-memory-bytes",
+            "name": "KV allocation",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--kv-cache-memory-bytes=3759013888",
+            "source": "DeployPlan.kv_budget_bytes_requested",
+            "validation": "Captured from the deterministic argument builder.",
+            "value": "3759013888"
+          },
+          {
+            "attribution": "verified request provenance and executed assignment",
+            "chartManaged": false,
+            "group": "User request",
+            "id": "--max-model-len",
+            "name": "Context",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--max-model-len=8192",
+            "source": "DeployPlan.max_model_len · hf_config",
+            "validation": "Captured from the deterministic argument builder.",
+            "value": "8192"
+          },
+          {
+            "attribution": "verified request provenance and executed assignment",
+            "chartManaged": false,
+            "group": "User request",
+            "id": "--max-num-seqs",
+            "name": "Maximum sequences",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--max-num-seqs=8",
+            "source": "DeployPlan.max_num_seqs · verifier",
+            "validation": "Captured from the deterministic argument builder.",
+            "value": "8"
+          },
+          {
+            "attribution": "executed assignment",
+            "chartManaged": true,
+            "group": "Engine defaults",
+            "id": "--port",
+            "name": "Listen port",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--port=8000",
+            "source": "tools.engine_args._vllm_engine_args",
+            "validation": "The chart supplies this command argument.",
+            "value": "8000"
+          },
+          {
+            "attribution": "verified request provenance and executed assignment",
+            "chartManaged": false,
+            "group": "Verified model",
+            "id": "--revision",
+            "name": "Revision",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--revision=a09a35458c702b33eeacc393d103063234e8bc28",
+            "source": "DeployPlan.artifact_revision · resolved_huggingface_revision",
+            "validation": "pin the repository commit resolved by Hugging Face",
+            "value": "a09a35458c702b33eeacc393d103063234e8bc28"
+          },
+          {
+            "attribution": "verified request provenance and executed assignment",
+            "chartManaged": false,
+            "group": "Verified model",
+            "id": "--served-model-name",
+            "name": "Served name",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--served-model-name=Qwen/Qwen2.5-7B-Instruct",
+            "source": "DeployPlan.canonical_served_name · huggingface_hub",
+            "validation": "Captured from the deterministic argument builder.",
+            "value": "Qwen/Qwen2.5-7B-Instruct"
+          },
+          {
+            "attribution": "executed assignment",
+            "chartManaged": false,
+            "group": "Resource plan",
+            "id": "--tensor-parallel-size",
+            "name": "Tensor parallelism",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--tensor-parallel-size=1",
+            "source": "DeployPlan.tensor_parallel",
+            "validation": "Captured from the deterministic argument builder.",
+            "value": "1"
+          },
+          {
+            "attribution": "executed assignment",
+            "group": "Verified model",
+            "id": "model",
+            "name": "Model",
+            "operation": "Read from the captured plan.",
+            "origin": "Base",
+            "representation": "Qwen/Qwen2.5-7B-Instruct",
+            "source": "DeployPlan.artifact_repo",
+            "validation": "",
+            "value": "Qwen/Qwen2.5-7B-Instruct"
+          },
+          {
+            "attribution": "executed assignment",
+            "group": "Resource plan",
+            "id": "node",
+            "name": "Node",
+            "operation": "Read from the captured plan.",
+            "origin": "Base",
+            "representation": "offline-a100-node",
+            "source": "DeployPlan.node",
+            "validation": "",
+            "value": "offline-a100-node"
+          },
+          {
+            "attribution": "executed assignment",
+            "group": "Driver default",
+            "id": "ingress",
+            "name": "Ingress enabled",
+            "operation": "Read from the captured plan.",
+            "origin": "Base",
+            "representation": "false",
+            "source": "DeployPlan.ingress_enabled",
+            "validation": "",
+            "value": "false"
+          },
+          {
+            "attribution": "executed assignment",
+            "group": "Pinned engine",
+            "id": "image",
+            "name": "Engine image",
+            "operation": "Read from the captured plan.",
+            "origin": "Base",
+            "representation": "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+            "source": "DeployPlan.image",
+            "validation": "",
+            "value": "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1"
+          }
+        ],
+        "cacheDifferences": [],
+        "cacheLookup": "No entry for this key",
+        "combinedArguments": [
+          {
+            "item": "--served-model-name",
+            "value": "--served-model-name=Qwen/Qwen2.5-7B-Instruct"
+          },
+          {
+            "item": "--kv-cache-memory-bytes",
+            "value": "--kv-cache-memory-bytes=3759013888"
+          },
+          {
+            "item": "--max-model-len",
+            "value": "--max-model-len=8192"
+          },
+          {
+            "item": "--tensor-parallel-size",
+            "value": "--tensor-parallel-size=1"
+          },
+          {
+            "item": "--max-num-seqs",
+            "value": "--max-num-seqs=8"
+          },
+          {
+            "item": "--dtype",
+            "value": "--dtype=bfloat16"
+          },
+          {
+            "item": "--kv-cache-dtype",
+            "value": "--kv-cache-dtype=bfloat16"
+          },
+          {
+            "item": "--revision",
+            "value": "--revision=a09a35458c702b33eeacc393d103063234e8bc28"
+          }
+        ],
+        "commandFragments": [
+          {
+            "end": 40,
+            "id": "spec.template.spec.containers[0].command[2]",
+            "item": "model",
+            "line": 846,
+            "start": 14,
+            "value": "Qwen/Qwen2.5-7B-Instruct"
+          },
+          {
+            "end": 30,
+            "id": "spec.template.spec.containers[0].command[3]",
+            "item": "--host",
+            "line": 847,
+            "start": 14,
+            "value": "--host=0.0.0.0"
+          },
+          {
+            "end": 27,
+            "id": "spec.template.spec.containers[0].command[4]",
+            "item": "--port",
+            "line": 848,
+            "start": 14,
+            "value": "--port=8000"
+          },
+          {
+            "end": 60,
+            "id": "spec.template.spec.containers[0].command[7]",
+            "item": "--served-model-name",
+            "line": 851,
+            "start": 14,
+            "value": "--served-model-name=Qwen/Qwen2.5-7B-Instruct"
+          },
+          {
+            "end": 50,
+            "id": "spec.template.spec.containers[0].command[8]",
+            "item": "--kv-cache-memory-bytes",
+            "line": 852,
+            "start": 14,
+            "value": "--kv-cache-memory-bytes=3759013888"
+          },
+          {
+            "end": 36,
+            "id": "spec.template.spec.containers[0].command[9]",
+            "item": "--max-model-len",
+            "line": 853,
+            "start": 14,
+            "value": "--max-model-len=8192"
+          },
+          {
+            "end": 40,
+            "id": "spec.template.spec.containers[0].command[10]",
+            "item": "--tensor-parallel-size",
+            "line": 854,
+            "start": 14,
+            "value": "--tensor-parallel-size=1"
+          },
+          {
+            "end": 32,
+            "id": "spec.template.spec.containers[0].command[11]",
+            "item": "--max-num-seqs",
+            "line": 855,
+            "start": 14,
+            "value": "--max-num-seqs=8"
+          },
+          {
+            "end": 32,
+            "id": "spec.template.spec.containers[0].command[12]",
+            "item": "--dtype",
+            "line": 856,
+            "start": 14,
+            "value": "--dtype=bfloat16"
+          },
+          {
+            "end": 41,
+            "id": "spec.template.spec.containers[0].command[13]",
+            "item": "--kv-cache-dtype",
+            "line": 857,
+            "start": 14,
+            "value": "--kv-cache-dtype=bfloat16"
+          },
+          {
+            "end": 67,
+            "id": "spec.template.spec.containers[0].command[14]",
+            "item": "--revision",
+            "line": 858,
+            "start": 14,
+            "value": "--revision=a09a35458c702b33eeacc393d103063234e8bc28"
+          }
+        ],
+        "evidence": [
+          "engine_docs/chart-README.md",
+          "engine_docs/features/reasoning_outputs.md",
+          "engine_docs/supported_models.md",
+          "hf/README.md",
+          "hf/config.json"
+        ],
+        "expert": [],
+        "finalPlan": {
+          "artifact_repo": "Qwen/Qwen2.5-7B-Instruct",
+          "image": "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+          "ingress_enabled": false,
+          "node": "offline-a100-node"
+        },
+        "fragments": [
+          {
+            "end": 33,
+            "id": "config.MODEL",
+            "item": "model",
+            "line": 4,
+            "start": 9,
+            "value": "Qwen/Qwen2.5-7B-Instruct"
+          },
+          {
+            "end": 27,
+            "id": "nodeName",
+            "item": "node",
+            "line": 14,
+            "start": 10,
+            "value": "offline-a100-node"
+          },
+          {
+            "end": 16,
+            "id": "ingress.enabled",
+            "item": "ingress",
+            "line": 16,
+            "start": 11,
+            "value": false
+          },
+          {
+            "end": 30,
+            "id": "image.repository",
+            "item": "image",
+            "line": 18,
+            "start": 14,
+            "value": "vllm/vllm-openai"
+          },
+          {
+            "end": 86,
+            "id": "image.tag",
+            "item": "image",
+            "line": 19,
+            "start": 7,
+            "value": "v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1"
+          },
+          {
+            "end": 48,
+            "id": "config.EXTRA_ARGS[0]",
+            "item": "--served-model-name",
+            "line": 6,
+            "start": 4,
+            "value": "--served-model-name=Qwen/Qwen2.5-7B-Instruct"
+          },
+          {
+            "end": 38,
+            "id": "config.EXTRA_ARGS[1]",
+            "item": "--kv-cache-memory-bytes",
+            "line": 7,
+            "start": 4,
+            "value": "--kv-cache-memory-bytes=3759013888"
+          },
+          {
+            "end": 24,
+            "id": "config.EXTRA_ARGS[2]",
+            "item": "--max-model-len",
+            "line": 8,
+            "start": 4,
+            "value": "--max-model-len=8192"
+          },
+          {
+            "end": 28,
+            "id": "config.EXTRA_ARGS[3]",
+            "item": "--tensor-parallel-size",
+            "line": 9,
+            "start": 4,
+            "value": "--tensor-parallel-size=1"
+          },
+          {
+            "end": 20,
+            "id": "config.EXTRA_ARGS[4]",
+            "item": "--max-num-seqs",
+            "line": 10,
+            "start": 4,
+            "value": "--max-num-seqs=8"
+          },
+          {
+            "end": 20,
+            "id": "config.EXTRA_ARGS[5]",
+            "item": "--dtype",
+            "line": 11,
+            "start": 4,
+            "value": "--dtype=bfloat16"
+          },
+          {
+            "end": 29,
+            "id": "config.EXTRA_ARGS[6]",
+            "item": "--kv-cache-dtype",
+            "line": 12,
+            "start": 4,
+            "value": "--kv-cache-dtype=bfloat16"
+          },
+          {
+            "end": 55,
+            "id": "config.EXTRA_ARGS[7]",
+            "item": "--revision",
+            "line": 13,
+            "start": 4,
+            "value": "--revision=a09a35458c702b33eeacc393d103063234e8bc28"
+          }
+        ],
+        "issues": [],
+        "merge": {},
+        "notes": [
+          "engine_docs/supported_models.md lists the Qwen2ForCausalLM architecture declared in hf/config.json. The Base arguments set 8192 tokens and eight sequences within the checkpoint’s 32768-token window. The longer-context YaRN configuration described in hf/README.md is unnecessary here."
+        ],
+        "source": "codex_offline",
+        "status": "ready",
+        "summary": "engine_docs/supported_models.md lists the Qwen2ForCausalLM architecture declared in hf/config.json. The Base arguments set 8192 tokens and eight sequences within the checkpoint’s 32768-token window. The longer-context YaRN configuration described in hf/README.md is unnecessary here.",
+        "validationRan": true
+      },
+      "consistency": {
+        "environment": true,
+        "extra_args_are_command_suffix": true,
+        "final_base_and_expert_equal_extra_args": true,
+        "gpu_limit": true,
+        "image": true,
+        "model": true,
+        "node": true,
+        "production_inspection": true,
+        "values_dict_equals_yaml": true
+      },
+      "engineReason": "The user selected this compatible, deployable engine.",
+      "estimates": [
+        {
+          "changes": {},
+          "coverage": {
+            "activation": "partial",
+            "cuda_graph": "not_modeled",
+            "engine_cost": "partial",
+            "kv_cache": "complete",
+            "weights": "complete"
+          },
+          "fit": "estimated_fit",
+          "memory": {
+            "cuda_graph_bytes": null,
+            "engine_cost_bytes": 32768,
+            "kv_cache_bytes": 3759013888,
+            "modeled_total_bytes": 19246132672,
+            "remaining_for_unmodeled": 58063278656,
+            "transient_peak_bytes": 247463936,
+            "weight_bytes": 15239622080
+          },
+          "partial": true,
+          "reason": "initial candidate",
+          "unmodeled": [
+            "mlp_fused_act_quant_intermediate",
+            "dense_gated_caller_lifetime",
+            "rotary_embedding_cache",
+            "attention_softmax_workspace",
+            "sampling_logprobs_full_vocab",
+            "top_k_top_p_workspace",
+            "req_pool_metadata",
+            "cuda_context_overhead",
+            "pytorch_allocator_fragmentation",
+            "nccl_buffers",
+            "non_torch_allocations",
+            "cuda_graph",
+            "backend_request_unknown:explicit_attention_backend"
+          ]
+        },
+        {
+          "changes": {
+            "source_refs.additional_config": {
+              "after": "vllm/config/vllm.py:413; vllm/engine/arg_utils.py:776,1729,1772-1778,2612-2613",
+              "before": null,
+              "present": true,
+              "previously_present": false
+            },
+            "source_refs.explicit_attention_backend": {
+              "after": "vllm/config/attention.py:24-25,154-166; vllm/engine/arg_utils.py:756,1020-1022,2488-2499",
+              "before": null,
+              "present": true,
+              "previously_present": false
+            },
+            "source_refs.linear_backend": {
+              "after": "vllm/config/kernel.py:269,305-307; vllm/engine/arg_utils.py:540,1683-1685,2547-2548",
+              "before": null,
+              "present": true,
+              "previously_present": false
+            },
+            "source_refs.mamba_backend": {
+              "after": "vllm/config/mamba.py:40; vllm/engine/arg_utils.py:769,1030,2515-2520",
+              "before": null,
+              "present": true,
+              "previously_present": false
+            },
+            "source_refs.moe_backend": {
+              "after": "vllm/config/kernel.py:235,298-300; vllm/engine/arg_utils.py:1680-1682",
+              "before": null,
+              "present": true,
+              "previously_present": false
+            },
+            "source_refs.num_speculative_tokens": {
+              "after": "vllm/config/vllm.py:582-594; vllm/engine/arg_utils.py:1913-1937",
+              "before": null,
+              "present": true,
+              "previously_present": false
+            },
+            "source_refs.use_replayssm": {
+              "after": "vllm/config/cache.py:200; vllm/engine/arg_utils.py:767,1322,2108",
+              "before": null,
+              "present": true,
+              "previously_present": false
+            },
+            "sources.additional_config": {
+              "after": "version_default",
+              "before": "unknown",
+              "present": true,
+              "previously_present": true
+            },
+            "sources.explicit_attention_backend": {
+              "after": "version_default",
+              "before": "unknown",
+              "present": true,
+              "previously_present": true
+            },
+            "sources.linear_backend": {
+              "after": "version_default",
+              "before": "unknown",
+              "present": true,
+              "previously_present": true
+            },
+            "sources.mamba_backend": {
+              "after": "version_default",
+              "before": "unknown",
+              "present": true,
+              "previously_present": true
+            },
+            "sources.moe_backend": {
+              "after": "version_default",
+              "before": "unknown",
+              "present": true,
+              "previously_present": true
+            },
+            "sources.num_speculative_tokens": {
+              "after": "version_default",
+              "before": "unknown",
+              "present": true,
+              "previously_present": true
+            },
+            "sources.use_replayssm": {
+              "after": "version_default",
+              "before": "unknown",
+              "present": true,
+              "previously_present": true
+            },
+            "values.additional_config": {
+              "after": {},
+              "before": null,
+              "present": true,
+              "previously_present": true
+            },
+            "values.linear_backend": {
+              "after": "auto",
+              "before": null,
+              "present": true,
+              "previously_present": true
+            },
+            "values.mamba_backend": {
+              "after": "triton",
+              "before": null,
+              "present": true,
+              "previously_present": true
+            },
+            "values.moe_backend": {
+              "after": "auto",
+              "before": null,
+              "present": true,
+              "previously_present": true
+            },
+            "values.num_speculative_tokens": {
+              "after": 0,
+              "before": null,
+              "present": true,
+              "previously_present": true
+            },
+            "values.use_replayssm": {
+              "after": false,
+              "before": null,
+              "present": true,
+              "previously_present": true
+            }
+          },
+          "coverage": {
+            "activation": "partial",
+            "cuda_graph": "not_modeled",
+            "engine_cost": "partial",
+            "kv_cache": "complete",
+            "weights": "complete"
+          },
+          "fit": "estimated_fit",
+          "memory": {
+            "cuda_graph_bytes": null,
+            "engine_cost_bytes": 32768,
+            "kv_cache_bytes": 3759013888,
+            "modeled_total_bytes": 19246132672,
+            "remaining_for_unmodeled": 58063278656,
+            "transient_peak_bytes": 247463936,
+            "weight_bytes": 15239622080
+          },
+          "partial": true,
+          "reason": "final launch reconciliation",
+          "unmodeled": [
+            "mlp_fused_act_quant_intermediate",
+            "dense_gated_caller_lifetime",
+            "rotary_embedding_cache",
+            "attention_softmax_workspace",
+            "sampling_logprobs_full_vocab",
+            "top_k_top_p_workspace",
+            "req_pool_metadata",
+            "cuda_context_overhead",
+            "pytorch_allocator_fragmentation",
+            "nccl_buffers",
+            "non_torch_allocations",
+            "cuda_graph"
+          ]
+        }
+      ],
+      "id": "qwen25-expanded",
+      "manifestHash": "04d49891616c6ae88d5d84ca881836e4c2b485b7e0f81c6d0d6252bab40e8e99",
+      "model": {
+        "bundleHash": "eba19ae5a53706d09f8ab7f373418cebc50b71a853cc656c40a24ba4efb6b262",
+        "chartHash": "2e2a3a82f192c82d03f0c833e6c3ecf84cf4f771970adc89ccba3beb5f518a83",
+        "facts": {
+          "alternate_quantization_metadata": {
+            "config_json_keys": {
+              "compression_config": "absent",
+              "quantization_config": "absent"
+            },
+            "evidence": "revision file tree listing",
+            "files": {
+              "hf_quant_config.json": "absent",
+              "quant_config.json": "absent",
+              "quantize_config.json": "absent"
+            }
+          },
+          "architecture": "Qwen2ForCausalLM",
+          "checkpoint_bytes": 15231271888,
+          "dtype": "bfloat16",
+          "encoder_decoder": false,
+          "model_type": "qwen2",
+          "multimodal": false,
+          "params_b": 7.615616512,
+          "params_b_scope": {
+            "counted_dtype_elements": {
+              "BF16": 7615616512
+            },
+            "excluded_dtype_elements": {},
+            "parameter_count": 7615616512,
+            "scope": "safetensors_floating_point_elements"
+          },
+          "params_b_source": "bundle_safetensors_headers",
+          "params_b_unavailable_reason": null,
+          "quant_method": null
+        },
+        "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+        "schema": {
+          "engine_version": "v0.29.0",
+          "environment_image_digest": null,
+          "environment_verified": false,
+          "generation_method": "pinned_source_parse",
+          "image_digest": "sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+          "schema_file_sha256": "f65147feb2f3a1f4617fb575aace879282f136afbf7d3435d0830b5413374e92",
+          "source_sha": "98dff2a81d747d1dba01a47f939f48c3526d4206"
+        }
+      },
+      "plan": {
+        "accelerator": "gpu",
+        "artifact_repo": "Qwen/Qwen2.5-7B-Instruct",
+        "artifact_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+        "effective_max_num_batched_tokens": 2048,
+        "effective_max_num_seqs": 8,
+        "engine": "vllm",
+        "engine_version": "v0.29.0",
+        "gpu_mem_util": 0.22,
+        "image": "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+        "ingress_enabled": false,
+        "kv_budget_bytes_requested": 3759013888,
+        "kv_cache_complete": true,
+        "kv_cache_dtype": "bfloat16",
+        "max_model_len": 8192,
+        "max_num_batched_tokens": null,
+        "max_num_seqs": 8,
+        "node": "offline-a100-node",
+        "pipeline_parallel": 1,
+        "profile_overhead": false,
+        "quant_method_raw": null,
+        "runtime_dtype": "bfloat16",
+        "tensor_parallel": 1
+      },
+      "reason": "Read-only plan completed.",
+      "request": {
+        "context": 8192,
+        "deploy": false,
+        "image": "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+        "intended_features": [],
+        "intent": "chat",
+        "max_sequences": 8,
+        "model": "Qwen/Qwen2.5-7B-Instruct",
+        "raw_request": "Serve Qwen/Qwen2.5-7B-Instruct with vLLM, a context of 8192 tokens and a maximum of 8 concurrent sequences. Use it for ordinary chat.",
+        "release_name": "offline-qwen25-expanded",
+        "requested_dtype": "auto",
+        "speculative_requested": false
+      },
+      "resource": {
+        "available_cpu_cores": 32,
+        "available_gib_per_gpu": 72,
+        "available_host_memory_gib": 256,
+        "compute_capability": "8.0",
+        "gpu": "A100-80GB",
+        "gpu_count": 2,
+        "node": "offline-a100-node",
+        "simulation_epoch": 1800000000,
+        "source": "synthetic_external_input",
+        "synthetic_idle_utilization_pct": 0,
+        "total_gib_per_gpu": 80,
+        "workloads": []
+      },
+      "runId": "qwen25-expanded/1-493bd2c3c27d-1f7432a9",
+      "status": "PLAN_READY",
+      "statuses": [
+        "Verified",
+        "Plan recorded",
+        "Locally verified",
+        "Not requested",
+        "Not executed",
+        "Not executed"
+      ],
+      "verified": {
+        "accelerator": {
+          "chosen_by": "default_gpu",
+          "reason": "automatic placement defaults to GPU when no verified CPU target node is specified",
+          "user_said": true,
+          "value": "gpu",
+          "verified_by": null
+        },
+        "concurrency": {
+          "chosen_by": "planner_default",
+          "reason": "not specified, benchmarks will use max_num_seqs",
+          "user_said": false,
+          "value": null,
+          "verified_by": null
+        },
+        "config_revision": {
+          "chosen_by": "resolved_huggingface_revision",
+          "reason": "pin the repository commit resolved by Hugging Face",
+          "user_said": false,
+          "value": "a09a35458c702b33eeacc393d103063234e8bc28",
+          "verified_by": null
+        },
+        "cpu_cores": {
+          "chosen_by": "planner_default",
+          "reason": "CPU core count not specified",
+          "user_said": false,
+          "value": null,
+          "verified_by": null
+        },
+        "engine": {
+          "chosen_by": null,
+          "reason": null,
+          "user_said": true,
+          "value": "vllm",
+          "verified_by": "engine_selector"
+        },
+        "kv_cache_dtype": {
+          "chosen_by": "deferred",
+          "reason": "KV cache dtype not specified; resolved per engine image from checkpoint KV metadata or the engine default",
+          "user_said": false,
+          "value": null,
+          "verified_by": null
+        },
+        "max_model_len": {
+          "chosen_by": null,
+          "reason": null,
+          "user_said": true,
+          "value": 8192,
+          "verified_by": "hf_config"
+        },
+        "max_num_batched_tokens": {
+          "chosen_by": "deferred",
+          "reason": "deferred until image_digest is known",
+          "user_said": false,
+          "value": null,
+          "verified_by": null
+        },
+        "max_num_seqs": {
+          "chosen_by": null,
+          "reason": null,
+          "user_said": true,
+          "value": 8,
+          "verified_by": "verifier"
+        },
+        "mm_limits": {
+          "chosen_by": "planner_default",
+          "reason": "not specified, engine default",
+          "user_said": false,
+          "value": null,
+          "verified_by": null
+        },
+        "model": {
+          "chosen_by": null,
+          "reason": null,
+          "user_said": true,
+          "value": "Qwen/Qwen2.5-7B-Instruct",
+          "verified_by": "huggingface_hub"
+        },
+        "multi_turn": {
+          "chosen_by": "planner_default",
+          "reason": "multi_turn not specified",
+          "user_said": false,
+          "value": false,
+          "verified_by": null
+        },
+        "runtime_dtype": {
+          "chosen_by": "hf_config.dtype",
+          "reason": "runtime dtype not specified",
+          "user_said": false,
+          "value": "bfloat16",
+          "verified_by": null
+        },
+        "speculative_requested": {
+          "chosen_by": "planner_default",
+          "reason": "speculative decoding not requested",
+          "user_said": false,
+          "value": false,
+          "verified_by": null
+        },
+        "target_node": {
+          "chosen_by": "planner_default",
+          "reason": "let fit_calculator pick a node",
+          "user_said": false,
+          "value": null,
+          "verified_by": null
+        },
+        "workload_hint": {
+          "chosen_by": null,
+          "reason": null,
+          "user_said": true,
+          "value": "chat",
+          "verified_by": "verifier"
+        }
+      }
+    },
+    {
+      "artifactHashes": {
+        "artifacts/inspection.json": "3c74d80baebb894bdc3aa7de6cbd559ee0dc4ee230e9080ef694853a7c4f993f",
+        "artifacts/manifest.yaml.gz": "3f77bceeb755ec50c1dcb1a02a0a6b343d5d58605504fcc1da31eb1e2a171ee3",
+        "artifacts/values.json": "c94f0e74b1b0d3ee337f19dfcc86c266f5a7f6ef0860ccf15194c953d940844f",
+        "artifacts/values.yaml": "e90c972c135f86e58d9e5686ee14f8075cb628480e450c1e71d00b0401fe6c53",
+        "events.jsonl": "cfb7746f3b9f601c7be4122348831d257679a2c2c8fe5c86ea45a4f4811873ba",
+        "request.json": "2f1eddc5b5e663f15f4f5bc1e2d45e7700f5c71593fecf759ad85921a68ea09f",
+        "source-hashes.json": "27dd1db53b90f8a48ece69656b1419e87b31c3339685d239f99ab1be7a3cc303"
+      },
+      "checks": {
+        "container_port": true,
+        "engine_config": true,
+        "extra_env": true,
+        "gpu_count_matches_tensor_parallel": true,
+        "image": true,
+        "ingress": true,
+        "instrumentation_configmap": true,
+        "instrumentation_mount": true,
+        "model_mount": true,
+        "node": true,
+        "resources": true,
+        "service_port": true,
+        "shared_memory_mount": true
+      },
+      "configuration": {
+        "base": [
+          {
+            "attribution": "verified request provenance and executed assignment",
+            "chartManaged": false,
+            "group": "Verified model",
+            "id": "--dtype",
+            "name": "Runtime dtype",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--dtype=float16",
+            "source": "DeployPlan.runtime_dtype · quant_method.awq(v0.29.0)",
+            "validation": "quantization method awq selects float16 (first compatible dtype for cc=8.0)",
+            "value": "float16"
+          },
+          {
+            "attribution": "executed assignment",
+            "chartManaged": true,
+            "group": "Engine defaults",
+            "id": "--host",
+            "name": "Listen address",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--host=0.0.0.0",
+            "source": "tools.engine_args._vllm_engine_args",
+            "validation": "The chart supplies this command argument.",
+            "value": "0.0.0.0"
+          },
+          {
+            "attribution": "verified request provenance and executed assignment",
+            "chartManaged": false,
+            "group": "Engine default",
+            "id": "--kv-cache-dtype",
+            "name": "KV cache dtype",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--kv-cache-dtype=float16",
+            "source": "DeployPlan.kv_cache_dtype · vllm_kv_auto_model_dtype(v0.29.0)",
+            "validation": "no user KV dtype and no recognized checkpoint KV declaration; vLLM v0.29.0 'auto' uses the model dtype float16 (vllm/utils/torch_utils.py:525-530 kv_cache_dtype_str_to_dtype: 'auto' -> model_config.dtype)",
+            "value": "float16"
+          },
+          {
+            "attribution": "executed assignment",
+            "chartManaged": false,
+            "group": "Resource plan",
+            "id": "--kv-cache-memory-bytes",
+            "name": "KV allocation",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--kv-cache-memory-bytes=940441600",
+            "source": "DeployPlan.kv_budget_bytes_requested",
+            "validation": "Captured from the deterministic argument builder.",
+            "value": "940441600"
+          },
+          {
+            "attribution": "verified request provenance and executed assignment",
+            "chartManaged": false,
+            "group": "User request",
+            "id": "--max-model-len",
+            "name": "Context",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--max-model-len=4096",
+            "source": "DeployPlan.max_model_len · hf_config",
+            "validation": "Captured from the deterministic argument builder.",
+            "value": "4096"
+          },
+          {
+            "attribution": "verified request provenance and executed assignment",
+            "chartManaged": false,
+            "group": "User request",
+            "id": "--max-num-seqs",
+            "name": "Maximum sequences",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--max-num-seqs=4",
+            "source": "DeployPlan.max_num_seqs · verifier",
+            "validation": "Captured from the deterministic argument builder.",
+            "value": "4"
+          },
+          {
+            "attribution": "executed assignment",
+            "chartManaged": true,
+            "group": "Engine defaults",
+            "id": "--port",
+            "name": "Listen port",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--port=8000",
+            "source": "tools.engine_args._vllm_engine_args",
+            "validation": "The chart supplies this command argument.",
+            "value": "8000"
+          },
+          {
+            "attribution": "verified request provenance and executed assignment",
+            "chartManaged": false,
+            "group": "Verified model",
+            "id": "--revision",
+            "name": "Revision",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--revision=b25037543e9394b818fdfca67ab2a00ecc7dd641",
+            "source": "DeployPlan.artifact_revision · resolved_huggingface_revision",
+            "validation": "pin the repository commit resolved by Hugging Face",
+            "value": "b25037543e9394b818fdfca67ab2a00ecc7dd641"
+          },
+          {
+            "attribution": "verified request provenance and executed assignment",
+            "chartManaged": false,
+            "group": "Verified model",
+            "id": "--served-model-name",
+            "name": "Served name",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--served-model-name=Qwen/Qwen2.5-7B-Instruct-AWQ",
+            "source": "DeployPlan.canonical_served_name · huggingface_hub",
+            "validation": "Captured from the deterministic argument builder.",
+            "value": "Qwen/Qwen2.5-7B-Instruct-AWQ"
+          },
+          {
+            "attribution": "executed assignment",
+            "chartManaged": false,
+            "group": "Resource plan",
+            "id": "--tensor-parallel-size",
+            "name": "Tensor parallelism",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--tensor-parallel-size=1",
+            "source": "DeployPlan.tensor_parallel",
+            "validation": "Captured from the deterministic argument builder.",
+            "value": "1"
+          },
+          {
+            "attribution": "executed assignment",
+            "group": "Verified model",
+            "id": "model",
+            "name": "Model",
+            "operation": "Read from the captured plan.",
+            "origin": "Base",
+            "representation": "Qwen/Qwen2.5-7B-Instruct-AWQ",
+            "source": "DeployPlan.artifact_repo",
+            "validation": "",
+            "value": "Qwen/Qwen2.5-7B-Instruct-AWQ"
+          },
+          {
+            "attribution": "executed assignment",
+            "group": "Resource plan",
+            "id": "node",
+            "name": "Node",
+            "operation": "Read from the captured plan.",
+            "origin": "Base",
+            "representation": "offline-a100-node",
+            "source": "DeployPlan.node",
+            "validation": "",
+            "value": "offline-a100-node"
+          },
+          {
+            "attribution": "executed assignment",
+            "group": "Driver default",
+            "id": "ingress",
+            "name": "Ingress enabled",
+            "operation": "Read from the captured plan.",
+            "origin": "Base",
+            "representation": "false",
+            "source": "DeployPlan.ingress_enabled",
+            "validation": "",
+            "value": "false"
+          },
+          {
+            "attribution": "executed assignment",
+            "group": "Pinned engine",
+            "id": "image",
+            "name": "Engine image",
+            "operation": "Read from the captured plan.",
+            "origin": "Base",
+            "representation": "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+            "source": "DeployPlan.image",
+            "validation": "",
+            "value": "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1"
+          }
+        ],
+        "cacheDifferences": [],
+        "cacheLookup": "No entry for this key",
+        "combinedArguments": [
+          {
+            "item": "--served-model-name",
+            "value": "--served-model-name=Qwen/Qwen2.5-7B-Instruct-AWQ"
+          },
+          {
+            "item": "--kv-cache-memory-bytes",
+            "value": "--kv-cache-memory-bytes=940441600"
+          },
+          {
+            "item": "--max-model-len",
+            "value": "--max-model-len=4096"
+          },
+          {
+            "item": "--tensor-parallel-size",
+            "value": "--tensor-parallel-size=1"
+          },
+          {
+            "item": "--max-num-seqs",
+            "value": "--max-num-seqs=4"
+          },
+          {
+            "item": "--dtype",
+            "value": "--dtype=float16"
+          },
+          {
+            "item": "--kv-cache-dtype",
+            "value": "--kv-cache-dtype=float16"
+          },
+          {
+            "item": "--revision",
+            "value": "--revision=b25037543e9394b818fdfca67ab2a00ecc7dd641"
+          }
+        ],
+        "commandFragments": [
+          {
+            "end": 44,
+            "id": "spec.template.spec.containers[0].command[2]",
+            "item": "model",
+            "line": 846,
+            "start": 14,
+            "value": "Qwen/Qwen2.5-7B-Instruct-AWQ"
+          },
+          {
+            "end": 30,
+            "id": "spec.template.spec.containers[0].command[3]",
+            "item": "--host",
+            "line": 847,
+            "start": 14,
+            "value": "--host=0.0.0.0"
+          },
+          {
+            "end": 27,
+            "id": "spec.template.spec.containers[0].command[4]",
+            "item": "--port",
+            "line": 848,
+            "start": 14,
+            "value": "--port=8000"
+          },
+          {
+            "end": 64,
+            "id": "spec.template.spec.containers[0].command[7]",
+            "item": "--served-model-name",
+            "line": 851,
+            "start": 14,
+            "value": "--served-model-name=Qwen/Qwen2.5-7B-Instruct-AWQ"
+          },
+          {
+            "end": 49,
+            "id": "spec.template.spec.containers[0].command[8]",
+            "item": "--kv-cache-memory-bytes",
+            "line": 852,
+            "start": 14,
+            "value": "--kv-cache-memory-bytes=940441600"
+          },
+          {
+            "end": 36,
+            "id": "spec.template.spec.containers[0].command[9]",
+            "item": "--max-model-len",
+            "line": 853,
+            "start": 14,
+            "value": "--max-model-len=4096"
+          },
+          {
+            "end": 40,
+            "id": "spec.template.spec.containers[0].command[10]",
+            "item": "--tensor-parallel-size",
+            "line": 854,
+            "start": 14,
+            "value": "--tensor-parallel-size=1"
+          },
+          {
+            "end": 32,
+            "id": "spec.template.spec.containers[0].command[11]",
+            "item": "--max-num-seqs",
+            "line": 855,
+            "start": 14,
+            "value": "--max-num-seqs=4"
+          },
+          {
+            "end": 31,
+            "id": "spec.template.spec.containers[0].command[12]",
+            "item": "--dtype",
+            "line": 856,
+            "start": 14,
+            "value": "--dtype=float16"
+          },
+          {
+            "end": 40,
+            "id": "spec.template.spec.containers[0].command[13]",
+            "item": "--kv-cache-dtype",
+            "line": 857,
+            "start": 14,
+            "value": "--kv-cache-dtype=float16"
+          },
+          {
+            "end": 67,
+            "id": "spec.template.spec.containers[0].command[14]",
+            "item": "--revision",
+            "line": 858,
+            "start": 14,
+            "value": "--revision=b25037543e9394b818fdfca67ab2a00ecc7dd641"
+          }
+        ],
+        "evidence": [
+          "engine_docs/chart-README.md",
+          "engine_docs/features/reasoning_outputs.md",
+          "engine_docs/supported_models.md",
+          "hf/README.md",
+          "hf/config.json"
+        ],
+        "expert": [],
+        "finalPlan": {
+          "artifact_repo": "Qwen/Qwen2.5-7B-Instruct-AWQ",
+          "image": "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+          "ingress_enabled": false,
+          "node": "offline-a100-node"
+        },
+        "fragments": [
+          {
+            "end": 37,
+            "id": "config.MODEL",
+            "item": "model",
+            "line": 4,
+            "start": 9,
+            "value": "Qwen/Qwen2.5-7B-Instruct-AWQ"
+          },
+          {
+            "end": 27,
+            "id": "nodeName",
+            "item": "node",
+            "line": 14,
+            "start": 10,
+            "value": "offline-a100-node"
+          },
+          {
+            "end": 16,
+            "id": "ingress.enabled",
+            "item": "ingress",
+            "line": 16,
+            "start": 11,
+            "value": false
+          },
+          {
+            "end": 30,
+            "id": "image.repository",
+            "item": "image",
+            "line": 18,
+            "start": 14,
+            "value": "vllm/vllm-openai"
+          },
+          {
+            "end": 86,
+            "id": "image.tag",
+            "item": "image",
+            "line": 19,
+            "start": 7,
+            "value": "v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1"
+          },
+          {
+            "end": 52,
+            "id": "config.EXTRA_ARGS[0]",
+            "item": "--served-model-name",
+            "line": 6,
+            "start": 4,
+            "value": "--served-model-name=Qwen/Qwen2.5-7B-Instruct-AWQ"
+          },
+          {
+            "end": 37,
+            "id": "config.EXTRA_ARGS[1]",
+            "item": "--kv-cache-memory-bytes",
+            "line": 7,
+            "start": 4,
+            "value": "--kv-cache-memory-bytes=940441600"
+          },
+          {
+            "end": 24,
+            "id": "config.EXTRA_ARGS[2]",
+            "item": "--max-model-len",
+            "line": 8,
+            "start": 4,
+            "value": "--max-model-len=4096"
+          },
+          {
+            "end": 28,
+            "id": "config.EXTRA_ARGS[3]",
+            "item": "--tensor-parallel-size",
+            "line": 9,
+            "start": 4,
+            "value": "--tensor-parallel-size=1"
+          },
+          {
+            "end": 20,
+            "id": "config.EXTRA_ARGS[4]",
+            "item": "--max-num-seqs",
+            "line": 10,
+            "start": 4,
+            "value": "--max-num-seqs=4"
+          },
+          {
+            "end": 19,
+            "id": "config.EXTRA_ARGS[5]",
+            "item": "--dtype",
+            "line": 11,
+            "start": 4,
+            "value": "--dtype=float16"
+          },
+          {
+            "end": 28,
+            "id": "config.EXTRA_ARGS[6]",
+            "item": "--kv-cache-dtype",
+            "line": 12,
+            "start": 4,
+            "value": "--kv-cache-dtype=float16"
+          },
+          {
+            "end": 55,
+            "id": "config.EXTRA_ARGS[7]",
+            "item": "--revision",
+            "line": 13,
+            "start": 4,
+            "value": "--revision=b25037543e9394b818fdfca67ab2a00ecc7dd641"
+          }
+        ],
+        "issues": [],
+        "merge": {},
+        "notes": [
+          "hf/config.json declares Qwen2ForCausalLM, float16 and a four-bit AWQ checkpoint. engine_docs/supported_models.md lists this architecture for native generation. The Base arguments use float16 and 4096 tokens. The card recommends vLLM for deployment, and the chart’s generic quantization example supplies no additional model-specific requirement."
+        ],
+        "source": "codex_offline",
+        "status": "ready",
+        "summary": "hf/config.json declares Qwen2ForCausalLM, float16 and a four-bit AWQ checkpoint. engine_docs/supported_models.md lists this architecture for native generation. The Base arguments use float16 and 4096 tokens. The card recommends vLLM for deployment, and the chart’s generic quantization example supplies no additional model-specific requirement.",
+        "validationRan": true
+      },
+      "consistency": {
+        "environment": true,
+        "extra_args_are_command_suffix": true,
+        "final_base_and_expert_equal_extra_args": true,
+        "gpu_limit": true,
+        "image": true,
+        "model": true,
+        "node": true,
+        "production_inspection": true,
+        "values_dict_equals_yaml": true
+      },
+      "engineReason": "The user selected this compatible, deployable engine.",
+      "estimates": [
+        {
+          "changes": {},
+          "coverage": {
+            "activation": "partial",
+            "cuda_graph": "not_modeled",
+            "engine_cost": "partial",
+            "kv_cache": "complete",
+            "weights": "partial"
+          },
+          "fit": "estimated_fit",
+          "memory": {
+            "cuda_graph_bytes": null,
+            "engine_cost_bytes": 20480,
+            "kv_cache_bytes": 940441600,
+            "modeled_total_bytes": 3376713152,
+            "remaining_for_unmodeled": 73932698176,
+            "transient_peak_bytes": 247463936,
+            "weight_bytes": 2188787136
+          },
+          "partial": true,
+          "reason": "initial candidate",
+          "unmodeled": [
+            "weight_quant_transforms",
+            "mlp_fused_act_quant_intermediate",
+            "dense_gated_caller_lifetime",
+            "rotary_embedding_cache",
+            "attention_softmax_workspace",
+            "sampling_logprobs_full_vocab",
+            "top_k_top_p_workspace",
+            "quant_method_apply_workspace",
+            "req_pool_metadata",
+            "cuda_context_overhead",
+            "pytorch_allocator_fragmentation",
+            "nccl_buffers",
+            "non_torch_allocations",
+            "cuda_graph",
+            "backend_request_unknown:explicit_attention_backend"
+          ]
+        },
+        {
+          "changes": {
+            "source_refs.additional_config": {
+              "after": "vllm/config/vllm.py:413; vllm/engine/arg_utils.py:776,1729,1772-1778,2612-2613",
+              "before": null,
+              "present": true,
+              "previously_present": false
+            },
+            "source_refs.explicit_attention_backend": {
+              "after": "vllm/config/attention.py:24-25,154-166; vllm/engine/arg_utils.py:756,1020-1022,2488-2499",
+              "before": null,
+              "present": true,
+              "previously_present": false
+            },
+            "source_refs.linear_backend": {
+              "after": "vllm/config/kernel.py:269,305-307; vllm/engine/arg_utils.py:540,1683-1685,2547-2548",
+              "before": null,
+              "present": true,
+              "previously_present": false
+            },
+            "source_refs.mamba_backend": {
+              "after": "vllm/config/mamba.py:40; vllm/engine/arg_utils.py:769,1030,2515-2520",
+              "before": null,
+              "present": true,
+              "previously_present": false
+            },
+            "source_refs.moe_backend": {
+              "after": "vllm/config/kernel.py:235,298-300; vllm/engine/arg_utils.py:1680-1682",
+              "before": null,
+              "present": true,
+              "previously_present": false
+            },
+            "source_refs.num_speculative_tokens": {
+              "after": "vllm/config/vllm.py:582-594; vllm/engine/arg_utils.py:1913-1937",
+              "before": null,
+              "present": true,
+              "previously_present": false
+            },
+            "source_refs.use_replayssm": {
+              "after": "vllm/config/cache.py:200; vllm/engine/arg_utils.py:767,1322,2108",
+              "before": null,
+              "present": true,
+              "previously_present": false
+            },
+            "sources.additional_config": {
+              "after": "version_default",
+              "before": "unknown",
+              "present": true,
+              "previously_present": true
+            },
+            "sources.explicit_attention_backend": {
+              "after": "version_default",
+              "before": "unknown",
+              "present": true,
+              "previously_present": true
+            },
+            "sources.linear_backend": {
+              "after": "version_default",
+              "before": "unknown",
+              "present": true,
+              "previously_present": true
+            },
+            "sources.mamba_backend": {
+              "after": "version_default",
+              "before": "unknown",
+              "present": true,
+              "previously_present": true
+            },
+            "sources.moe_backend": {
+              "after": "version_default",
+              "before": "unknown",
+              "present": true,
+              "previously_present": true
+            },
+            "sources.num_speculative_tokens": {
+              "after": "version_default",
+              "before": "unknown",
+              "present": true,
+              "previously_present": true
+            },
+            "sources.use_replayssm": {
+              "after": "version_default",
+              "before": "unknown",
+              "present": true,
+              "previously_present": true
+            },
+            "values.additional_config": {
+              "after": {},
+              "before": null,
+              "present": true,
+              "previously_present": true
+            },
+            "values.linear_backend": {
+              "after": "auto",
+              "before": null,
+              "present": true,
+              "previously_present": true
+            },
+            "values.mamba_backend": {
+              "after": "triton",
+              "before": null,
+              "present": true,
+              "previously_present": true
+            },
+            "values.moe_backend": {
+              "after": "auto",
+              "before": null,
+              "present": true,
+              "previously_present": true
+            },
+            "values.num_speculative_tokens": {
+              "after": 0,
+              "before": null,
+              "present": true,
+              "previously_present": true
+            },
+            "values.use_replayssm": {
+              "after": false,
+              "before": null,
+              "present": true,
+              "previously_present": true
+            }
+          },
+          "coverage": {
+            "activation": "partial",
+            "cuda_graph": "not_modeled",
+            "engine_cost": "partial",
+            "kv_cache": "complete",
+            "weights": "complete"
+          },
+          "fit": "estimated_fit",
+          "memory": {
+            "cuda_graph_bytes": null,
+            "engine_cost_bytes": 20480,
+            "kv_cache_bytes": 940441600,
+            "modeled_total_bytes": 6767062464,
+            "remaining_for_unmodeled": 70542348864,
+            "transient_peak_bytes": 247463936,
+            "weight_bytes": 5579136448
+          },
+          "partial": true,
+          "reason": "final launch reconciliation",
+          "unmodeled": [
+            "unattributed_marlin_workspace",
+            "mlp_fused_act_quant_intermediate",
+            "dense_gated_caller_lifetime",
+            "rotary_embedding_cache",
+            "attention_softmax_workspace",
+            "sampling_logprobs_full_vocab",
+            "top_k_top_p_workspace",
+            "quant_method_apply_workspace",
+            "req_pool_metadata",
+            "cuda_context_overhead",
+            "pytorch_allocator_fragmentation",
+            "nccl_buffers",
+            "non_torch_allocations",
+            "cuda_graph"
+          ]
+        }
+      ],
+      "id": "qwen25-awq",
+      "manifestHash": "b2839372a84fe0cb9a493bf2f1a6409c213484400c76b5b4118be5a4eccbaea0",
+      "model": {
+        "bundleHash": "8a41bdedd24daf1a9d1e6635d588ebe28d47043e7e7359e004f1a58fad3cc15f",
+        "chartHash": "2e2a3a82f192c82d03f0c833e6c3ecf84cf4f771970adc89ccba3beb5f518a83",
+        "facts": {
+          "alternate_quantization_metadata": {
+            "config_json_keys": {
+              "compression_config": "absent",
+              "quantization_config": "present"
+            },
+            "evidence": "revision file tree listing",
+            "files": {
+              "hf_quant_config.json": "absent",
+              "quant_config.json": "absent",
+              "quantize_config.json": "absent"
+            }
+          },
+          "architecture": "Qwen2ForCausalLM",
+          "checkpoint_bytes": 5570829760,
+          "dtype": "float16",
+          "encoder_decoder": false,
+          "model_type": "qwen2",
+          "multimodal": false,
+          "params_b": null,
+          "params_b_scope": null,
+          "params_b_source": null,
+          "params_b_unavailable_reason": "hub_metadata_not_in_bundle",
+          "quant_method": "awq"
+        },
+        "revision": "b25037543e9394b818fdfca67ab2a00ecc7dd641",
+        "schema": {
+          "engine_version": "v0.29.0",
+          "environment_image_digest": null,
+          "environment_verified": false,
+          "generation_method": "pinned_source_parse",
+          "image_digest": "sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+          "schema_file_sha256": "f65147feb2f3a1f4617fb575aace879282f136afbf7d3435d0830b5413374e92",
+          "source_sha": "98dff2a81d747d1dba01a47f939f48c3526d4206"
+        }
+      },
+      "plan": {
+        "accelerator": "gpu",
+        "artifact_repo": "Qwen/Qwen2.5-7B-Instruct-AWQ",
+        "artifact_revision": "b25037543e9394b818fdfca67ab2a00ecc7dd641",
+        "effective_max_num_batched_tokens": 2048,
+        "effective_max_num_seqs": 4,
+        "engine": "vllm",
+        "engine_version": "v0.29.0",
+        "gpu_mem_util": 0.08,
+        "image": "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+        "ingress_enabled": false,
+        "kv_budget_bytes_requested": 940441600,
+        "kv_cache_complete": true,
+        "kv_cache_dtype": "float16",
+        "max_model_len": 4096,
+        "max_num_batched_tokens": null,
+        "max_num_seqs": 4,
+        "node": "offline-a100-node",
+        "pipeline_parallel": 1,
+        "profile_overhead": false,
+        "quant_method_raw": "awq",
+        "runtime_dtype": "float16",
+        "tensor_parallel": 1
+      },
+      "reason": "Read-only plan completed.",
+      "request": {
+        "context": 4096,
+        "deploy": false,
+        "image": "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+        "intended_features": [],
+        "intent": "chat",
+        "max_sequences": 4,
+        "model": "Qwen/Qwen2.5-7B-Instruct-AWQ",
+        "raw_request": "Serve Qwen/Qwen2.5-7B-Instruct-AWQ with vLLM, a context of 4096 tokens and a maximum of 4 concurrent sequences. Use it for ordinary chat.",
+        "release_name": "offline-qwen25-awq",
+        "requested_dtype": "auto",
+        "speculative_requested": false
+      },
+      "resource": {
+        "available_cpu_cores": 32,
+        "available_gib_per_gpu": 72,
+        "available_host_memory_gib": 256,
+        "compute_capability": "8.0",
+        "gpu": "A100-80GB",
+        "gpu_count": 2,
+        "node": "offline-a100-node",
+        "simulation_epoch": 1800000000,
+        "source": "synthetic_external_input",
+        "synthetic_idle_utilization_pct": 0,
+        "total_gib_per_gpu": 80,
+        "workloads": []
+      },
+      "runId": "qwen25-awq/1-cfb7746f3b9f-1f7432a9",
+      "status": "PLAN_READY",
+      "statuses": [
+        "Verified",
+        "Plan recorded",
+        "Locally verified",
+        "Not requested",
+        "Not executed",
+        "Not executed"
+      ],
+      "verified": {
+        "accelerator": {
+          "chosen_by": "default_gpu",
+          "reason": "automatic placement defaults to GPU when no verified CPU target node is specified",
+          "user_said": true,
+          "value": "gpu",
+          "verified_by": null
+        },
+        "concurrency": {
+          "chosen_by": "planner_default",
+          "reason": "not specified, benchmarks will use max_num_seqs",
+          "user_said": false,
+          "value": null,
+          "verified_by": null
+        },
+        "config_revision": {
+          "chosen_by": "resolved_huggingface_revision",
+          "reason": "pin the repository commit resolved by Hugging Face",
+          "user_said": false,
+          "value": "b25037543e9394b818fdfca67ab2a00ecc7dd641",
+          "verified_by": null
+        },
+        "cpu_cores": {
+          "chosen_by": "planner_default",
+          "reason": "CPU core count not specified",
+          "user_said": false,
+          "value": null,
+          "verified_by": null
+        },
+        "engine": {
+          "chosen_by": null,
+          "reason": null,
+          "user_said": true,
+          "value": "vllm",
+          "verified_by": "engine_selector"
+        },
+        "kv_cache_dtype": {
+          "chosen_by": "deferred",
+          "reason": "KV cache dtype not specified; resolved per engine image from checkpoint KV metadata or the engine default",
+          "user_said": false,
+          "value": null,
+          "verified_by": null
+        },
+        "max_model_len": {
+          "chosen_by": null,
+          "reason": null,
+          "user_said": true,
+          "value": 4096,
+          "verified_by": "hf_config"
+        },
+        "max_num_batched_tokens": {
+          "chosen_by": "deferred",
+          "reason": "deferred until image_digest is known",
+          "user_said": false,
+          "value": null,
+          "verified_by": null
+        },
+        "max_num_seqs": {
+          "chosen_by": null,
+          "reason": null,
+          "user_said": true,
+          "value": 4,
+          "verified_by": "verifier"
+        },
+        "mm_limits": {
+          "chosen_by": "planner_default",
+          "reason": "not specified, engine default",
+          "user_said": false,
+          "value": null,
+          "verified_by": null
+        },
+        "model": {
+          "chosen_by": null,
+          "reason": null,
+          "user_said": true,
+          "value": "Qwen/Qwen2.5-7B-Instruct-AWQ",
+          "verified_by": "huggingface_hub"
+        },
+        "multi_turn": {
+          "chosen_by": "planner_default",
+          "reason": "multi_turn not specified",
+          "user_said": false,
+          "value": false,
+          "verified_by": null
+        },
+        "runtime_dtype": {
+          "chosen_by": "hf_config.dtype",
+          "reason": "runtime dtype not specified",
+          "user_said": false,
+          "value": "float16",
+          "verified_by": null
+        },
+        "speculative_requested": {
+          "chosen_by": "planner_default",
+          "reason": "speculative decoding not requested",
+          "user_said": false,
+          "value": false,
+          "verified_by": null
+        },
+        "target_node": {
+          "chosen_by": "planner_default",
+          "reason": "let fit_calculator pick a node",
+          "user_said": false,
+          "value": null,
+          "verified_by": null
+        },
+        "workload_hint": {
+          "chosen_by": null,
+          "reason": null,
+          "user_said": true,
+          "value": "chat",
+          "verified_by": "verifier"
+        }
+      }
+    },
+    {
+      "artifactHashes": {
+        "events.jsonl": "6775df106c23d8ce46d1396b1be611060f76e667d93528ee3193d0372d22f6d9",
+        "request.json": "ec962545963aae6c07e85c9b4de80425bdec3ce956ff28bb90e43bbdb4e669b3",
+        "source-hashes.json": "27dd1db53b90f8a48ece69656b1419e87b31c3339685d239f99ab1be7a3cc303"
+      },
+      "checks": {},
+      "configuration": {
+        "base": [
+          {
+            "attribution": "verified request provenance and executed assignment",
+            "chartManaged": false,
+            "group": "Verified model",
+            "id": "--dtype",
+            "name": "Runtime dtype",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--dtype=bfloat16",
+            "source": "DeployPlan.runtime_dtype · vllm_auto_equivalent(v0.29.0)",
+            "validation": "config dtype bfloat16 is supported on GPU A100-80GB (cc=8.0)",
+            "value": "bfloat16"
+          },
+          {
+            "attribution": "executed assignment",
+            "chartManaged": true,
+            "group": "Engine defaults",
+            "id": "--host",
+            "name": "Listen address",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--host=0.0.0.0",
+            "source": "tools.engine_args._vllm_engine_args",
+            "validation": "The chart supplies this command argument.",
+            "value": "0.0.0.0"
+          },
+          {
+            "attribution": "verified request provenance and executed assignment",
+            "chartManaged": false,
+            "group": "Engine default",
+            "id": "--kv-cache-dtype",
+            "name": "KV cache dtype",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--kv-cache-dtype=bfloat16",
+            "source": "DeployPlan.kv_cache_dtype · vllm_kv_auto_model_dtype(v0.29.0)",
+            "validation": "no user KV dtype and no recognized checkpoint KV declaration; vLLM v0.29.0 'auto' uses the model dtype bfloat16 (vllm/utils/torch_utils.py:525-530 kv_cache_dtype_str_to_dtype: 'auto' -> model_config.dtype)",
+            "value": "bfloat16"
+          },
+          {
+            "attribution": "executed assignment",
+            "chartManaged": false,
+            "group": "Resource plan",
+            "id": "--kv-cache-memory-bytes",
+            "name": "KV allocation",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--kv-cache-memory-bytes=1612185600",
+            "source": "DeployPlan.kv_budget_bytes_requested",
+            "validation": "Captured from the deterministic argument builder.",
+            "value": "1612185600"
+          },
+          {
+            "attribution": "verified request provenance and executed assignment",
+            "chartManaged": false,
+            "group": "User request",
+            "id": "--max-model-len",
+            "name": "Context",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--max-model-len=4096",
+            "source": "DeployPlan.max_model_len · hf_config",
+            "validation": "Captured from the deterministic argument builder.",
+            "value": "4096"
+          },
+          {
+            "attribution": "verified request provenance and executed assignment",
+            "chartManaged": false,
+            "group": "User request",
+            "id": "--max-num-seqs",
+            "name": "Maximum sequences",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--max-num-seqs=4",
+            "source": "DeployPlan.max_num_seqs · verifier",
+            "validation": "Captured from the deterministic argument builder.",
+            "value": "4"
+          },
+          {
+            "attribution": "executed assignment",
+            "chartManaged": true,
+            "group": "Engine defaults",
+            "id": "--port",
+            "name": "Listen port",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--port=8000",
+            "source": "tools.engine_args._vllm_engine_args",
+            "validation": "The chart supplies this command argument.",
+            "value": "8000"
+          },
+          {
+            "attribution": "verified request provenance and executed assignment",
+            "chartManaged": false,
+            "group": "Verified model",
+            "id": "--revision",
+            "name": "Revision",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--revision=ad44e777bcd18fa416d9da3bd8f70d33ebb85d39",
+            "source": "DeployPlan.artifact_revision · resolved_huggingface_revision",
+            "validation": "pin the repository commit resolved by Hugging Face",
+            "value": "ad44e777bcd18fa416d9da3bd8f70d33ebb85d39"
+          },
+          {
+            "attribution": "verified request provenance and executed assignment",
+            "chartManaged": false,
+            "group": "Verified model",
+            "id": "--served-model-name",
+            "name": "Served name",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--served-model-name=Qwen/Qwen3-30B-A3B",
+            "source": "DeployPlan.canonical_served_name · huggingface_hub",
+            "validation": "Captured from the deterministic argument builder.",
+            "value": "Qwen/Qwen3-30B-A3B"
+          },
+          {
+            "attribution": "executed assignment",
+            "chartManaged": false,
+            "group": "Resource plan",
+            "id": "--tensor-parallel-size",
+            "name": "Tensor parallelism",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--tensor-parallel-size=1",
+            "source": "DeployPlan.tensor_parallel",
+            "validation": "Captured from the deterministic argument builder.",
+            "value": "1"
+          },
+          {
+            "attribution": "executed assignment",
+            "group": "Verified model",
+            "id": "model",
+            "name": "Model",
+            "operation": "Read from the captured plan.",
+            "origin": "Base",
+            "representation": "Qwen/Qwen3-30B-A3B",
+            "source": "DeployPlan.artifact_repo",
+            "validation": "",
+            "value": "Qwen/Qwen3-30B-A3B"
+          },
+          {
+            "attribution": "executed assignment",
+            "group": "Resource plan",
+            "id": "node",
+            "name": "Node",
+            "operation": "Read from the captured plan.",
+            "origin": "Base",
+            "representation": "offline-a100-node",
+            "source": "DeployPlan.node",
+            "validation": "",
+            "value": "offline-a100-node"
+          },
+          {
+            "attribution": "executed assignment",
+            "group": "Driver default",
+            "id": "ingress",
+            "name": "Ingress enabled",
+            "operation": "Read from the captured plan.",
+            "origin": "Base",
+            "representation": "false",
+            "source": "DeployPlan.ingress_enabled",
+            "validation": "",
+            "value": "false"
+          },
+          {
+            "attribution": "executed assignment",
+            "group": "Pinned engine",
+            "id": "image",
+            "name": "Engine image",
+            "operation": "Read from the captured plan.",
+            "origin": "Base",
+            "representation": "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+            "source": "DeployPlan.image",
+            "validation": "",
+            "value": "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1"
+          }
+        ],
+        "cacheDifferences": [],
+        "cacheLookup": "Not reached",
+        "combinedArguments": [],
+        "commandFragments": [],
+        "evidence": [],
+        "expert": [],
+        "finalPlan": null,
+        "fragments": [],
+        "issues": [
+          "Missing pinned README.md for Qwen/Qwen3-30B-A3B@ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 (Git blob 244f89a345bb18c4ddd4bd52f1cc3cda5a467270)"
+        ],
+        "merge": {},
+        "notes": [],
+        "source": null,
+        "status": "needs-review",
+        "summary": "Missing pinned README.md for Qwen/Qwen3-30B-A3B@ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 (Git blob 244f89a345bb18c4ddd4bd52f1cc3cda5a467270)",
+        "validationRan": false
+      },
+      "consistency": {},
+      "engineReason": "The user selected this compatible, deployable engine.",
+      "estimates": [
+        {
+          "changes": {},
+          "coverage": {
+            "activation": "partial",
+            "cuda_graph": "not_modeled",
+            "engine_cost": "partial",
+            "kv_cache": "complete",
+            "weights": "complete"
+          },
+          "fit": "estimated_fit",
+          "memory": {
+            "cuda_graph_bytes": null,
+            "engine_cost_bytes": 134238208,
+            "kv_cache_bytes": 1612185600,
+            "modeled_total_bytes": 62865195008,
+            "remaining_for_unmodeled": 14444216320,
+            "transient_peak_bytes": 54525952,
+            "weight_bytes": 61064245248
+          },
+          "partial": true,
+          "reason": "initial candidate",
+          "unmodeled": [
+            "runtime_registered_buffers",
+            "moe_backend_conditional:moe_layers:0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47",
+            "rotary_embedding_cache",
+            "attention_softmax_workspace",
+            "sampling_logprobs_full_vocab",
+            "top_k_top_p_workspace",
+            "req_pool_metadata",
+            "cuda_context_overhead",
+            "pytorch_allocator_fragmentation",
+            "nccl_buffers",
+            "non_torch_allocations",
+            "cuda_graph",
+            "backend_request_unknown:explicit_attention_backend"
+          ]
+        }
+      ],
+      "id": "qwen3-reasoning",
+      "manifestHash": "d49f32a37695c0332e4d598af46ff8d8e6c472ac6d7e79501b58c09b7b758845",
+      "model": {
+        "bundleHash": "0f07896b00dbf9dd73289c062aac85082169c82ca278617539b18f89bacc7f98",
+        "chartHash": "2e2a3a82f192c82d03f0c833e6c3ecf84cf4f771970adc89ccba3beb5f518a83",
+        "facts": {
+          "alternate_quantization_metadata": {
+            "config_json_keys": {
+              "compression_config": "absent",
+              "quantization_config": "absent"
+            },
+            "evidence": "revision file tree listing",
+            "files": {
+              "hf_quant_config.json": "absent",
+              "quant_config.json": "absent",
+              "quantize_config.json": "absent"
+            }
+          },
+          "architecture": "Qwen3MoeForCausalLM",
+          "checkpoint_bytes": 61066575648,
+          "dtype": "bfloat16",
+          "encoder_decoder": false,
+          "model_type": "qwen3_moe",
+          "multimodal": false,
+          "params_b": 30.532122624,
+          "params_b_scope": {
+            "counted_dtype_elements": {
+              "BF16": 30532122624
+            },
+            "excluded_dtype_elements": {},
+            "parameter_count": 30532122624,
+            "scope": "safetensors_floating_point_elements"
+          },
+          "params_b_source": "bundle_safetensors_headers",
+          "params_b_unavailable_reason": null,
+          "quant_method": null
+        },
+        "revision": "ad44e777bcd18fa416d9da3bd8f70d33ebb85d39",
+        "schema": {
+          "engine_version": "v0.29.0",
+          "environment_image_digest": null,
+          "environment_verified": false,
+          "generation_method": "pinned_source_parse",
+          "image_digest": "sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+          "schema_file_sha256": "f65147feb2f3a1f4617fb575aace879282f136afbf7d3435d0830b5413374e92",
+          "source_sha": "98dff2a81d747d1dba01a47f939f48c3526d4206"
+        }
+      },
+      "plan": {
+        "accelerator": "gpu",
+        "artifact_repo": "Qwen/Qwen3-30B-A3B",
+        "artifact_revision": "ad44e777bcd18fa416d9da3bd8f70d33ebb85d39",
+        "effective_max_num_batched_tokens": 2048,
+        "effective_max_num_seqs": 4,
+        "engine": "vllm",
+        "engine_version": "v0.29.0",
+        "gpu_mem_util": 0.73,
+        "image": "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+        "ingress_enabled": false,
+        "kv_budget_bytes_requested": 1612185600,
+        "kv_cache_complete": true,
+        "kv_cache_dtype": "bfloat16",
+        "max_model_len": 4096,
+        "max_num_batched_tokens": null,
+        "max_num_seqs": 4,
+        "node": "offline-a100-node",
+        "pipeline_parallel": 1,
+        "profile_overhead": false,
+        "quant_method_raw": null,
+        "runtime_dtype": "bfloat16",
+        "tensor_parallel": 1
+      },
+      "reason": "Missing pinned README.md for Qwen/Qwen3-30B-A3B@ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 (Git blob 244f89a345bb18c4ddd4bd52f1cc3cda5a467270)",
+      "request": {
+        "context": 4096,
+        "deploy": false,
+        "image": "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+        "intended_features": [
+          "reasoning"
+        ],
+        "intent": "reasoning",
+        "max_sequences": 4,
+        "model": "Qwen/Qwen3-30B-A3B",
+        "raw_request": "Serve Qwen/Qwen3-30B-A3B with vLLM, a context of 4096 tokens and a maximum of 4 concurrent sequences.",
+        "release_name": "offline-qwen3-reasoning",
+        "requested_dtype": "auto",
+        "speculative_requested": false
+      },
+      "resource": {
+        "available_cpu_cores": 32,
+        "available_gib_per_gpu": 72,
+        "available_host_memory_gib": 256,
+        "compute_capability": "8.0",
+        "gpu": "A100-80GB",
+        "gpu_count": 2,
+        "node": "offline-a100-node",
+        "simulation_epoch": 1800000000,
+        "source": "synthetic_external_input",
+        "synthetic_idle_utilization_pct": 0,
+        "total_gib_per_gpu": 80,
+        "workloads": []
+      },
+      "runId": "qwen3-reasoning/1-6775df106c23-1f7432a9",
+      "status": "CONFIG_NEEDS_REVIEW",
+      "statuses": [
+        "Verified",
+        "Plan recorded",
+        "Blocked",
+        "Not reached",
+        "Not reached",
+        "Not reached"
+      ],
+      "verified": {
+        "accelerator": {
+          "chosen_by": "default_gpu",
+          "reason": "automatic placement defaults to GPU when no verified CPU target node is specified",
+          "user_said": true,
+          "value": "gpu",
+          "verified_by": null
+        },
+        "concurrency": {
+          "chosen_by": "planner_default",
+          "reason": "not specified, benchmarks will use max_num_seqs",
+          "user_said": false,
+          "value": null,
+          "verified_by": null
+        },
+        "config_revision": {
+          "chosen_by": "resolved_huggingface_revision",
+          "reason": "pin the repository commit resolved by Hugging Face",
+          "user_said": false,
+          "value": "ad44e777bcd18fa416d9da3bd8f70d33ebb85d39",
+          "verified_by": null
+        },
+        "cpu_cores": {
+          "chosen_by": "planner_default",
+          "reason": "CPU core count not specified",
+          "user_said": false,
+          "value": null,
+          "verified_by": null
+        },
+        "engine": {
+          "chosen_by": null,
+          "reason": null,
+          "user_said": true,
+          "value": "vllm",
+          "verified_by": "engine_selector"
+        },
+        "kv_cache_dtype": {
+          "chosen_by": "deferred",
+          "reason": "KV cache dtype not specified; resolved per engine image from checkpoint KV metadata or the engine default",
+          "user_said": false,
+          "value": null,
+          "verified_by": null
+        },
+        "max_model_len": {
+          "chosen_by": null,
+          "reason": null,
+          "user_said": true,
+          "value": 4096,
+          "verified_by": "hf_config"
+        },
+        "max_num_batched_tokens": {
+          "chosen_by": "deferred",
+          "reason": "deferred until image_digest is known",
+          "user_said": false,
+          "value": null,
+          "verified_by": null
+        },
+        "max_num_seqs": {
+          "chosen_by": null,
+          "reason": null,
+          "user_said": true,
+          "value": 4,
+          "verified_by": "verifier"
+        },
+        "mm_limits": {
+          "chosen_by": "planner_default",
+          "reason": "not specified, engine default",
+          "user_said": false,
+          "value": null,
+          "verified_by": null
+        },
+        "model": {
+          "chosen_by": null,
+          "reason": null,
+          "user_said": true,
+          "value": "Qwen/Qwen3-30B-A3B",
+          "verified_by": "huggingface_hub"
+        },
+        "multi_turn": {
+          "chosen_by": "planner_default",
+          "reason": "multi_turn not specified",
+          "user_said": false,
+          "value": false,
+          "verified_by": null
+        },
+        "runtime_dtype": {
+          "chosen_by": "hf_config.dtype",
+          "reason": "runtime dtype not specified",
+          "user_said": false,
+          "value": "bfloat16",
+          "verified_by": null
+        },
+        "speculative_requested": {
+          "chosen_by": "planner_default",
+          "reason": "speculative decoding not requested",
+          "user_said": false,
+          "value": false,
+          "verified_by": null
+        },
+        "target_node": {
+          "chosen_by": "planner_default",
+          "reason": "let fit_calculator pick a node",
+          "user_said": false,
+          "value": null,
+          "verified_by": null
+        }
+      }
+    },
+    {
+      "artifactHashes": {
+        "artifacts/inspection.json": "3c74d80baebb894bdc3aa7de6cbd559ee0dc4ee230e9080ef694853a7c4f993f",
+        "artifacts/manifest.yaml.gz": "bcd42d3601f75bc7b64e18eb02dc0d3651971ef99fa5aa703a3496fd80e91d64",
+        "artifacts/values.json": "2da79577c501ba74bf5510dd44422f3fd8b66a558bd44b8871c40def2a24351e",
+        "artifacts/values.yaml": "eabbbb1f266f4cd158968fb3b56412d3d2a57568184cbe73ce120ef942e0dd43",
+        "events.jsonl": "ae5df6430fc91c86ab58d7c2d61f2c57bbb34ec270647aa0507d161f6bac2fbe",
+        "request.json": "f78dc0bf4099689ed659fe3a6672b1ab23544832ff2a0d970eb8fd6081263f7c",
+        "source-hashes.json": "27dd1db53b90f8a48ece69656b1419e87b31c3339685d239f99ab1be7a3cc303"
+      },
+      "checks": {
+        "container_port": true,
+        "engine_config": true,
+        "extra_env": true,
+        "gpu_count_matches_tensor_parallel": true,
+        "image": true,
+        "ingress": true,
+        "instrumentation_configmap": true,
+        "instrumentation_mount": true,
+        "model_mount": true,
+        "node": true,
+        "resources": true,
+        "service_port": true,
+        "shared_memory_mount": true
+      },
+      "configuration": {
+        "base": [
+          {
+            "attribution": "verified request provenance and executed assignment",
+            "chartManaged": false,
+            "group": "Verified model",
+            "id": "--dtype",
+            "name": "Runtime dtype",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--dtype=bfloat16",
+            "source": "DeployPlan.runtime_dtype · quant_method.mxfp4(v0.29.0)",
+            "validation": "quantization method mxfp4 selects bfloat16 (first compatible dtype for cc=8.0)",
+            "value": "bfloat16"
+          },
+          {
+            "attribution": "executed assignment",
+            "chartManaged": true,
+            "group": "Engine defaults",
+            "id": "--host",
+            "name": "Listen address",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--host=0.0.0.0",
+            "source": "tools.engine_args._vllm_engine_args",
+            "validation": "The chart supplies this command argument.",
+            "value": "0.0.0.0"
+          },
+          {
+            "attribution": "verified request provenance and executed assignment",
+            "chartManaged": false,
+            "group": "Engine default",
+            "id": "--kv-cache-dtype",
+            "name": "KV cache dtype",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--kv-cache-dtype=bfloat16",
+            "source": "DeployPlan.kv_cache_dtype · vllm_kv_auto_model_dtype(v0.29.0)",
+            "validation": "no user KV dtype and no recognized checkpoint KV declaration; vLLM v0.29.0 'auto' uses the model dtype bfloat16 (vllm/utils/torch_utils.py:525-530 kv_cache_dtype_str_to_dtype: 'auto' -> model_config.dtype)",
+            "value": "bfloat16"
+          },
+          {
+            "attribution": "executed assignment",
+            "chartManaged": false,
+            "group": "Resource plan",
+            "id": "--kv-cache-memory-bytes",
+            "name": "KV allocation",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--kv-cache-memory-bytes=303169536",
+            "source": "DeployPlan.kv_budget_bytes_requested",
+            "validation": "Captured from the deterministic argument builder.",
+            "value": "303169536"
+          },
+          {
+            "attribution": "verified request provenance and executed assignment",
+            "chartManaged": false,
+            "group": "User request",
+            "id": "--max-model-len",
+            "name": "Context",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--max-model-len=4096",
+            "source": "DeployPlan.max_model_len · hf_config",
+            "validation": "Captured from the deterministic argument builder.",
+            "value": "4096"
+          },
+          {
+            "attribution": "verified request provenance and executed assignment",
+            "chartManaged": false,
+            "group": "User request",
+            "id": "--max-num-seqs",
+            "name": "Maximum sequences",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--max-num-seqs=1",
+            "source": "DeployPlan.max_num_seqs · verifier",
+            "validation": "Captured from the deterministic argument builder.",
+            "value": "1"
+          },
+          {
+            "attribution": "executed assignment",
+            "chartManaged": true,
+            "group": "Engine defaults",
+            "id": "--port",
+            "name": "Listen port",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--port=8000",
+            "source": "tools.engine_args._vllm_engine_args",
+            "validation": "The chart supplies this command argument.",
+            "value": "8000"
+          },
+          {
+            "attribution": "verified request provenance and executed assignment",
+            "chartManaged": false,
+            "group": "Verified model",
+            "id": "--revision",
+            "name": "Revision",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--revision=b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
+            "source": "DeployPlan.artifact_revision · resolved_huggingface_revision",
+            "validation": "pin the repository commit resolved by Hugging Face",
+            "value": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a"
+          },
+          {
+            "attribution": "verified request provenance and executed assignment",
+            "chartManaged": false,
+            "group": "Verified model",
+            "id": "--served-model-name",
+            "name": "Served name",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--served-model-name=openai/gpt-oss-120b",
+            "source": "DeployPlan.canonical_served_name · huggingface_hub",
+            "validation": "Captured from the deterministic argument builder.",
+            "value": "openai/gpt-oss-120b"
+          },
+          {
+            "attribution": "executed assignment",
+            "chartManaged": false,
+            "group": "Resource plan",
+            "id": "--tensor-parallel-size",
+            "name": "Tensor parallelism",
+            "operation": "Converted by tools.engine_args._vllm_engine_args.",
+            "origin": "Base",
+            "representation": "--tensor-parallel-size=1",
+            "source": "DeployPlan.tensor_parallel",
+            "validation": "Captured from the deterministic argument builder.",
+            "value": "1"
+          },
+          {
+            "attribution": "executed assignment",
+            "group": "Verified model",
+            "id": "model",
+            "name": "Model",
+            "operation": "Read from the captured plan.",
+            "origin": "Base",
+            "representation": "openai/gpt-oss-120b",
+            "source": "DeployPlan.artifact_repo",
+            "validation": "",
+            "value": "openai/gpt-oss-120b"
+          },
+          {
+            "attribution": "executed assignment",
+            "group": "Resource plan",
+            "id": "node",
+            "name": "Node",
+            "operation": "Read from the captured plan.",
+            "origin": "Base",
+            "representation": "offline-a100-node",
+            "source": "DeployPlan.node",
+            "validation": "",
+            "value": "offline-a100-node"
+          },
+          {
+            "attribution": "executed assignment",
+            "group": "Driver default",
+            "id": "ingress",
+            "name": "Ingress enabled",
+            "operation": "Read from the captured plan.",
+            "origin": "Base",
+            "representation": "false",
+            "source": "DeployPlan.ingress_enabled",
+            "validation": "",
+            "value": "false"
+          },
+          {
+            "attribution": "executed assignment",
+            "group": "Pinned engine",
+            "id": "image",
+            "name": "Engine image",
+            "operation": "Read from the captured plan.",
+            "origin": "Base",
+            "representation": "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+            "source": "DeployPlan.image",
+            "validation": "",
+            "value": "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1"
+          }
+        ],
+        "cacheDifferences": [
+          "current_args_hash"
+        ],
+        "cacheLookup": "Incompatible entry",
+        "combinedArguments": [
+          {
+            "item": "--served-model-name",
+            "value": "--served-model-name=openai/gpt-oss-120b"
+          },
+          {
+            "item": "--kv-cache-memory-bytes",
+            "value": "--kv-cache-memory-bytes=303169536"
+          },
+          {
+            "item": "--max-model-len",
+            "value": "--max-model-len=4096"
+          },
+          {
+            "item": "--tensor-parallel-size",
+            "value": "--tensor-parallel-size=1"
+          },
+          {
+            "item": "--max-num-seqs",
+            "value": "--max-num-seqs=1"
+          },
+          {
+            "item": "--dtype",
+            "value": "--dtype=bfloat16"
+          },
+          {
+            "item": "--kv-cache-dtype",
+            "value": "--kv-cache-dtype=bfloat16"
+          },
+          {
+            "item": "--revision",
+            "value": "--revision=b5c939de8f754692c1647ca79fbf85e8c1e70f8a"
+          }
+        ],
+        "commandFragments": [
+          {
+            "end": 35,
+            "id": "spec.template.spec.containers[0].command[2]",
+            "item": "model",
+            "line": 846,
+            "start": 14,
+            "value": "openai/gpt-oss-120b"
+          },
+          {
+            "end": 30,
+            "id": "spec.template.spec.containers[0].command[3]",
+            "item": "--host",
+            "line": 847,
+            "start": 14,
+            "value": "--host=0.0.0.0"
+          },
+          {
+            "end": 27,
+            "id": "spec.template.spec.containers[0].command[4]",
+            "item": "--port",
+            "line": 848,
+            "start": 14,
+            "value": "--port=8000"
+          },
+          {
+            "end": 55,
+            "id": "spec.template.spec.containers[0].command[7]",
+            "item": "--served-model-name",
+            "line": 851,
+            "start": 14,
+            "value": "--served-model-name=openai/gpt-oss-120b"
+          },
+          {
+            "end": 49,
+            "id": "spec.template.spec.containers[0].command[8]",
+            "item": "--kv-cache-memory-bytes",
+            "line": 852,
+            "start": 14,
+            "value": "--kv-cache-memory-bytes=303169536"
+          },
+          {
+            "end": 36,
+            "id": "spec.template.spec.containers[0].command[9]",
+            "item": "--max-model-len",
+            "line": 853,
+            "start": 14,
+            "value": "--max-model-len=4096"
+          },
+          {
+            "end": 40,
+            "id": "spec.template.spec.containers[0].command[10]",
+            "item": "--tensor-parallel-size",
+            "line": 854,
+            "start": 14,
+            "value": "--tensor-parallel-size=1"
+          },
+          {
+            "end": 32,
+            "id": "spec.template.spec.containers[0].command[11]",
+            "item": "--max-num-seqs",
+            "line": 855,
+            "start": 14,
+            "value": "--max-num-seqs=1"
+          },
+          {
+            "end": 32,
+            "id": "spec.template.spec.containers[0].command[12]",
+            "item": "--dtype",
+            "line": 856,
+            "start": 14,
+            "value": "--dtype=bfloat16"
+          },
+          {
+            "end": 41,
+            "id": "spec.template.spec.containers[0].command[13]",
+            "item": "--kv-cache-dtype",
+            "line": 857,
+            "start": 14,
+            "value": "--kv-cache-dtype=bfloat16"
+          },
+          {
+            "end": 67,
+            "id": "spec.template.spec.containers[0].command[14]",
+            "item": "--revision",
+            "line": 858,
+            "start": 14,
+            "value": "--revision=b5c939de8f754692c1647ca79fbf85e8c1e70f8a"
+          }
+        ],
+        "evidence": [
+          "engine_docs/chart-README.md",
+          "engine_docs/features/reasoning_outputs.md",
+          "engine_docs/supported_models.md",
+          "hf/README.md",
+          "hf/config.json"
+        ],
+        "expert": [],
+        "finalPlan": {
+          "artifact_repo": "openai/gpt-oss-120b",
+          "image": "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+          "ingress_enabled": false,
+          "node": "offline-a100-node"
+        },
+        "fragments": [
+          {
+            "end": 28,
+            "id": "config.MODEL",
+            "item": "model",
+            "line": 4,
+            "start": 9,
+            "value": "openai/gpt-oss-120b"
+          },
+          {
+            "end": 27,
+            "id": "nodeName",
+            "item": "node",
+            "line": 14,
+            "start": 10,
+            "value": "offline-a100-node"
+          },
+          {
+            "end": 16,
+            "id": "ingress.enabled",
+            "item": "ingress",
+            "line": 16,
+            "start": 11,
+            "value": false
+          },
+          {
+            "end": 30,
+            "id": "image.repository",
+            "item": "image",
+            "line": 18,
+            "start": 14,
+            "value": "vllm/vllm-openai"
+          },
+          {
+            "end": 86,
+            "id": "image.tag",
+            "item": "image",
+            "line": 19,
+            "start": 7,
+            "value": "v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1"
+          },
+          {
+            "end": 43,
+            "id": "config.EXTRA_ARGS[0]",
+            "item": "--served-model-name",
+            "line": 6,
+            "start": 4,
+            "value": "--served-model-name=openai/gpt-oss-120b"
+          },
+          {
+            "end": 37,
+            "id": "config.EXTRA_ARGS[1]",
+            "item": "--kv-cache-memory-bytes",
+            "line": 7,
+            "start": 4,
+            "value": "--kv-cache-memory-bytes=303169536"
+          },
+          {
+            "end": 24,
+            "id": "config.EXTRA_ARGS[2]",
+            "item": "--max-model-len",
+            "line": 8,
+            "start": 4,
+            "value": "--max-model-len=4096"
+          },
+          {
+            "end": 28,
+            "id": "config.EXTRA_ARGS[3]",
+            "item": "--tensor-parallel-size",
+            "line": 9,
+            "start": 4,
+            "value": "--tensor-parallel-size=1"
+          },
+          {
+            "end": 20,
+            "id": "config.EXTRA_ARGS[4]",
+            "item": "--max-num-seqs",
+            "line": 10,
+            "start": 4,
+            "value": "--max-num-seqs=1"
+          },
+          {
+            "end": 20,
+            "id": "config.EXTRA_ARGS[5]",
+            "item": "--dtype",
+            "line": 11,
+            "start": 4,
+            "value": "--dtype=bfloat16"
+          },
+          {
+            "end": 29,
+            "id": "config.EXTRA_ARGS[6]",
+            "item": "--kv-cache-dtype",
+            "line": 12,
+            "start": 4,
+            "value": "--kv-cache-dtype=bfloat16"
+          },
+          {
+            "end": 55,
+            "id": "config.EXTRA_ARGS[7]",
+            "item": "--revision",
+            "line": 13,
+            "start": 4,
+            "value": "--revision=b5c939de8f754692c1647ca79fbf85e8c1e70f8a"
+          }
+        ],
+        "issues": [],
+        "merge": {},
+        "notes": [
+          "hf/config.json declares GptOssForCausalLM and mxfp4. engine_docs/supported_models.md explicitly lists openai/gpt-oss-120b. The model card requires Harmony formatting and shows vllm serve openai/gpt-oss-120b without an extra launch flag. No additional model-specific CLI setting is indicated for this request."
+        ],
+        "source": "codex_offline",
+        "status": "ready",
+        "summary": "hf/config.json declares GptOssForCausalLM and mxfp4. engine_docs/supported_models.md explicitly lists openai/gpt-oss-120b. The model card requires Harmony formatting and shows vllm serve openai/gpt-oss-120b without an extra launch flag. No additional model-specific CLI setting is indicated for this request.",
+        "validationRan": true
+      },
+      "consistency": {
+        "environment": true,
+        "extra_args_are_command_suffix": true,
+        "final_base_and_expert_equal_extra_args": true,
+        "gpu_limit": true,
+        "image": true,
+        "model": true,
+        "node": true,
+        "production_inspection": true,
+        "values_dict_equals_yaml": true
+      },
+      "engineReason": "The user selected this compatible, deployable engine.",
+      "estimates": [
+        {
+          "changes": {},
+          "coverage": {
+            "activation": "partial",
+            "cuda_graph": "not_modeled",
+            "engine_cost": "partial",
+            "kv_cache": "complete",
+            "weights": "not_modeled"
+          },
+          "fit": "estimated_fit",
+          "memory": {
+            "cuda_graph_bytes": null,
+            "engine_cost_bytes": 17408,
+            "kv_cache_bytes": 303169536,
+            "modeled_total_bytes": 364528640,
+            "remaining_for_unmodeled": 76944882688,
+            "transient_peak_bytes": 61341696,
+            "weight_bytes": null
+          },
+          "partial": true,
+          "reason": "initial candidate",
+          "unmodeled": [
+            "weight_dtype_conversion",
+            "mxfp4_moe_runtime_weight_layout",
+            "weight_model_specific_loading",
+            "runtime_registered_buffers",
+            "moe_backend_unresolved:moe_layers:0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35",
+            "moe_workspace_unresolved:moe_layers:0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35",
+            "rotary_embedding_cache",
+            "attention_softmax_workspace",
+            "sampling_logprobs_full_vocab",
+            "top_k_top_p_workspace",
+            "quant_method_apply_workspace",
+            "req_pool_metadata",
+            "cuda_context_overhead",
+            "pytorch_allocator_fragmentation",
+            "nccl_buffers",
+            "non_torch_allocations",
+            "cuda_graph",
+            "backend_request_unknown:explicit_attention_backend",
+            "triton_attn_softmax_segment_buffers"
+          ]
+        },
+        {
+          "changes": {
+            "source_refs.additional_config": {
+              "after": "vllm/config/vllm.py:413; vllm/engine/arg_utils.py:776,1729,1772-1778,2612-2613",
+              "before": null,
+              "present": true,
+              "previously_present": false
+            },
+            "source_refs.explicit_attention_backend": {
+              "after": "vllm/config/attention.py:24-25,154-166; vllm/engine/arg_utils.py:756,1020-1022,2488-2499",
+              "before": null,
+              "present": true,
+              "previously_present": false
+            },
+            "source_refs.linear_backend": {
+              "after": "vllm/config/kernel.py:269,305-307; vllm/engine/arg_utils.py:540,1683-1685,2547-2548",
+              "before": null,
+              "present": true,
+              "previously_present": false
+            },
+            "source_refs.mamba_backend": {
+              "after": "vllm/config/mamba.py:40; vllm/engine/arg_utils.py:769,1030,2515-2520",
+              "before": null,
+              "present": true,
+              "previously_present": false
+            },
+            "source_refs.moe_backend": {
+              "after": "vllm/config/kernel.py:235,298-300; vllm/engine/arg_utils.py:1680-1682",
+              "before": null,
+              "present": true,
+              "previously_present": false
+            },
+            "source_refs.num_speculative_tokens": {
+              "after": "vllm/config/vllm.py:582-594; vllm/engine/arg_utils.py:1913-1937",
+              "before": null,
+              "present": true,
+              "previously_present": false
+            },
+            "source_refs.use_replayssm": {
+              "after": "vllm/config/cache.py:200; vllm/engine/arg_utils.py:767,1322,2108",
+              "before": null,
+              "present": true,
+              "previously_present": false
+            },
+            "sources.additional_config": {
+              "after": "version_default",
+              "before": "unknown",
+              "present": true,
+              "previously_present": true
+            },
+            "sources.explicit_attention_backend": {
+              "after": "version_default",
+              "before": "unknown",
+              "present": true,
+              "previously_present": true
+            },
+            "sources.linear_backend": {
+              "after": "version_default",
+              "before": "unknown",
+              "present": true,
+              "previously_present": true
+            },
+            "sources.mamba_backend": {
+              "after": "version_default",
+              "before": "unknown",
+              "present": true,
+              "previously_present": true
+            },
+            "sources.moe_backend": {
+              "after": "version_default",
+              "before": "unknown",
+              "present": true,
+              "previously_present": true
+            },
+            "sources.num_speculative_tokens": {
+              "after": "version_default",
+              "before": "unknown",
+              "present": true,
+              "previously_present": true
+            },
+            "sources.use_replayssm": {
+              "after": "version_default",
+              "before": "unknown",
+              "present": true,
+              "previously_present": true
+            },
+            "values.additional_config": {
+              "after": {},
+              "before": null,
+              "present": true,
+              "previously_present": true
+            },
+            "values.linear_backend": {
+              "after": "auto",
+              "before": null,
+              "present": true,
+              "previously_present": true
+            },
+            "values.mamba_backend": {
+              "after": "triton",
+              "before": null,
+              "present": true,
+              "previously_present": true
+            },
+            "values.moe_backend": {
+              "after": "auto",
+              "before": null,
+              "present": true,
+              "previously_present": true
+            },
+            "values.num_speculative_tokens": {
+              "after": 0,
+              "before": null,
+              "present": true,
+              "previously_present": true
+            },
+            "values.use_replayssm": {
+              "after": false,
+              "before": null,
+              "present": true,
+              "previously_present": true
+            }
+          },
+          "coverage": {
+            "activation": "partial",
+            "cuda_graph": "not_modeled",
+            "engine_cost": "partial",
+            "kv_cache": "complete",
+            "weights": "partial"
+          },
+          "fit": "estimated_fit",
+          "memory": {
+            "cuda_graph_bytes": null,
+            "engine_cost_bytes": 17408,
+            "kv_cache_bytes": 303169536,
+            "modeled_total_bytes": 66866004992,
+            "remaining_for_unmodeled": 10443406336,
+            "transient_peak_bytes": 61341696,
+            "weight_bytes": 66501476352
+          },
+          "partial": true,
+          "reason": "final launch reconciliation",
+          "unmodeled": [
+            "weight_dtype_conversion",
+            "weight_model_specific_loading",
+            "runtime_registered_buffers",
+            "moe_backend_unresolved:moe_layers:0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35",
+            "mxfp4_non_expert_runtime_storage",
+            "moe_workspace_unresolved:moe_layers:0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35",
+            "rotary_embedding_cache",
+            "attention_softmax_workspace",
+            "sampling_logprobs_full_vocab",
+            "top_k_top_p_workspace",
+            "quant_method_apply_workspace",
+            "req_pool_metadata",
+            "cuda_context_overhead",
+            "pytorch_allocator_fragmentation",
+            "nccl_buffers",
+            "non_torch_allocations",
+            "cuda_graph",
+            "triton_attn_softmax_segment_buffers"
+          ]
+        }
+      ],
+      "id": "gptoss120b-mxfp4",
+      "manifestHash": "8dc094b73aa57de8a77ef65944de853391559df64c8fe2a0b04a6f4c10baaea9",
+      "model": {
+        "bundleHash": "a4f6e328b02289591f87dae26cbb76fbd4b421a340ac85ce5b676195dbdd3a7a",
+        "chartHash": "2e2a3a82f192c82d03f0c833e6c3ecf84cf4f771970adc89ccba3beb5f518a83",
+        "facts": {
+          "alternate_quantization_metadata": {
+            "config_json_keys": {
+              "compression_config": "absent",
+              "quantization_config": "present"
+            },
+            "evidence": "revision file tree listing",
+            "files": {
+              "hf_quant_config.json": "absent",
+              "quant_config.json": "absent",
+              "quantize_config.json": "absent"
+            }
+          },
+          "architecture": "GptOssForCausalLM",
+          "checkpoint_bytes": 65248893184,
+          "dtype": null,
+          "encoder_decoder": false,
+          "model_type": "gpt_oss",
+          "multimodal": false,
+          "params_b": null,
+          "params_b_scope": null,
+          "params_b_source": null,
+          "params_b_unavailable_reason": "hub_metadata_not_in_bundle",
+          "quant_method": "mxfp4"
+        },
+        "revision": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
+        "schema": {
+          "engine_version": "v0.29.0",
+          "environment_image_digest": null,
+          "environment_verified": false,
+          "generation_method": "pinned_source_parse",
+          "image_digest": "sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+          "schema_file_sha256": "f65147feb2f3a1f4617fb575aace879282f136afbf7d3435d0830b5413374e92",
+          "source_sha": "98dff2a81d747d1dba01a47f939f48c3526d4206"
+        }
+      },
+      "plan": {
+        "accelerator": "gpu",
+        "artifact_repo": "openai/gpt-oss-120b",
+        "artifact_revision": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
+        "effective_max_num_batched_tokens": 2048,
+        "effective_max_num_seqs": 1,
+        "engine": "vllm",
+        "engine_version": "v0.29.0",
+        "gpu_mem_util": 0.76,
+        "image": "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+        "ingress_enabled": false,
+        "kv_budget_bytes_requested": 303169536,
+        "kv_cache_complete": true,
+        "kv_cache_dtype": "bfloat16",
+        "max_model_len": 4096,
+        "max_num_batched_tokens": null,
+        "max_num_seqs": 1,
+        "node": "offline-a100-node",
+        "pipeline_parallel": 1,
+        "profile_overhead": false,
+        "quant_method_raw": "mxfp4",
+        "runtime_dtype": "bfloat16",
+        "tensor_parallel": 1
+      },
+      "reason": "Read-only plan completed.",
+      "request": {
+        "context": 4096,
+        "deploy": false,
+        "image": "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+        "intended_features": [],
+        "intent": "serving",
+        "max_sequences": 1,
+        "model": "openai/gpt-oss-120b",
+        "raw_request": "Serve openai/gpt-oss-120b with vLLM, a context of 4096 tokens and a maximum of 1 concurrent sequence.",
+        "release_name": "offline-gptoss120b-mxfp4",
+        "requested_dtype": "auto",
+        "speculative_requested": false
+      },
+      "resource": {
+        "available_cpu_cores": 32,
+        "available_gib_per_gpu": 72,
+        "available_host_memory_gib": 256,
+        "compute_capability": "8.0",
+        "gpu": "A100-80GB",
+        "gpu_count": 2,
+        "node": "offline-a100-node",
+        "simulation_epoch": 1800000000,
+        "source": "synthetic_external_input",
+        "synthetic_idle_utilization_pct": 0,
+        "total_gib_per_gpu": 80,
+        "workloads": []
+      },
+      "runId": "gptoss120b-mxfp4/1-ae5df6430fc9-1f7432a9",
+      "status": "PLAN_READY",
+      "statuses": [
+        "Verified",
+        "Plan recorded",
+        "Locally verified",
+        "Not requested",
+        "Not executed",
+        "Not executed"
+      ],
+      "verified": {
+        "accelerator": {
+          "chosen_by": "default_gpu",
+          "reason": "automatic placement defaults to GPU when no verified CPU target node is specified",
+          "user_said": true,
+          "value": "gpu",
+          "verified_by": null
+        },
+        "concurrency": {
+          "chosen_by": "planner_default",
+          "reason": "not specified, benchmarks will use max_num_seqs",
+          "user_said": false,
+          "value": null,
+          "verified_by": null
+        },
+        "config_revision": {
+          "chosen_by": "resolved_huggingface_revision",
+          "reason": "pin the repository commit resolved by Hugging Face",
+          "user_said": false,
+          "value": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
+          "verified_by": null
+        },
+        "cpu_cores": {
+          "chosen_by": "planner_default",
+          "reason": "CPU core count not specified",
+          "user_said": false,
+          "value": null,
+          "verified_by": null
+        },
+        "engine": {
+          "chosen_by": null,
+          "reason": null,
+          "user_said": true,
+          "value": "vllm",
+          "verified_by": "engine_selector"
+        },
+        "kv_cache_dtype": {
+          "chosen_by": "deferred",
+          "reason": "KV cache dtype not specified; resolved per engine image from checkpoint KV metadata or the engine default",
+          "user_said": false,
+          "value": null,
+          "verified_by": null
+        },
+        "max_model_len": {
+          "chosen_by": null,
+          "reason": null,
+          "user_said": true,
+          "value": 4096,
+          "verified_by": "hf_config"
+        },
+        "max_num_batched_tokens": {
+          "chosen_by": "deferred",
+          "reason": "deferred until image_digest is known",
+          "user_said": false,
+          "value": null,
+          "verified_by": null
+        },
+        "max_num_seqs": {
+          "chosen_by": null,
+          "reason": null,
+          "user_said": true,
+          "value": 1,
+          "verified_by": "verifier"
+        },
+        "mm_limits": {
+          "chosen_by": "planner_default",
+          "reason": "not specified, engine default",
+          "user_said": false,
+          "value": null,
+          "verified_by": null
+        },
+        "model": {
+          "chosen_by": null,
+          "reason": null,
+          "user_said": true,
+          "value": "openai/gpt-oss-120b",
+          "verified_by": "huggingface_hub"
+        },
+        "multi_turn": {
+          "chosen_by": "planner_default",
+          "reason": "multi_turn not specified",
+          "user_said": false,
+          "value": false,
+          "verified_by": null
+        },
+        "runtime_dtype": {
+          "chosen_by": "vllm_auto",
+          "reason": "model config declares no dtype; defer to vLLM",
+          "user_said": false,
+          "value": "auto",
+          "verified_by": null
+        },
+        "speculative_requested": {
+          "chosen_by": "planner_default",
+          "reason": "speculative decoding not requested",
+          "user_said": false,
+          "value": false,
+          "verified_by": null
+        },
+        "target_node": {
+          "chosen_by": "planner_default",
+          "reason": "let fit_calculator pick a node",
+          "user_said": false,
+          "value": null,
+          "verified_by": null
+        }
+      }
+    }
+  ]
+}

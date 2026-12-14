@@ -1,9 +1,9 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { compactValue, type ConfigurationExample, type ConfigItem } from "../../data/configurationExamples";
+import { compactValue, type AssemblyTrace, type ConfigItem } from "../../data/configurationExamples";
 import { YamlPreview } from "./YamlPreview";
 
 interface Props {
-  example: ConfigurationExample;
+  example: AssemblyTrace;
   step: number;
   selected: string | null;
   settled: boolean;
@@ -13,7 +13,7 @@ interface Props {
 interface Trace { key: string; d: string }
 interface Edge { from: string; to: string; label: string; origin: string }
 
-function routes(item: ConfigItem, example: ConfigurationExample, step: number): Edge[] {
+function routes(item: ConfigItem, example: AssemblyTrace, step: number): Edge[] {
   const input = "input/" + item.id;
   const combined = "combined/" + item.id;
   const check = "check/" + item.id;
@@ -153,7 +153,7 @@ export function ConfigurationCanvas({ example, step, selected, settled, reducedM
   const combinedRow = (item: ConfigItem, value: string) => <div key={item.id} className="assembly-config-row">
     <button {...buttonProps(item, "combined")} title={value}>
       {item.origin === "Expert" && <span className="assembly-kind">Expert </span>}
-      <code>{compactValue(value)}</code>
+      <code>{fields.includes(item) && item.name + " = "}{compactValue(value)}</code>
     </button>
     {generated && example.fragments.filter(part => part.item === item.id).map(part =>
       <button key={part.id} type="button" className="assembly-path" data-anchor={"value/" + part.id}
@@ -168,16 +168,18 @@ export function ConfigurationCanvas({ example, step, selected, settled, reducedM
     <section className="assembly-inputs" aria-label="Configuration inputs">
       <header className="assembly-section-title"><h4>Inputs</h4></header>
       <h5 className="assembly-label">Expert proposal</h5>
+      {example.recording && <p className="assembly-note">{example.recording.source === "codex_offline" ? "Codex offline proposal" :
+        example.recording.source === "cache" ? "Cached proposal" : "Evidence collection blocked"}</p>}
       {example.expert.map(item => <div className="assembly-proposal" key={item.id}>
         <button {...buttonProps(item, "input")}><code>{item.representation}</code></button>
         {step >= 2 && <button {...buttonProps(item, "check")} className="assembly-result" data-blocked={blocked}>
-          <strong>{item.disposition}</strong><span>{blocked ? "Context belongs to the plan." : "Schema choice · required · no recheck"}</span>
+          <strong>{item.disposition}</strong><span>{example.recording ? item.validation : blocked ? "Context belongs to the plan." : "Schema choice · required · no recheck"}</span>
         </button>}
       </div>)}
-      {!example.expert.length && <p className="assembly-note">{step >= 2 ? "Validated · no additions" : "No setting proposed"}</p>}
+      {!example.expert.length && <p className="assembly-note">{example.recording ? example.recording.summary : step >= 2 ? "Validated · no additions" : "No setting proposed"}</p>}
       <h5 className="assembly-label">Base fields</h5>
       <div className="assembly-fields">{example.base.map(item => <button key={item.id} {...buttonProps(item, "input")}
-        title={item.value}><span>{item.name}</span><code>{compactValue(item.value)}</code></button>)}</div>
+        title={item.value}><span>{item.name}{item.group && <small className="block text-muted">{item.group}</small>}</span><code>{compactValue(item.value)}</code></button>)}</div>
     </section>
     <section className="assembly-combined" aria-label="Configuration assembly">
       <header className="assembly-section-title"><h4>{step >= 3 ? "Combined configuration" : "Base configuration"}</h4></header>
@@ -190,6 +192,9 @@ export function ConfigurationCanvas({ example, step, selected, settled, reducedM
         <div>{example.base.filter(item => item.chartManaged).map(item => combinedRow(item, item.representation))}</div>
         <h5 className="assembly-label">Plan fields</h5>
         <div>{fields.map(item => combinedRow(item, step >= 3 ? String(finalFieldValues[item.id]) : item.value))}</div>
+        {step >= 3 && example.recording?.refits.map((refit, i) => <details key={i} className="assembly-refit">
+          <summary>{refit.reason}</summary>{refit.changes.map(change => <p key={change}>{change}</p>)}
+        </details>)}
         {generated && <p className="assembly-note">Field paths show each destination in the values object.</p>}
       </>}
     </section>

@@ -1,5 +1,7 @@
+import { OfflineWalkthrough, offlineRuns, simulatedRuns } from "./deployment/OfflineWalkthrough";
+import { StageNavigation } from "./deployment/StageNavigation";
 import { ConfigureExplorer } from "./deployment/ConfigureExplorer";
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   deployEvents,
   launchArguments,
@@ -169,6 +171,30 @@ function VerifyStage() {
 }
 
 export default function DeploymentWalkthrough({ scenario = recordedScenario }: { scenario?: RecordedScenario }) {
+  const [caseId, setCaseId] = useState("historical");
+  const picker = useRef<HTMLSelectElement>(null);
+  const restoreFocus = useRef(false);
+  useEffect(() => {
+    if (restoreFocus.current) picker.current?.focus({ preventScroll: true });
+    restoreFocus.current = false;
+  }, [caseId]);
+  const run = simulatedRuns.find(entry => "apply-01/" + entry.id === caseId)
+    ?? offlineRuns.find(entry => entry.id === caseId);
+  const selector = <label className="inline-grid max-w-full gap-1 text-xs font-medium text-muted">Scenario
+    <select className="min-w-0 max-w-full rounded border border-line bg-canvas px-3 py-2 text-sm text-ink"
+      ref={picker} value={caseId} onChange={event => { restoreFocus.current = true; setCaseId(event.target.value); }}>
+      <option value="historical">Historical Qwen deployment</option>
+      <optgroup label="Simulated apply attempts">{simulatedRuns.map(entry =>
+        <option value={"apply-01/" + entry.id} key={entry.id}>{entry.id} · apply simulation</option>)}</optgroup>
+      <optgroup label="Original offline plans">{offlineRuns.map(entry =>
+        <option value={entry.id} key={entry.id}>{entry.id} · original plan</option>)}</optgroup>
+    </select>
+  </label>;
+  return run ? <OfflineWalkthrough key={caseId} run={run} selector={selector} /> :
+    <HistoricalWalkthrough scenario={scenario} selector={selector} />;
+}
+
+function HistoricalWalkthrough({ scenario, selector }: { scenario: RecordedScenario; selector: React.ReactNode }) {
   const [selected, setSelected] = useState(0);
   const [revealed, setRevealed] = useState(0);
   const [playback, setPlayback] = useState<PlaybackState>("Idle");
@@ -229,7 +255,9 @@ export default function DeploymentWalkthrough({ scenario = recordedScenario }: {
 
   return <div data-playback-state={playback} data-reduced-motion={reducedMotion ? "true" : "false"}>
     <section className="rounded-xl border border-line bg-panel p-5 sm:p-6">
-      <p className="text-sm font-medium text-accent">Recorded deployment walkthrough</p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <p className="text-sm font-medium text-accent">Recorded deployment walkthrough</p>{selector}
+      </div>
       <div className="mt-3 grid gap-6 lg:grid-cols-[1.2fr_.8fr]">
         <div><h2 className="text-xl font-semibold">One request, traced to the edge of the recording</h2><p className="mt-2 text-sm text-muted">This replay uses static, sanitized repository evidence. It never contacts the agent, a model service, Kubernetes, Hugging Face, or the Fit Calculator backend.</p><div className="mt-4 flex flex-wrap gap-3"><button type="button" onClick={replay} className="rounded bg-accent px-4 py-2.5 text-sm font-medium text-white hover:opacity-90">Replay deployment</button><a href="/tools/fit-calculator/" className="rounded border border-line px-4 py-2.5 text-sm font-medium hover:border-accent">Open Fit Calculator</a></div></div>
         <dl className="grid grid-cols-2 gap-x-4 rounded-lg border border-line bg-canvas p-4">{[["Model", "Qwen/Qwen2.5-7B-Instruct"], ["Target", "dsrs-naboo-worker-a100-01"], ["Engine", "vLLM"], ["Context", "4,096"], ["Maximum sequences", "16"], ["Cluster", "dsrs-naboo"], ["Release", "wenqian-qwen25-7b-gpu"], ["Mode", "Apply"]].map(([label, value]) => <KeyValue key={label} label={label} value={value} />)}</dl>
@@ -238,7 +266,8 @@ export default function DeploymentWalkthrough({ scenario = recordedScenario }: {
     </section>
 
     <section className="mt-8" aria-labelledby="pipeline-title"><div className="flex flex-wrap items-end justify-between gap-3"><div><h2 id="pipeline-title" className="text-xl font-semibold">Recorded apply pipeline</h2><p className="mt-1 text-sm text-muted">Recorded state is independent of playback progress.</p></div><span aria-live="polite" className="rounded-full border border-line bg-panel px-3 py-1.5 text-xs font-medium">Playback: {playback}</span></div>
-      <ol aria-label="Deployment stages" className="mt-4 flex flex-col md:flex-row md:overflow-x-auto">{scenario.stages.map((item, index) => <li key={item.id} className="relative flex min-w-0 flex-1 md:min-w-28"><span aria-hidden="true" className={`absolute bottom-0 left-[1.35rem] top-10 w-px bg-line md:bottom-auto md:left-1/2 md:right-[-50%] md:top-[1.35rem] md:h-px md:w-auto ${index === scenario.stages.length - 1 ? "hidden" : ""}`} /><button type="button" aria-current={selected === index ? "step" : undefined} onClick={() => selectStage(index)} className="relative z-10 flex w-full items-center gap-3 bg-canvas py-2 pr-2 text-left md:flex-col md:px-1 md:text-center"><span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border text-sm font-semibold ${stateStyle[displayState[index]]}`}>{index + 1}</span><span className="min-w-0"><span className="block text-sm font-medium">{item.label}</span><span className="block text-xs text-muted">{displayState[index]}</span></span></button></li>)}</ol>
+      <StageNavigation stages={scenario.stages.map((item, index) => ({ ...item, status: displayState[index],
+        style: stateStyle[displayState[index]] }))} selected={selected} onSelect={selectStage} />
       <div className="mt-4 flex flex-wrap gap-2 rounded-lg border border-line bg-panel p-3" aria-label="Playback controls"><button className="rounded border border-line px-3 py-2 text-sm disabled:opacity-40" disabled={playback !== "Playing"} onClick={() => setPlayback("Paused")}>Pause</button><button className="rounded border border-line px-3 py-2 text-sm disabled:opacity-40" disabled={playback !== "Paused"} onClick={resumeRecording}>Resume</button><button className="rounded border border-line px-3 py-2 text-sm disabled:opacity-40" disabled={selected === 0} onClick={() => selectStage(selected - 1)}>Previous stage</button><button className="rounded border border-line px-3 py-2 text-sm disabled:opacity-40" disabled={selected === scenario.stages.length - 1 || (selected === 3 && scenario.approval.result === "denied")} onClick={() => selectStage(selected + 1)}>Next stage</button><button className="rounded border border-line px-3 py-2 text-sm" onClick={restart}>Restart</button></div>
       <div className="mt-4 rounded-lg border border-line bg-panel p-4"><p className="text-sm font-medium">Recorded trace coverage</p><p className="mt-1 text-sm text-muted">This replay includes the request, planning, configuration, deployment startup, and an initial health check. The recording ends before final rollout and verification evidence, so the replay does not show a READY result.</p></div>
     </section>

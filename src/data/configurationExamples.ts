@@ -20,25 +20,48 @@ export interface ConfigItem {
   representation: string;
   // The builder includes listener settings that the chart owns at launch.
   chartManaged?: boolean;
-  disposition?: "Accepted" | "Blocked";
+  disposition?: "Accepted" | "Blocked" | "Optional" | "Rejected" | "Already satisfied" | "Pending refit";
+  group?: string;
   quote?: string;
 }
 type Capture = (typeof captures)[number];
-export interface ConfigurationExample {
-  id: ExampleId;
-  label: string;
+export interface OutputFragment {
+  id: string;
+  item: string;
+  line: number;
+  start: number;
+  end: number;
+  value: string | boolean;
+}
+
+export interface AssemblyTrace {
+  id: string;
   evidence: string;
   context: number;
   base: ConfigItem[];
   expert: ConfigItem[];
+  combinedArguments: { item: string; value: string }[];
+  outcome: string;
+  finalPlan: { artifact_repo: string; node: string; image: string; ingress_enabled: boolean } | null;
+  yaml: string | null;
+  fragments: OutputFragment[];
+  recording?: {
+    source: string | null;
+    summary: string;
+    manifest: string | null;
+    commandFragments: OutputFragment[];
+    refits: { reason: string; changes: string[] }[];
+  };
+}
+
+export interface ConfigurationExample extends AssemblyTrace {
+  id: ExampleId;
+  label: string;
   baseArgs: Capture["currentArgs"];
   finalArgs: string[] | null;
-  combinedArguments: { item: string; value: string }[];
   outcome: "Generated" | "CONFIG_NEEDS_REVIEW";
   finalPlan: Capture["finalPlan"];
   values: Capture["values"];
-  yaml: string | null;
-  fragments: (Capture["fragments"][number] & { value: string | boolean })[];
 }
 
 const argumentSources: Record<keyof Capture["currentArgs"], [string, string, string]> = {

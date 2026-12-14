@@ -1,18 +1,18 @@
 import { useEffect, useReducer } from "react";
 import {
-  assemblySteps, configurationExamples, exampleLabels, type ConfigurationExample, type ExampleId,
+  assemblySteps, configurationExamples, exampleLabels, type AssemblyTrace, type ConfigurationExample, type ExampleId,
 } from "../../data/configurationExamples";
 import { ConfigurationCanvas } from "./ConfigurationCanvas";
 import "./configure.css";
 
 interface AssemblyState {
-  example: ConfigurationExample;
+  example: AssemblyTrace;
   step: number;
   playing: boolean;
   settled: boolean;
   selected: string | null;
 }
-type Action = { type: "visit"; step: number; auto?: ConfigurationExample }
+type Action = { type: "visit"; step: number; auto?: AssemblyTrace }
   | { type: "choose"; example: ConfigurationExample }
   | { type: "play" | "pause" | "restart" } | { type: "select"; id: string };
 const initial: AssemblyState = { example: configurationExamples.find(item => item.id === "addition")!, step: 0, playing: false, settled: true, selected: null };
@@ -38,15 +38,18 @@ function assemblyReducer(state: AssemblyState, action: Action): AssemblyState {
   }
 }
 
-export function ConfigureExplorer({ reducedMotion }: { reducedMotion: boolean }) {
-  const [state, dispatch] = useReducer(assemblyReducer, initial);
+export function ConfigureExplorer({ reducedMotion, trace }: { reducedMotion: boolean; trace?: AssemblyTrace }) {
+  const [state, dispatch] = useReducer(assemblyReducer, trace, (record) => record
+    ? { ...initial, example: record, step: record.yaml ? 4 : 2 } : initial);
   const { step, playing, selected, example } = state;
   const choose = (example: ConfigurationExample) => dispatch({ type: "choose", example });
   const last = example.outcome === "CONFIG_NEEDS_REVIEW" ? 2 : 4;
   const variants = configurationExamples.filter(item => item.id === example.id);
   const item = [...example.base, ...example.expert].find(item => item.id === selected);
   const parts = example.fragments.filter(part => part.item === selected);
-  const validation = example.expert[0]?.disposition ?? "No additions";
+  const evidenceStopped = Boolean(example.recording && !example.recording.source && last === 2);
+  const steps = assemblySteps.map((name, i) => evidenceStopped && i === 2 ? "Expert evidence" : name);
+  const validation = evidenceStopped ? "Evidence unavailable" : example.expert[0]?.disposition ?? "No additions";
   useEffect(() => {
     if (!playing) return;
     const timer = window.setTimeout(() => dispatch({ type: "visit", step: step + 1, auto: example }), delay);
@@ -54,11 +57,11 @@ export function ConfigureExplorer({ reducedMotion }: { reducedMotion: boolean })
   }, [example, playing, step]);
 
   return <div className="configure-explorer">
-    <p className="assembly-evidence">{example.evidence} · vLLM 0.29.0</p>
+    <p className="assembly-evidence">{example.evidence}{!trace && " · vLLM 0.29.0"}</p>
     <div className="assembly-controls" role="group" aria-label="Assembly controls">
-      <label>Example<select value={example.id} onChange={event => choose(configurationExamples.find(item => item.id === event.target.value)!)}>
+      {!trace && <label>Example<select value={example.id} onChange={event => choose(configurationExamples.find(item => item.id === event.target.value)!)}>
         {(Object.keys(exampleLabels) as ExampleId[]).map(id => <option value={id} key={id}>{exampleLabels[id]}</option>)}
-      </select></label>
+      </select></label>}
       {variants.length > 1 && <label>Context<select value={example.context} onChange={event => choose(variants.find(item => item.context === Number(event.target.value))!)}>
         {variants.map(item => <option key={item.context} value={item.context}>{item.context} tokens</option>)}
       </select></label>}
@@ -71,11 +74,11 @@ export function ConfigureExplorer({ reducedMotion }: { reducedMotion: boolean })
       </div>
     </div>
     <nav className="assembly-steps" aria-label="Assembly steps">
-      {assemblySteps.map((name, index) => <button type="button" key={name} aria-current={index === step ? "step" : undefined}
+      {steps.map((name, index) => <button type="button" key={name} aria-current={index === step ? "step" : undefined}
         disabled={index > last} onClick={() => dispatch({ type: "visit", step: index })}>
         <span aria-hidden="true">{index + 1}</span>{name}</button>)}
     </nav>
-    <p className="sr-only" role="status">Step {step + 1} of {assemblySteps.length}. {assemblySteps[step]}.{step === 2 && " " + validation + ". " + (example.expert[0]?.validation ?? "")}</p>
+    <p className="sr-only" role="status">Step {step + 1} of {assemblySteps.length}. {steps[step]}.{step === 2 && " " + validation + ". " + (example.expert[0]?.validation ?? "")}</p>
     <ConfigurationCanvas key={example.id + "/" + example.context} example={example} step={step} selected={selected} settled={state.settled} reducedMotion={reducedMotion}
       onSelect={id => dispatch({ type: "select", id })} />
     <section className="assembly-detail" aria-label="Selected configuration item">
@@ -85,9 +88,9 @@ export function ConfigureExplorer({ reducedMotion }: { reducedMotion: boolean })
         <details><summary>Source and destination</summary><dl>
           <dt>Evidence</dt><dd>{example.evidence}</dd>
           <dt>Original source</dt><dd><code>{item.source}</code></dd>
-          {item.quote && <><dt>Fixture evidence</dt><dd>“{item.quote}”</dd></>}
+          {item.quote && <><dt>{trace ? "Quoted evidence" : "Fixture evidence"}</dt><dd>“{item.quote}”</dd></>}
           <dt>Operation</dt><dd><code>{item.origin === "Expert" ? "resolve_expert_args → " + (item.disposition === "Blocked" && step >= 2 ? "CONFIG_NEEDS_REVIEW" : step >= 3 ? "apply_expert_args" : "validation") : item.id.startsWith("--") ? "build_engine_args → gen_vllm" : "DeployPlan → gen_vllm"}</code></dd>
-          <dt>Destination</dt><dd>{step === 4 ? parts.map(part => part.id).join(", ") || "Chart-managed launch command" :
+          <dt>Destination</dt><dd>{step === 4 ? parts.map(part => part.id).join(", ") || example.recording?.commandFragments.find(part => part.item === item.id)?.id || (item.origin === "Expert" ? "No output destination for this proposal" : "Chart-managed launch command") :
             step === 2 && last === 2 ? "Generation stopped at Expert validation." :
             step >= 3 && item.disposition === "Accepted" ? "DeployPlan.extra_launch_flags" : "Helm values pending"}</dd>
         </dl></details>

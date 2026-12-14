@@ -86,3 +86,9 @@
   .assembly-traces, .assembly-travel { display: none; }
   .assembly-actions { margin-left: 0; }
 }
+
+.yaml-document[data-recorded="true"] { max-height: 34rem; overflow: auto; }
+.assembly-refit { margin-top: .75rem; font-size: .78rem; overflow-wrap: anywhere; }
+.assembly-refit summary { cursor: pointer; font-weight: 600; }
+.assembly-actions [aria-pressed="true"] { border-color: var(--color-accent); }
+.assembly-note { overflow-wrap: anywhere; }
