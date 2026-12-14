@@ -92,6 +92,7 @@ describe("configuration artifacts", () => {
   it("selects an argument and reveals source, validation, and resource impact", async () => {
     renderWalkthrough();
     fireEvent.click(screen.getByRole("button", { name: /3Configure/ }));
+    await userEvent.click(screen.getByRole("tab", { name: "Recorded arguments" }));
     await userEvent.click(screen.getByRole("button", { name: /--revision/ }));
     const selected = screen.getByText("Selected argument").parentElement!;
     expect(selected.textContent).toContain("a09a35458c702b33eeacc393d103063234e8bc28");
@@ -103,9 +104,10 @@ describe("configuration artifacts", () => {
   it("shows only retained launch arguments and honest unavailable artifact tabs", async () => {
     renderWalkthrough();
     fireEvent.click(screen.getByRole("button", { name: /3Configure/ }));
+    await userEvent.click(screen.getByRole("tab", { name: "Recorded arguments" }));
     expect(screen.getByText("Observed in the startup log")).toBeTruthy();
     await userEvent.click(screen.getByRole("tab", { name: "Generated values" }));
-    expect(screen.getByRole("tabpanel").textContent).toContain("Generated values was not retained");
+    expect(screen.getByRole("tabpanel", { name: "Generated values" }).textContent).toContain("Generated values was not retained");
     expect(screen.getByText(/Capacity recheck status is also unavailable/)).toBeTruthy();
   });
 });
@@ -152,7 +154,7 @@ describe("approval and deterministic playback", () => {
     expect(screen.getByRole("heading", { name: "Plan" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Next stage" }));
     expect(screen.getByRole("heading", { name: "Configure" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Restart" }));
+    fireEvent.click(within(screen.getByLabelText("Playback controls")).getByRole("button", { name: "Restart" }));
     expect(screen.getByText("Playback: Idle")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Request" })).toBeTruthy();
   }, 10_000);

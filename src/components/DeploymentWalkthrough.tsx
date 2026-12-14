@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { ConfigureExplorer } from "./deployment/ConfigureExplorer";
+import { useEffect, useId, useMemo, useState } from "react";
 import {
   deployEvents,
   launchArguments,
@@ -96,7 +97,45 @@ function PlanStage() {
   </div>;
 }
 
-function ConfigureStage() {
+const configureViews = ["Explore configuration", "Recorded arguments"] as const;
+type ConfigureView = typeof configureViews[number];
+
+function ConfigurationTabs<T extends string>({ tabs, value, onChange, label, children }: {
+  tabs: readonly T[]; value: T; onChange: (tab: T) => void; label: string; children: React.ReactNode;
+}) {
+  const id = useId();
+  const active = tabs.indexOf(value);
+  return <div>
+    <div role="tablist" aria-label={label} className="flex flex-wrap gap-2">
+      {tabs.map((tab, index) => <button key={tab} type="button" role="tab" id={id + "-tab-" + index}
+        aria-controls={id + "-panel-" + index} aria-selected={value === tab} tabIndex={value === tab ? 0 : -1}
+        className={`rounded px-3 py-2 text-sm ${value === tab ? "bg-ink text-canvas" : "bg-panel text-muted hover:text-ink"}`}
+        onClick={() => onChange(tab)} onKeyDown={event => {
+          const indexForKey: Record<string, number> = { ArrowRight: (index + 1) % tabs.length,
+            ArrowLeft: (index + tabs.length - 1) % tabs.length, Home: 0, End: tabs.length - 1 };
+          const next = indexForKey[event.key];
+          if (next === undefined) return;
+          event.preventDefault();
+          onChange(tabs[next]);
+          document.getElementById(id + "-tab-" + next)?.focus();
+        }}>{tab}</button>)}
+    </div>
+    {tabs.map((tab, index) => <div role="tabpanel" key={tab} hidden={index !== active}
+      id={id + "-panel-" + index} aria-labelledby={id + "-tab-" + index} className="mt-4">
+      {index === active && children}
+    </div>)}
+  </div>;
+}
+
+function ConfigureStage({ view, onChange, reducedMotion }: {
+  view: ConfigureView; onChange: (view: ConfigureView) => void; reducedMotion: boolean;
+}) {
+  return <ConfigurationTabs tabs={configureViews} value={view} onChange={onChange} label="Configure view">
+    {view === "Explore configuration" ? <ConfigureExplorer reducedMotion={reducedMotion} /> : <RecordedArguments />}
+  </ConfigurationTabs>;
+}
+
+function RecordedArguments() {
   const [selected, setSelected] = useState(0);
   const [tab, setTab] = useState("Launch arguments");
   const arg = launchArguments[selected];
@@ -108,7 +147,7 @@ function ConfigureStage() {
       <aside aria-live="polite" className="rounded-lg border border-line bg-canvas p-4"><p className="text-xs text-muted">Selected argument</p><p className="mt-1 break-all font-mono text-sm font-semibold">{arg.flag}={arg.value}</p><dl className="mt-3"><KeyValue label="Provenance" value={arg.provenance} /><KeyValue label="Validation" value={arg.validation} /><KeyValue label="Evidence" value={arg.source} /><KeyValue label="Can change resources" value={arg.resourceChanging ? "Yes" : "No"} /></dl></aside>
     </div>
     <div className="rounded-lg border border-line bg-panel p-4"><h3 className="font-medium">Assembly sequence</h3><div className="mt-3 flex flex-wrap items-center gap-2 text-sm">{["Launch arguments", "capacity recheck", "DeployPlan", "values.yaml", "rendered manifest", "manifest checks"].map((item, index) => <span key={item} className="contents"><span className="rounded border border-line bg-canvas px-2 py-1">{item}</span>{index < 5 && <span aria-hidden="true" className="text-muted">→</span>}</span>)}</div><p className="mt-3 text-xs text-muted">No expert-proposed addition is present in the observed runtime arguments. The resolver output for this specific run was not retained, so no stronger claim is made. Capacity recheck status is also unavailable.</p></div>
-    <section className="rounded-lg border border-line bg-panel p-4"><div role="tablist" aria-label="Configuration artifacts" className="flex flex-wrap gap-2">{tabs.map((item) => <button key={item} role="tab" aria-selected={tab === item} onClick={() => setTab(item)} className={`rounded px-3 py-2 text-sm ${tab === item ? "bg-accent text-white" : "bg-canvas text-muted hover:text-ink"}`}>{item}</button>)}</div><div role="tabpanel" className="mt-4">{tab === "Launch arguments" ? <div><p className="text-sm font-medium">Observed in the startup log</p><p className="mt-1 text-sm text-muted">The runtime identity and arguments above are preserved without credentials, internal addresses, or process identifiers.</p></div> : <Unavailable>{tab} was not retained for this recording.</Unavailable>}</div></section>
+    <section className="rounded-lg border border-line bg-panel p-4"><ConfigurationTabs tabs={tabs} value={tab} onChange={setTab} label="Configuration artifacts">{tab === "Launch arguments" ? <div><p className="text-sm font-medium">Observed in the startup log</p><p className="mt-1 text-sm text-muted">The runtime identity and arguments above are preserved without credentials, internal addresses, or process identifiers.</p></div> : <Unavailable>{tab} was not retained for this recording.</Unavailable>}</ConfigurationTabs></section>
   </div>;
 }
 
@@ -134,6 +173,7 @@ export default function DeploymentWalkthrough({ scenario = recordedScenario }: {
   const [revealed, setRevealed] = useState(0);
   const [playback, setPlayback] = useState<PlaybackState>("Idle");
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [configureView, setConfigureView] = useState<ConfigureView>("Explore configuration");
   const stage = scenario.stages[selected];
 
   useEffect(() => {
@@ -164,6 +204,7 @@ export default function DeploymentWalkthrough({ scenario = recordedScenario }: {
     }
     const timer = window.setTimeout(() => {
       const next = revealed + 1;
+      if (scenario.stages[next].id === "configure") setConfigureView("Recorded arguments");
       setRevealed(next);
       setSelected(next);
     }, reducedMotion ? 0 : 850);
@@ -173,9 +214,18 @@ export default function DeploymentWalkthrough({ scenario = recordedScenario }: {
   const displayState = useMemo(() => scenario.stages.map((item, index) => index === selected ? "Active" : index <= revealed ? item.state : "Pending"), [revealed, scenario, selected]);
   const replay = () => { setSelected(0); setRevealed(0); setPlayback("Playing"); };
   const restart = () => { setSelected(0); setRevealed(0); setPlayback("Idle"); };
-  const selectStage = (index: number) => { setSelected(index); setRevealed((value) => Math.max(value, index)); if (playback === "Playing") setPlayback("Paused"); };
+  const selectStage = (index: number) => { if (selected !== index) setConfigureView("Explore configuration"); setSelected(index); setRevealed((value) => Math.max(value, index)); if (playback === "Playing") setPlayback("Paused"); };
   const continueApproval = () => { if (scenario.approval.result === "denied") return; setRevealed(4); setSelected(4); setPlayback("Playing"); };
-  const detail = [<RequestStage />, <PlanStage />, <ConfigureStage />, <ApproveStage scenario={scenario} onContinue={continueApproval} />, <DeployStage revealAll={revealed >= 5} />, <VerifyStage />][selected];
+  const selectConfigureView = (view: ConfigureView) => {
+    if (view === "Explore configuration" && playback === "Playing") setPlayback("Paused");
+    setConfigureView(view);
+  };
+  const resumeRecording = () => {
+    setConfigureView("Recorded arguments");
+    setPlayback("Playing");
+  };
+  const exploring = stage.id === "configure" && configureView === "Explore configuration";
+  const detail = [<RequestStage />, <PlanStage />, <ConfigureStage view={configureView} onChange={selectConfigureView} reducedMotion={reducedMotion} />, <ApproveStage scenario={scenario} onContinue={continueApproval} />, <DeployStage revealAll={revealed >= 5} />, <VerifyStage />][selected];
 
   return <div data-playback-state={playback} data-reduced-motion={reducedMotion ? "true" : "false"}>
     <section className="rounded-xl border border-line bg-panel p-5 sm:p-6">
@@ -189,11 +239,11 @@ export default function DeploymentWalkthrough({ scenario = recordedScenario }: {
 
     <section className="mt-8" aria-labelledby="pipeline-title"><div className="flex flex-wrap items-end justify-between gap-3"><div><h2 id="pipeline-title" className="text-xl font-semibold">Recorded apply pipeline</h2><p className="mt-1 text-sm text-muted">Recorded state is independent of playback progress.</p></div><span aria-live="polite" className="rounded-full border border-line bg-panel px-3 py-1.5 text-xs font-medium">Playback: {playback}</span></div>
       <ol aria-label="Deployment stages" className="mt-4 flex flex-col md:flex-row md:overflow-x-auto">{scenario.stages.map((item, index) => <li key={item.id} className="relative flex min-w-0 flex-1 md:min-w-28"><span aria-hidden="true" className={`absolute bottom-0 left-[1.35rem] top-10 w-px bg-line md:bottom-auto md:left-1/2 md:right-[-50%] md:top-[1.35rem] md:h-px md:w-auto ${index === scenario.stages.length - 1 ? "hidden" : ""}`} /><button type="button" aria-current={selected === index ? "step" : undefined} onClick={() => selectStage(index)} className="relative z-10 flex w-full items-center gap-3 bg-canvas py-2 pr-2 text-left md:flex-col md:px-1 md:text-center"><span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border text-sm font-semibold ${stateStyle[displayState[index]]}`}>{index + 1}</span><span className="min-w-0"><span className="block text-sm font-medium">{item.label}</span><span className="block text-xs text-muted">{displayState[index]}</span></span></button></li>)}</ol>
-      <div className="mt-4 flex flex-wrap gap-2 rounded-lg border border-line bg-panel p-3" aria-label="Playback controls"><button className="rounded border border-line px-3 py-2 text-sm disabled:opacity-40" disabled={playback !== "Playing"} onClick={() => setPlayback("Paused")}>Pause</button><button className="rounded border border-line px-3 py-2 text-sm disabled:opacity-40" disabled={playback !== "Paused"} onClick={() => setPlayback("Playing")}>Resume</button><button className="rounded border border-line px-3 py-2 text-sm disabled:opacity-40" disabled={selected === 0} onClick={() => selectStage(selected - 1)}>Previous stage</button><button className="rounded border border-line px-3 py-2 text-sm disabled:opacity-40" disabled={selected === scenario.stages.length - 1 || (selected === 3 && scenario.approval.result === "denied")} onClick={() => selectStage(selected + 1)}>Next stage</button><button className="rounded border border-line px-3 py-2 text-sm" onClick={restart}>Restart</button></div>
+      <div className="mt-4 flex flex-wrap gap-2 rounded-lg border border-line bg-panel p-3" aria-label="Playback controls"><button className="rounded border border-line px-3 py-2 text-sm disabled:opacity-40" disabled={playback !== "Playing"} onClick={() => setPlayback("Paused")}>Pause</button><button className="rounded border border-line px-3 py-2 text-sm disabled:opacity-40" disabled={playback !== "Paused"} onClick={resumeRecording}>Resume</button><button className="rounded border border-line px-3 py-2 text-sm disabled:opacity-40" disabled={selected === 0} onClick={() => selectStage(selected - 1)}>Previous stage</button><button className="rounded border border-line px-3 py-2 text-sm disabled:opacity-40" disabled={selected === scenario.stages.length - 1 || (selected === 3 && scenario.approval.result === "denied")} onClick={() => selectStage(selected + 1)}>Next stage</button><button className="rounded border border-line px-3 py-2 text-sm" onClick={restart}>Restart</button></div>
       <div className="mt-4 rounded-lg border border-line bg-panel p-4"><p className="text-sm font-medium">Recorded trace coverage</p><p className="mt-1 text-sm text-muted">This replay includes the request, planning, configuration, deployment startup, and an initial health check. The recording ends before final rollout and verification evidence, so the replay does not show a READY result.</p></div>
     </section>
 
-    <section className="mt-6 rounded-xl border border-line bg-canvas p-4 sm:p-5" aria-labelledby="stage-title"><div className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-xs font-medium uppercase tracking-wide text-muted">Selected stage</p><h2 id="stage-title" className="text-xl font-semibold">{stage.label}</h2></div><span className={`rounded-full border px-3 py-1 text-xs font-medium ${stateStyle[stage.state]}`}>Recorded: {stage.state}</span></div><div className="mt-5">{detail}</div></section>
+    <section className="mt-6 rounded-xl border border-line bg-canvas p-4 sm:p-5" aria-labelledby="stage-title"><div className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-xs font-medium uppercase tracking-wide text-muted">Selected stage</p><h2 id="stage-title" className="text-xl font-semibold">{stage.label}</h2></div><span className={`rounded-full border px-3 py-1 text-xs font-medium ${exploring ? "border-line bg-panel text-ink" : stateStyle[stage.state]}`}>{exploring ? "Interactive example" : "Recorded: " + stage.state}</span></div><div className="mt-5">{detail}</div></section>
 
     <details className="mt-6 rounded-lg border border-line bg-panel p-4"><summary className="cursor-pointer font-medium">Provenance legend</summary><div className="mt-3 flex flex-wrap gap-2">{provenanceLegend.map((item) => <Badge key={item.label} label={item.label} />)}</div><p className="mt-3 text-xs text-muted">Letters and text accompany color so provenance remains distinguishable without color.</p></details>
     <details className="mt-4 rounded-lg border border-line bg-panel p-4"><summary className="cursor-pointer font-medium">Scope and limitations</summary><ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-muted"><li>This replay is static and performs no live cluster action.</li><li>The Fit Calculator runs estimator formulas only. Its figures are not GPU measurements.</li><li>The compact memory view uses one recorded vLLM 0.29.0, single-GPU prediction. Unknown components remain unknown.</li><li>No accuracy percentage or performance comparison is claimed.</li><li>The apply trace, approval payload and result, fleet snapshot, generated values, rendered manifest, rollout result, and run_eval output are missing from this recording.</li></ul></details>
