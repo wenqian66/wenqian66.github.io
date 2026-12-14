@@ -18,6 +18,14 @@ const steps = {
 
 function response(kind: "per-tensor" | "mxfp4"): EstimateResponse {
   const mxfp4 = kind === "mxfp4";
+  const runtimeRecords = [
+    { name: "w13_weight", label: "Gate/up weights (packed FP4)", shape: [128, 5888, 1536], dtype: "uint8", bytes_per_element: 1, bytes: 1157627904 },
+    { name: "w2_weight", label: "Down weights (packed FP4)", shape: [128, 3072, 1472], dtype: "uint8", bytes_per_element: 1, bytes: 578813952 },
+    { name: "w13_weight_scale", label: "Gate/up block scales (e8m0)", shape: [128, 5888, 96], dtype: "uint8", bytes_per_element: 1, bytes: 72351744 },
+    { name: "w2_weight_scale", label: "Down block scales (e8m0)", shape: [128, 3072, 92], dtype: "uint8", bytes_per_element: 1, bytes: 36175872 },
+    { name: "w13_bias", label: "Gate/up bias", shape: [128, 5888], dtype: "bfloat16", bytes_per_element: 2, bytes: 1507328 },
+    { name: "w2_bias", label: "Down bias", shape: [128, 3072], dtype: "bfloat16", bytes_per_element: 2, bytes: 786432 },
+  ];
   const gaps = mxfp4
     ? [
         { id: "dtype_conversion", label: "Dtype conversion", class: "blocking" as const },
@@ -32,12 +40,12 @@ function response(kind: "per-tensor" | "mxfp4"): EstimateResponse {
     method: mxfp4 ? "runtime_weight_estimate_marlin_mxfp4" : "per_tensor_unquantized_tp1_estimate",
     boundary: "per_tensor_runtime_estimate",
     rank_scope: "rank_local",
-    value_bytes: mxfp4 ? 800 : 320,
-    candidate_bytes: mxfp4 ? 1100 : 320,
-    modeled_bytes: mxfp4 ? 800 : 320,
-    checkpoint_fallback_bytes: mxfp4 ? 300 : 0,
-    fallback_items: mxfp4 ? [{ kind: "checkpoint_residual", name: "non-expert file residual", checkpoint_bytes: 300, reason: "mxfp4_non_expert_checkpoint_residual", detail: "file residual", value_source: "checkpoint_fallback" as const }] : [],
-    checkpoint: { format: "safetensors", selection_source: "index_weight_map", files: [{ file: "model.safetensors", size_bytes: 1000 }], tensor_count: 2 },
+    value_bytes: mxfp4 ? 66501476352 : 320,
+    candidate_bytes: mxfp4 ? 70756669696 : 320,
+    modeled_bytes: mxfp4 ? 66501476352 : 320,
+    checkpoint_fallback_bytes: mxfp4 ? 4255193344 : 0,
+    fallback_items: mxfp4 ? [{ kind: "checkpoint_residual", name: "non-expert file residual", checkpoint_bytes: 4255193344, reason: "mxfp4_non_expert_checkpoint_residual", detail: "file residual", value_source: "checkpoint_fallback" as const }] : [],
+    checkpoint: { format: "safetensors", selection_source: "index_weight_map", files: [{ file: "model.safetensors", size_bytes: mxfp4 ? 65248893184 : 1000 }], tensor_count: 2 },
     loading_steps: mxfp4
       ? {
           dtype_conversion: { status: "not_modeled", note: "fallback" },
@@ -58,20 +66,19 @@ function response(kind: "per-tensor" | "mxfp4"): EstimateResponse {
       backend: "marlin",
       profile_id: "gpt-oss-marlin",
       expert_layout: {
-        layout_algorithm: "marlin",
+        layout_algorithm: "mxfp4_expert_round_up",
         num_layers: 36,
         num_experts: 128,
-        hidden_size: 3,
-        hidden_size_padded: 4,
-        hidden_size_alignment: 4,
-        intermediate_size: 4,
-        intermediate_size_padded: 8,
-        intermediate_size_alignment: 8,
-        unpadded_expert_bytes: 700,
-        padded_expert_bytes: 800,
-        non_expert_bytes: 300,
-        tensors_checkpoint: [{ name: "w13_weight", label: "Gate/up weights (packed FP4)", shape: [128, 3, 4], dtype: "uint8", bytes_per_element: 1, bytes: 600 }],
-        tensors_runtime: [{ name: "w13_weight", label: "Gate/up weights (packed FP4)", shape: [128, 4, 8], dtype: "uint8", bytes_per_element: 1, bytes: 800 }],
+        hidden_size: 2880,
+        hidden_size_padded: 3072,
+        hidden_size_alignment: 256,
+        intermediate_size: 2880,
+        intermediate_size_padded: 2944,
+        intermediate_size_alignment: 128,
+        unpadded_expert_bytes: 60993699840,
+        padded_expert_bytes: 66501476352,
+        non_expert_bytes: 4255193344,
+        tensors_runtime: runtimeRecords,
       },
     } : undefined,
     unrecognized_tensor_count: 0,
@@ -106,6 +113,8 @@ describe("weight estimation explanation", () => {
     expect(screen.getByText("This estimate uses the model configuration and safetensors headers. It does not download weight data or measure GPU memory.")).toBeTruthy();
     expect(screen.queryByText(/applies the pinned vLLM loading rules for dtype/i)).toBeNull();
     expect(screen.queryByText("Checkpoint metadata")).toBeNull();
+    expect(screen.queryByRole("group", { name: /Location inside one expert/ })).toBeNull();
+    expect(screen.getByRole("button", { name: "Layer tensors" })).toBeTruthy();
     expect(screen.getByText("Model-level checkpoint → runtime calculation")).toBeTruthy();
     expect(screen.getByText("All runtime tensor records · model total")).toBeTruthy();
     expect(screen.getAllByText(/Runtime-modeled weight subtotal/).length).toBeGreaterThan(0);
@@ -161,10 +170,12 @@ describe("weight estimation explanation", () => {
     render(<><ModelCard model={data.model} weights={data.explanation.weights} /><WeightsCanvas data={data} previous={null} /></>);
     expect(screen.getAllByText("MXFP4 Marlin expert-layout estimate").length).toBeGreaterThan(0);
     expect(screen.getByText("Non-expert checkpoint baseline plus padded runtime expert layout.")).toBeTruthy();
-    expect(screen.getAllByText("Modeled runtime expert tensors").length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/Checkpoint residual fallback/).length).toBeGreaterThan(0);
-    expect(screen.getByText(/× 128 experts per layer · × 36 layers/)).toBeTruthy();
-    expect(screen.getByText(/One runtime-layout formula, not an individual measurement/)).toBeTruthy();
+    expect(screen.getByText("Modeled expert runtime")).toBeTruthy();
+    expect(screen.getByText("Counted in weight estimate")).toBeTruthy();
+    expect(screen.getByText("Combined reference")).toBeTruthy();
+    expect(screen.getByText("Reference only · not counted")).toBeTruthy();
+    expect(screen.getByText("65,248,893,184 B − 60,993,699,840 B = 4,255,193,344 B")).toBeTruthy();
+    expect(screen.getByText(/128 local experts per layer · 36 applicable layers/)).toBeTruthy();
     expect(screen.queryByText(/1 of 128/)).toBeNull();
     const partial = screen.getByRole("heading", { name: "Why this estimate is partial · 4 not counted" }).parentElement!;
     expect(within(partial).getAllByRole("listitem")).toHaveLength(4);
@@ -174,16 +185,136 @@ describe("weight estimation explanation", () => {
   it("resets expert detail state when switching to layer tensors", async () => {
     render(<WeightsCanvas data={response("mxfp4")} previous={null} />);
     expect(screen.getAllByText(/Gate\/up weights \(packed FP4\)/).length).toBeGreaterThan(0);
-    await userEvent.click(screen.getByRole("button", { name: "Layer tensors" }));
+    await userEvent.click(screen.getByRole("button", { name: "Checkpoint layer tensors" }));
     expect(screen.getAllByText("input_layernorm.weight").length).toBeGreaterThan(0);
     const liveDetail = screen.getAllByText("input_layernorm.weight")
       .map((node) => node.closest("[aria-live='polite']"))
       .find((node): node is Element => Boolean(node))!;
     expect(liveDetail.textContent).toContain("input_layernorm.weight");
     expect(liveDetail.textContent).not.toContain("Gate/up weights");
-    expect(liveDetail.textContent).not.toContain("[128, 4, 8]");
-    expect(screen.getByRole("button", { name: "Layer tensors" }).getAttribute("aria-pressed")).toBe("true");
+    expect(liveDetail.textContent).not.toContain("Estimated runtime");
+    expect(screen.getByRole("button", { name: "Checkpoint layer tensors" }).getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByText("Layer 1 of 1 · source index 0")).toBeTruthy();
+  });
+
+  it("shares selection between the six records, nine diagram controls and sidebar", async () => {
+    render(<WeightsCanvas data={response("mxfp4")} previous={null} />);
+    const button = (name: string) => screen.getByRole("button", { name });
+    const diagram = screen.getByRole("group", { name: "Location inside one expert · logical structure" });
+    const sidebar = screen.getByRole("complementary", { name: "Selected tensor subtotals" });
+    const cases: [string, string[], string][] = [
+      ["w13_weight", ["Gate W1 weight", "Up W3 weight"], "9,043,968 B"],
+      ["w2_weight", ["Down W2 weight"], "4,521,984 B"],
+      ["w13_weight_scale", ["Gate W1 scale", "Up W3 scale"], "565,248 B"],
+      ["w2_weight_scale", ["Down W2 scale"], "282,624 B"],
+      ["w13_bias", ["Gate W1 bias", "Up W3 bias"], "11,776 B"],
+      ["w2_bias", ["Down W2 bias"], "6,144 B"],
+    ];
+    for (const [name, parts, bytes] of cases) {
+      await userEvent.click(button(name));
+      expect(within(diagram).getAllByRole("button", { pressed: true }).map(el => el.getAttribute("aria-label"))).toEqual(parts);
+      expect(within(sidebar).getByRole("heading", { name: "Selected: " + name })).toBeTruthy();
+      expect(within(sidebar).getByText(bytes)).toBeTruthy();
+      for (const part of parts) {
+        await userEvent.click(button(name === "w2_bias" ? "w13_weight" : "w2_bias"));
+        await userEvent.click(button(part));
+        expect(button(name).getAttribute("aria-pressed")).toBe("true");
+      }
+      expect(Boolean(screen.queryByText("Two FP4 weight values per byte."))).toBe(["w13_weight", "w2_weight"].includes(name));
+    }
+    button("Up W3 scale").focus();
+    await userEvent.keyboard("{Enter}");
+    expect(button("w13_weight_scale").getAttribute("aria-pressed")).toBe("true");
+    expect(sidebar.textContent).not.toMatch(/Modeled expert runtime|checkpoint fallback|Combined reference|runtime-modeled weight subtotal|mixed weight candidate|non-expert file residual/i);
+  });
+
+  it("shows exact operands and uses only the selected record across the applicable layers", () => {
+    render(<WeightsCanvas data={response("mxfp4")} previous={null} />);
+    const sidebar = within(screen.getByRole("complementary", { name: "Selected tensor subtotals" }));
+    expect(sidebar.getByText("5,888 × 1,536 × 1 B")).toBeTruthy();
+    expect(sidebar.getByText("9,043,968 B × 128 experts")).toBeTruthy();
+    expect(sidebar.getByTitle("1,157,627,904 B").textContent).toBe("1.078125 GiB");
+    expect(sidebar.getByText("1.078125 GiB × 36 layers")).toBeTruthy();
+    expect(sidebar.getByTitle("41,674,604,544 B").textContent).toBe("38.8125 GiB");
+  });
+
+  it("honors returned layer bytes independently and withholds unsupported multiplications", () => {
+    const data = response("mxfp4");
+    const w = data.explanation.weights;
+    const layout = w.runtime_layout!.expert_layout!;
+    const record = layout.tensors_runtime![0];
+    Reflect.deleteProperty(record, "bytes_per_element");
+    layout.num_layers = null;
+    layout.num_experts = null;
+    w.value_bytes = null;
+    data.components[0].value_bytes = null;
+    render(<WeightsCanvas data={data} previous={null} />);
+    const sidebar = within(screen.getByRole("complementary"));
+    expect(sidebar.getAllByText("Not available")).toHaveLength(2);
+    expect(sidebar.getByTitle("1,157,627,904 B")).toBeTruthy();
+    expect(sidebar.queryByText(/×/)).toBeNull();
+    expect(screen.queryByText("Counted in weight estimate")).toBeNull();
+  });
+
+  it("preserves an independent fallback with the same byte value and reports a reduced contribution", () => {
+    const data = response("mxfp4");
+    const w = data.explanation.weights;
+    w.fallback_items!.push({ ...w.fallback_items![0], kind: "drafter", name: "draft model" });
+    w.value_bytes = 42;
+    data.components[0].value_bytes = 42;
+    render(<WeightsCanvas data={data} previous={null} />);
+    expect(screen.queryByText("Counted in weight estimate")).toBeNull();
+    expect(screen.getByText("Counted weight subtotal: 42 B")).toBeTruthy();
+    expect(screen.getByText("Additional checkpoint fallback · draft model · 4,255,193,344 B")).toBeTruthy();
+    expect(screen.queryByText(/non-expert file residual/i)).toBeNull();
+  });
+
+  it("derives a missing layer subtotal for matching local scope and preserves zero", () => {
+    const data = response("mxfp4");
+    const layout = data.explanation.weights.runtime_layout!.expert_layout!;
+    const record = layout.tensors_runtime![0];
+    Reflect.deleteProperty(record, "bytes");
+    const view = render(<WeightsCanvas data={data} previous={null} />);
+    const sidebar = within(screen.getByRole("complementary"));
+    expect(sidebar.getByTitle("41,674,604,544 B")).toBeTruthy();
+    layout.num_experts = null;
+    view.rerender(<WeightsCanvas data={data} previous={null} />);
+    expect(sidebar.getAllByText("Not available")).toHaveLength(2);
+    layout.num_experts = 128;
+    record.shape = [128, 0, 100];
+    view.rerender(<WeightsCanvas data={data} previous={null} />);
+    expect(sidebar.getAllByText("0 B")).toHaveLength(3);
+    expect(sidebar.getByText("0 B × 128 experts")).toBeTruthy();
+  });
+
+  it("keeps unknown records inspectable and disables unavailable diagram controls", () => {
+    const data = response("mxfp4");
+    const layout = data.explanation.weights.runtime_layout!.expert_layout!;
+    layout.tensors_runtime = [{ ...layout.tensors_runtime![0], name: "future_layout" }];
+    render(<WeightsCanvas data={data} previous={null} />);
+    const diagram = within(screen.getByRole("group", { name: "Location inside one expert · logical structure" }));
+    expect(diagram.queryByRole("button", { pressed: true })).toBeNull();
+    expect(diagram.getAllByRole("button").every(el => el.hasAttribute("disabled"))).toBe(true);
+    expect(screen.getByRole("heading", { name: "Selected: future_layout" })).toBeTruthy();
+  });
+
+  it("browses both checkpoint catalogs using only stored metadata", async () => {
+    const data = response("mxfp4");
+    const catalog = data.explanation.weights.tensors!;
+    for (const record of [...catalog.layer_groups[0].tensors, ...catalog.other]) {
+      record.status = "stored_only";
+      delete record.runtime_dtype;
+      delete record.runtime_bytes;
+    }
+    render(<WeightsCanvas data={data} previous={null} />);
+    for (const tab of ["Checkpoint layer tensors", "Checkpoint other tensors (1)"]) {
+      await userEvent.click(screen.getByRole("button", { name: tab }));
+      expect(screen.getByText("Checkpoint metadata only. Runtime weights are estimated through the expert-layout path.")).toBeTruthy();
+      expect(screen.queryByRole("table")).toBeNull();
+      expect(screen.queryByText("Estimated runtime")).toBeNull();
+      expect(screen.queryByText(/non-expert file residual/i)).toBeNull();
+      expect(screen.getByText("2 checkpoint tensors")).toBeTruthy();
+    }
   });
 
   it("exposes status definitions and keyboard-operable padding details", async () => {
