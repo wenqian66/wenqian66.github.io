@@ -219,6 +219,8 @@ export interface KvCacheGroup {
   block_size: number | null;
   page_size_bytes: number | null;
   blocks_per_request: number | null;
+  total_blocks_per_request?: number | null;
+  physical_group_count?: number | null;
   group_id?: string | null;
   raw_page_size_bytes?: number | null;
   layer_ranges?: [number, number][] | null;
@@ -315,8 +317,10 @@ export interface RecurrentStateEvidence {
 /** A service guard that passed with an annotation instead of blocking (fit/v1 `guard_annotations`). */
 export interface GuardAnnotation {
   guard: string;
-  outcome: string;
-  annotation: string;
+  outcome?: string;
+  annotation?: string;
+  message?: string;
+  status?: string;
   location: string | null;
   detail: Record<string, unknown>;
 }
@@ -386,6 +390,7 @@ export interface TensorRecord {
   scope?: string;
   expert_count?: number;
   expert_ids_uniform?: boolean;
+  accounting?: "excluded" | "retained_checkpoint";
 }
 
 export interface TensorGroups {
@@ -404,6 +409,27 @@ export interface ExpertTensor {
   bytes: number;
 }
 
+export interface RuntimeWeightModule {
+  id: string;
+  role: string;
+  layer_index: number | null;
+  members: string[];
+  status: string;
+  selection_status: string | null;
+  backend: string | null;
+  parallel: string;
+  layer: { K: number; N: number; K_part: number; N_part: number } | null;
+  padded_nk: [number, number] | null;
+  components: Record<string, number> | null;
+  storage_layout?: Record<string, {
+    logical_shape?: number[]; bits_per_value?: number;
+    storage_shape?: number[]; element_bytes?: number;
+  }> | null;
+  runtime_bytes: number | null;
+  checkpoint_bytes: number;
+  reason: string | null;
+}
+
 export interface QuantizedLayerSummary {
   module_count: number;
   groups: {
@@ -411,7 +437,7 @@ export interface QuantizedLayerSummary {
     backend: string | null;
     reason: string;
     module_count: number;
-    checkpoint_bytes: number;
+    checkpoint_bytes: number | null;
     runtime_bytes: number | null;
     value_source: "runtime_modeled" | "checkpoint_fallback";
     examples: string[];
@@ -572,12 +598,21 @@ export interface Explanation {
     loading_adjustments: Record<string, unknown>;
     quantized_layers?: QuantizedLayerSummary | null;
     tensors?: TensorGroups | null;
+    runtime_modules?: RuntimeWeightModule[];
+    calculation?: {
+      terms: { label: string; bytes: number | null }[];
+      adjustments: { label: string; bytes: number | null; status: string | null; note: string | null }[];
+      reconciled: boolean;
+    };
     unrecognized_tensor_count: number;
     unrecognized_tensors: string[];
   };
   kv_cache: {
     method: string;
-    value_bytes: number;
+    value_bytes: number | null;
+    diagnostic_value_bytes?: number | null;
+    not_modeled_reason?: string;
+    not_modeled_detail?: string;
     formula_inputs: KvFormulaInputs;
     cache_groups: KvCacheGroup[];
     /** Present only for models with recurrent state groups. */

@@ -73,7 +73,7 @@ function pictureFor(data: EstimateResponse): { picture: Picture } | { reason: st
     f.physical_pool_blocks_required === f.usable_pool_blocks_required! + f.null_blocks! &&
     f.bytes_per_pool_block === f.max_group_size! * group.page_size_bytes! &&
     f.physical_pool_blocks_required! * f.bytes_per_pool_block! === kv.value_bytes;
-  if (!consistent) return { reason: "The returned values do not line up with the simple picture." };
+  if (!consistent || kv.value_bytes == null) return { reason: "The returned values do not line up with the simple picture." };
   return {
     picture: {
       group,

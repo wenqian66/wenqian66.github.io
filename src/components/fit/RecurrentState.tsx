@@ -83,7 +83,7 @@ export function RecurrentEvidence({ evidence }: { evidence: RecurrentStateEviden
             <ul className="mt-1 space-y-1 text-xs">
               {evidence.formula_conditions.map((item) => (
                 <li key={item.id} className="flex gap-2">
-                  <span aria-hidden="true" className={item.holds ? "text-ink" : "text-warn"}>{item.holds ? "✓" : "✗"}</span>
+                  <span aria-hidden="true" className={item.holds ? "text-ink" : "text-warn"}>{item.role === "precondition_annotated" ? "·" : item.holds ? "✓" : "✗"}</span>
                   <span>
                     <span className="sr-only">{item.holds ? "Holds: " : "Does not hold: "}</span>
                     {item.condition}
@@ -108,6 +108,8 @@ export function RecurrentEvidence({ evidence }: { evidence: RecurrentStateEviden
     </div>
   );
 }
+
+const countText = (n: number | null) => int(n) ? formatInt(n) : "unavailable";
 
 function groupChecks(group: RecurrentStateGroup) {
   const convElements = product(group.conv_state_shape);
@@ -136,7 +138,7 @@ export function RecurrentStateChain({ state, maxModelLen }: { state: RecurrentSt
   const single = state.groups.length === 1;
   const bytesOk =
     single && int(state.page_count) && int(state.pool_block_bytes) && state.page_count * state.pool_block_bytes === state.recurrent_state_bytes;
-  const eq = (ok: boolean) => (ok ? "=" : "→");
+
 
   const cards: CardSpec[] = [
     {
@@ -161,7 +163,7 @@ export function RecurrentStateChain({ state, maxModelLen }: { state: RecurrentSt
       id: "bytes",
       title: "Recurrent state",
       value: formatBytes(single ? state.recurrent_state_bytes : null),
-      sub: `${int(state.page_count) ? formatInt(state.page_count) : "?"} pages · part of the KV total`,
+      sub: `${int(state.page_count) ? formatInt(state.page_count) : "?"} pages · included in the shared-pool candidate`,
       result: true,
     },
   ];
@@ -177,51 +179,43 @@ export function RecurrentStateChain({ state, maxModelLen }: { state: RecurrentSt
           In {group.cache_mode ?? "the engine's"} mode one state page per chunk stays resident until decode:{" "}
           <strong>{int(group.pages_per_group_per_request) ? formatInt(group.pages_per_group_per_request) : "?"}</strong> pages per group.
         </p>
-        <p>
-          {formatInt(group.pages_per_group_per_request ?? 0)} pages × {formatInt(group.num_groups ?? 0)} groups {eq(c.perRequestOk)}{" "}
-          <strong>{formatInt(group.pages_per_request ?? 0)}</strong> pages per request; × {formatInt(seqs)} requests {eq(countOk)}{" "}
-          <strong>{formatInt(group.page_count ?? 0)}</strong> pages.
-        </p>
+        {c.perRequestOk && countOk ? <p>
+          {countText(group.pages_per_group_per_request)} pages × {countText(group.num_groups)} groups ={" "}
+          <strong>{countText(group.pages_per_request)}</strong> pages per request. Across {formatInt(seqs)} requests this gives{" "}
+          <strong>{countText(group.page_count)}</strong> pages.
+        </p> : <p>Page counts per group, per request and across requests do not establish a complete breakdown.</p>}
       </div>
     );
   } else if (card === "descriptor") {
     detail = (
       <p>
-        {formatInt(group.layer_count ?? 0)} layers keep a fixed-size state per request instead of per-token K/V: a convolution
+        {countText(group.layer_count)} layers keep a fixed-size state per request instead of per-token K/V: a convolution
         state of shape {shapeText(group.conv_state_shape)} and a temporal (recurrent) state of shape{" "}
-        {shapeText(group.temporal_state_shape)}. The layers are split into {formatInt(group.num_groups ?? 0)} groups that each
+        {shapeText(group.temporal_state_shape)}. The layers are split into {countText(group.num_groups)} groups that each
         hold their own pages.
       </p>
     );
   } else if (card === "page") {
     detail = (
       <div className="space-y-1">
-        <p>
-          Conv: {c.convElements !== null ? formatInt(c.convElements) : "?"} values × {group.conv_state_dtype_bytes ?? "?"} B ({group.conv_state_dtype ?? "dtype not matched"}) {eq(c.convOk)}{" "}
-          {formatInt(group.conv_state_bytes ?? 0)} B
-        </p>
-        <p>
-          Temporal: {c.temporalElements !== null ? formatInt(c.temporalElements) : "?"} values × {group.temporal_state_dtype_bytes ?? "?"} B ({group.temporal_state_dtype ?? "dtype not matched"}) {eq(c.temporalOk)}{" "}
-          {formatInt(group.temporal_state_bytes ?? 0)} B
-        </p>
-        <p>
-          One layer's state page: {formatInt(group.conv_state_bytes ?? 0)} + {formatInt(group.temporal_state_bytes ?? 0)} {eq(c.pageOk)}{" "}
-          <strong>{formatInt(group.raw_page_size_bytes ?? 0)} B</strong>
-          {int(group.page_size_bytes) && group.page_size_bytes !== group.raw_page_size_bytes && (
-            <span className="text-muted">, stored in a {formatInt(group.page_size_bytes)} B page so every pool page has one size</span>
-          )}
-          .
-        </p>
+        {c.convOk ? <p>Convolution · {formatInt(c.convElements!)} values × {group.conv_state_dtype_bytes} B ({group.conv_state_dtype ?? "dtype unavailable"}) = {countText(group.conv_state_bytes)} B</p>
+          : <p>Convolution state · {formatBytes(group.conv_state_bytes)}. Shape and element width do not establish the byte count.</p>}
+        {c.temporalOk ? <p>Temporal · {formatInt(c.temporalElements!)} values × {group.temporal_state_dtype_bytes} B ({group.temporal_state_dtype ?? "dtype unavailable"}) = {countText(group.temporal_state_bytes)} B</p>
+          : <p>Temporal state · {formatBytes(group.temporal_state_bytes)}. Shape and element width do not establish the byte count.</p>}
+        {c.pageOk ? <p>One layer’s state · {countText(group.conv_state_bytes)} + {countText(group.temporal_state_bytes)} = {countText(group.raw_page_size_bytes)} B</p>
+          : <p>State payload breakdown unavailable. Returned raw page size · {formatBytes(group.raw_page_size_bytes)}.</p>}
+        {int(group.raw_page_size_bytes) && int(group.page_size_bytes) && group.page_size_bytes >= group.raw_page_size_bytes &&
+          <p>Unified page · {formatInt(group.raw_page_size_bytes)} B payload + {formatInt(group.page_size_bytes - group.raw_page_size_bytes)} B padding = {formatInt(group.page_size_bytes)} B</p>}
       </div>
     );
   } else if (card === "bytes") {
     detail = (
       <div className="space-y-1">
-        <p>
-          {formatInt(state.page_count ?? 0)} pages × {formatInt(state.pool_block_bytes ?? 0)} B per pool block {eq(bytesOk)}{" "}
-          <strong>{formatInt(state.recurrent_state_bytes ?? 0)} B</strong> ({formatBytes(state.recurrent_state_bytes)}).
-        </p>
-        <p className="text-muted">{state.bytes_basis}</p>
+        {bytesOk ? <p>
+          {countText(state.page_count)} pages × {countText(state.pool_block_bytes)} B per pool block ={" "}
+          <strong>{countText(state.recurrent_state_bytes)} B</strong> ({formatBytes(state.recurrent_state_bytes)}).
+        </p> : <p>Page count, pool block size or the matching state subtotal is unavailable.</p>}
+        <p className="text-muted">Each resident state block spans the layer slots in one physical group. The pool candidate already includes these bytes.</p>
       </div>
     );
   }

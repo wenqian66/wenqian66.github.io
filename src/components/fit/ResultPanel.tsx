@@ -75,6 +75,7 @@ export function ResultSummary({
   coverageOpen: boolean;
   coverageId: string;
 }) {
+  const kv = data.explanation?.kv_cache;
   const exceeds = data.budget.relation === "exceeds";
   const upperBound = data.budget.recurrent_upper_bound;
   const mayFit = exceeds && upperBound?.case === "exceeds_may_fit";
@@ -146,7 +147,10 @@ export function ResultSummary({
             <span className="font-medium">
               {item.guard === "recurrent_state_unverified" ? "Recurrent state" : humanizeGuard(item.guard)}:
             </span>{" "}
-            {item.annotation}.
+            {item.annotation ?? item.message ?? humanizeGuard(item.status ?? "coverage unverified")}
+            {item.guard === "recurrent_state_unverified" && kv?.recurrent_state?.recurrent_state_bytes != null && (
+              <span> State contribution to pool candidate · {formatBytes(kv.recurrent_state.recurrent_state_bytes)}.</span>
+            )}
             {typeof item.detail.reference_model === "string" && (
               <span className="text-muted"> Reference: {item.detail.reference_model} GPU measurement.</span>
             )}{" "}
@@ -160,7 +164,9 @@ export function ResultSummary({
 
       <div role="group" aria-label="Memory components" className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-5">
         {data.components.map((component) => {
-          const note = rowNote(component);
+          const note = component.key === "kv_cache" && component.value_bytes == null && kv?.diagnostic_value_bytes != null
+            ? { text: "Candidate excluded", tone: "text-warn", title: kv.not_modeled_detail ?? kv.not_modeled_reason }
+            : rowNote(component);
           const isSelected = selected === component.key;
           const changed = comparison?.changed.has(component.key) ?? false;
           return (

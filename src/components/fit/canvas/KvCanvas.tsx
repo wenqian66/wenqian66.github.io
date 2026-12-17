@@ -78,11 +78,18 @@ export default function KvCanvas({ data, previous }: { data: EstimateResponse; p
   const poolIndex = perRequest !== null ? nulls + request * perRequest + groupOffset + Math.min(block, blocks - 1) : null;
 
   // Returned identities, checked before an "=" is drawn.
-  const sumOk = perRequest !== null && groups.reduce((sum, item) => sum + (item.blocks_per_request ?? 0), 0) === perRequest;
-  const poolOk = perRequest !== null && int(physical) && physical === perRequest * seqs + nulls;
+  const hybrid = f.grouping_path === "recurrent_hybrid";
+  const groupBlocks = groups.map(g => hybrid ? g.total_blocks_per_request : g.blocks_per_request);
+  const sumOk = groupBlocks.every(int) && groupBlocks.reduce<number>((sum, v) => sum + v!, 0) === perRequest;
+  const poolOk = perRequest !== null && int(f.null_blocks) && int(physical) && physical === perRequest * seqs + f.null_blocks;
   const blockOk = int(f.bytes_per_pool_block) && int(group.page_size_bytes) && group.page_size_bytes * slots === f.bytes_per_pool_block;
-  const totalOk = int(physical) && int(f.bytes_per_pool_block) && (f.recurrent_state_bytes_per_seq ?? 0) === 0 && physical * f.bytes_per_pool_block === kv.value_bytes;
-  const pageOk = int(group.per_token_bytes) && int(bs) && group.per_token_bytes * bs === group.page_size_bytes;
+  const diagnostic = kv.value_bytes == null && int(kv.diagnostic_value_bytes);
+  const result = diagnostic ? kv.diagnostic_value_bytes : kv.value_bytes;
+  const poolFormula = f.kv_formula_used === "per_layer_recurrent_allocator_peak_shared_pool" ||
+    (f.kv_formula_used === "per_layer_grouped_shared_pool" && f.recurrent_state_bytes_per_seq === 0);
+  const totalOk = poolFormula && int(physical) && int(f.bytes_per_pool_block) && physical * f.bytes_per_pool_block === result;
+  const payload = int(group.per_token_bytes) && int(bs) ? group.per_token_bytes * bs : null;
+  const pageOk = payload != null && payload === group.page_size_bytes;
   const shape = group.layer_shape ?? null;
   const bpe = int(f.bytes_per_element) ? f.bytes_per_element : null;
   const slotLayer = slot < groupLayers.length ? groupLayers[slot] : null;
@@ -161,6 +168,9 @@ export default function KvCanvas({ data, previous }: { data: EstimateResponse; p
       ) : (
         <>
           <p className="text-xs text-muted">One page · {shown(bs, fmt)} tokens · {formatBytes(group.page_size_bytes)}</p>
+          {payload != null && int(group.page_size_bytes) && group.page_size_bytes >= payload && <p className="mt-1 text-xs">
+            {fmt(bs!)} tokens × {fmt(group.per_token_bytes!)} B payload{group.page_size_bytes !== payload && ` + ${fmt(group.page_size_bytes - payload)} B allocator padding`} = {fmt(group.page_size_bytes)} B per layer page
+          </p>}
           {shape && shape.cache_type === "standard_kv" && bpe !== null && 2 * shape.kv_heads * shape.head_dim * bpe === group.per_token_bytes ? (
             <div className="mt-2 grid grid-cols-2 gap-2">
               {(["Keys", "Values"] as const).map((part, pi) => (
@@ -190,7 +200,7 @@ export default function KvCanvas({ data, previous }: { data: EstimateResponse; p
               ))}
             </div>
           ) : (
-            <p className="mt-2 text-xs text-muted">The per-token layout of this group was not returned or does not match its size; no breakdown is drawn.</p>
+            <p className="mt-2 text-xs text-muted">Per-token dimensions or element width are unavailable or inconsistent with the returned token payload.</p>
           )}
         </>
       )}
@@ -202,7 +212,7 @@ export default function KvCanvas({ data, previous }: { data: EstimateResponse; p
   if (sel.kind === "block") {
     detail = swa && sel.block === blocks - 1
       ? { title: "The extra block of the retention bound", meaning: "The sliding-window bound reserves one more block than the retained tokens fill.", values: [["Retained tokens", fmt(swa.retention_cap_tokens)], ["Blocks", fmt(swa.retention_cap_blocks)]], source: "fit_calculator._swa_peak_retention_blocks" }
-      : { title: `Block ${fmt(sel.block)} of request ${request + 1}`, meaning: "A block holds a fixed number of a request's token positions for every layer of the group.", values: [["Token positions", tokenRange(sel.block)], ["Tokens per block", shown(bs, fmt)], ["Group", groupLabel(group)]], source: "group.block_size" };
+      : { title: `Block ${fmt(sel.block)} of request ${request + 1}`, meaning: "A block holds a fixed number of a request's token positions for every layer of the group.", values: [["Token positions", tokenRange(sel.block)], ["Tokens per block", shown(bs, fmt)], ["Group", groupLabel(group)]], source: int(bs) ? `group.block_size = ${fmt(bs)} tokens` : "Block size unavailable" };
   } else if (sel.kind === "pool") {
     detail = { title: "Shared pool", meaning: "Every declared request's blocks for every group, plus the pool's reserved null block, all of one size.", values: [["Blocks per request (all groups)", shown(perRequest, fmt)], ["Requests", fmt(seqs)], ["Null blocks", shown(f.null_blocks, fmt)], ["Pool blocks", shown(physical, fmt)]], step: poolOk ? <>{fmt(perRequest!)} × {seqs} + {nulls} = {fmt(physical!)}</> : undefined, source: "physical_pool_blocks_required" };
   } else if (sel.kind === "page") {
@@ -211,13 +221,24 @@ export default function KvCanvas({ data, previous }: { data: EstimateResponse; p
     const per = shape?.cache_type === "standard_kv" ? shape.kv_heads * shape.head_dim : sel.part === "Compressed latent" && shape?.cache_type === "mla" ? shape.kv_lora_rank : shape?.cache_type === "mla" ? shape.qk_rope_head_dim : null;
     detail = { title: `${sel.part}: storage width`, meaning: "Each stored value uses the KV cache storage width.", values: [["Values per token", shown(per, fmt)], ["Bytes per value", shown(bpe, fmt)], ["Bytes per token", per !== null && bpe !== null ? fmt(per * bpe) : "not returned"]], source: "kv_cache_storage_dtype · bytes_per_element" };
   } else {
-    detail = { title: "KV estimate", meaning: "Pool blocks times bytes per block.", values: [["Pool blocks", shown(physical, fmt)], ["Bytes per block", shown(f.bytes_per_pool_block, fmt)], ["Result", fmt(kv.value_bytes)], ...(prev && prev.value_bytes !== kv.value_bytes ? ([["Previous", fmt(prev.value_bytes)]] as [string, string][]) : [])], step: totalOk ? <>{fmt(physical!)} × {fmt(f.bytes_per_pool_block!)} = {fmt(kv.value_bytes)} B</> : undefined, source: kv.method };
+    detail = { title: diagnostic ? "Shared-pool candidate" : "KV estimate", meaning: "Physical pool blocks times bytes per block.",
+      values: [["Pool blocks", shown(physical, fmt)], ["Bytes per block", shown(f.bytes_per_pool_block, fmt)], ["Result", shown(result, fmt)]],
+      step: totalOk ? <>{fmt(physical!)} × {fmt(f.bytes_per_pool_block!)} = {fmt(result!)} B</> : undefined, source: kv.method };
   }
 
   return (
     <CanvasFrame title="Explore a request's cache capacity" branch={`${f.kv_formula_used} · ${f.grouping_path}`}
       caption="A sizing calculation for every declared request at full length at once, not a live allocation trace or a throughput guarantee.">
       <div className="space-y-3">
+        {hybrid && kv.value_bytes == null && <div className="rounded border border-warn/40 bg-warn-soft p-3 text-sm">
+          <strong>{diagnostic ? `Shared-pool candidate · ${formatBytes(result)} (${fmt(result!)} B)` : "Shared-pool candidate unavailable"}</strong>
+          <p>Excluded from the website total. {kv.not_modeled_detail ?? kv.not_modeled_reason ?? "The response gives no inclusion reason."}</p>
+          {sumOk && int(f.bytes_per_pool_block) && <p className="mt-1 text-xs">
+            Per request · {groups.map((g, i) => `${groupLabel(g)} ${fmt(groupBlocks[i]!)} blocks`).join(" + ")}.
+            {" "}Each pool block spans {shown(f.selected_group_size, fmt)} layer slots.
+          </p>}
+          {kv.not_modeled_detail && kv.not_modeled_reason && <code>{kv.not_modeled_reason}</code>}
+        </div>}
         {kv.recurrent_state_evidence && <RecurrentEvidence evidence={kv.recurrent_state_evidence} />}
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-xs text-muted">Layer type:</span>
@@ -266,8 +287,10 @@ export default function KvCanvas({ data, previous }: { data: EstimateResponse; p
             className={`rounded border px-3 py-2 text-left text-sm ${sel.kind === "summary" ? "border-accent bg-accent-soft" : "border-line"}`}>
             <span className="block text-xs text-muted">Capacity summary</span>
             <span className="font-mono text-xs">
-              {fmt(seqs)} requests × {shown(perRequest, fmt)} block positions{groups.length > 1 && sumOk ? ` (${groups.map((item) => fmt(item.blocks_per_request ?? 0)).join(" + ")})` : ""} + {fmt(nulls)} reserved {poolOk ? "=" : "→"} {shown(physical, fmt)} pool blocks
-              <br />× {formatBytes(f.bytes_per_pool_block)} per block ({fmt(slots)} pages) {totalOk ? "=" : "→"} <strong>{formatBytes(kv.value_bytes)}</strong>
+              {poolOk && totalOk ? <>
+                {fmt(seqs)} requests × {fmt(perRequest!)} blocks{groups.length > 1 && sumOk && ` (${groupBlocks.map(v => fmt(v!)).join(" + ")})`} + {fmt(f.null_blocks!)} reserved = {fmt(physical!)} pool blocks
+                <br />{fmt(physical!)} × {fmt(f.bytes_per_pool_block!)} B = <strong>{fmt(result!)} B</strong>{diagnostic && " · candidate"}
+              </> : <>Capacity breakdown unavailable. The returned block counts, block size and result do not establish the pool equation.</>}
               {prev && prev.value_bytes !== kv.value_bytes ? <span className="text-accent"> · was {formatBytes(prev.value_bytes)}</span> : null}
             </span>
             {swa && (

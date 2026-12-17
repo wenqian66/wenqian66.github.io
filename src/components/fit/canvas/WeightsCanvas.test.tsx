@@ -116,8 +116,8 @@ describe("weight estimation explanation", () => {
     expect(screen.queryByRole("group", { name: /Location inside one expert/ })).toBeNull();
     expect(screen.getByRole("button", { name: "Layer tensors" })).toBeTruthy();
     expect(screen.getByText("Model-level checkpoint → runtime calculation")).toBeTruthy();
-    expect(screen.getByText("All runtime tensor records · model total")).toBeTruthy();
-    expect(screen.getAllByText(/Runtime-modeled weight subtotal/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Calculation breakdown unavailable/)).toBeTruthy();
+    expect(screen.getByText("Counted weight subtotal")).toBeTruthy();
     expect(screen.getAllByText(/320 B/).length).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: /Dtype conversion · Modeled/i })).toBeTruthy();
     expect(screen.getByRole("button", { name: /Tensor-parallel sharding · Not applicable/i })).toBeTruthy();
@@ -127,7 +127,26 @@ describe("weight estimation explanation", () => {
     expect(screen.getByText(/Pinned revision → model config → 4 safetensors files → 339 tensor headers/)).toBeTruthy();
   });
 
-  it("renders backend tensor values in a semantic comparison table above the unchanged illustration", () => {
+  it("uses complete producer operands independently of the visible catalog", () => {
+    const data = response("per-tensor");
+    data.explanation.weights.calculation = {
+      reconciled: true, terms: [{label: "Modeled tensor storage", bytes: 320}],
+      adjustments: [
+        {label: "Vocabulary padding", status: "modeled", bytes: 0, note: null},
+        {label: "Registered buffers", status: "not_modeled", bytes: null, note: "Buffer rule unavailable"},
+      ],
+    };
+    const view = render(<WeightsCanvas data={data} previous={null} />);
+    expect(screen.getByText("Modeled tensor storage")).toBeTruthy();
+    expect(screen.getByText(/No adjustment · 0 B/)).toBeTruthy();
+    expect(screen.getByText(/Registered buffers · Not modeled\./)).toBeTruthy();
+    data.explanation.weights.calculation.terms[0].bytes = null;
+    view.rerender(<WeightsCanvas data={data} previous={null} />);
+    expect(screen.getByText(/Calculation breakdown unavailable/)).toBeTruthy();
+    expect(screen.queryByText("=")).toBeNull();
+  });
+
+  it("renders backend tensor values in a semantic comparison table in the selected tensor sidebar", () => {
     render(<WeightsCanvas data={response("per-tensor")} previous={null} />);
     const table = screen.getByRole("table", { name: "Checkpoint and estimated runtime tensor comparison" });
     expect(within(table).getByRole("columnheader", { name: "Checkpoint" })).toBeTruthy();
@@ -140,7 +159,8 @@ describe("weight estimation explanation", () => {
     expect(screen.getByText("Runtime calculated — same size")).toBeTruthy();
 
     const illustration = screen.getByRole("img", { name: "input_layernorm.weight [4]" });
-    expect(table.compareDocumentPosition(illustration) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(illustration).toBeTruthy();
+    expect(within(screen.getByLabelText("Selected tensor details")).getByRole("table")).toBe(table);
   });
 
   it("highlights only changed backend fields and explains the supported transformation", () => {

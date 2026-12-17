@@ -100,6 +100,19 @@ describe("fit result summary", () => {
     expect(screen.queryByText(/40 GiB/)).toBeNull();
   });
 
+  it("shows the admitted recurrent guard and keeps the pool candidate outside the counted card", () => {
+    const data = response();
+    data.guard_annotations = [{ guard: "recurrent_state_unverified", status: "admitted_partial",
+      message: "Mamba state page accounting is unverified.", location: null, detail: {} }];
+    data.explanation.kv_cache.diagnostic_value_bytes = 992673792;
+    data.explanation.kv_cache.not_modeled_detail = "whole-pool contribution depends on unverified per-request page count";
+    renderSummary(data);
+    expect(screen.getByText(/Mamba state page accounting is unverified/)).toBeTruthy();
+    const card = screen.getByRole("button", { name: /KV cache.*Unknown.*Candidate excluded/ });
+    expect(card.textContent).not.toContain("992,673,792");
+    expect(screen.getByText("Candidate excluded").getAttribute("title")).toBe(data.explanation.kv_cache.not_modeled_detail);
+  });
+
   it("shows the over-budget amount while retaining partial coverage", () => {
     renderSummary(response({ modeled: 28 * GIB, relation: "exceeds" }));
     expect(screen.getByText("Exceeds available VRAM")).toBeTruthy();
