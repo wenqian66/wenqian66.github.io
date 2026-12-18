@@ -3,6 +3,7 @@ import data from "../../data/offlineWalkthrough/runs.json";
 import simulations from "../../data/offlineWalkthrough/simulation/runs.json";
 import type { AssemblyTrace, ConfigItem, OutputFragment } from "../../data/configurationExamples";
 import { ConfigureExplorer } from "./ConfigureExplorer";
+import { WalkthroughHeader, type WalkthroughFacts } from "./WalkthroughHeader";
 import { StageNavigation } from "./StageNavigation";
 
 type Scalar = string | number | boolean | null;
@@ -12,11 +13,11 @@ interface Estimate {
   coverage: Record<string, string>; unmodeled: string[]; changes: Record<string, Change | undefined>;
 }
 type Simulation = typeof simulations.runs[number]["simulation"];
-interface Run {
+export interface Run {
   simulation?: Simulation;
   id: string; runId: string; manifestHash: string; artifactHashes: Record<string, string>;
   request: { raw_request: string; model: string; intent: string; intended_features: string[];
-    context: number; max_sequences: number; requested_dtype: string; image: string; feature_request?: string };
+    deploy: boolean; release_name: string; context: number; max_sequences: number; requested_dtype: string; image: string; feature_request?: string };
   verified: Record<string, { value: unknown; user_said: boolean; verified_by: string | null; chosen_by: string | null } | undefined>;
   model: { revision: string; facts: { architecture: string; quant_method: string | null }; bundleHash: string;
     schema: { engine_version: string; image_digest: string; schema_file_sha256: string }; chartHash: string };
@@ -34,7 +35,7 @@ interface Documents { yaml: string; manifest: string }
 export const offlineRuns = data.runs as Run[];
 export const simulatedRuns = simulations.runs as Run[];
 const documents = import.meta.glob<Documents>(
-  ["../../data/offlineWalkthrough/documents/*.json", "../../data/offlineWalkthrough/simulation/documents/*.json"],
+  ["../../data/offlineWalkthrough/documents/qwen25-baseline.json", "../../data/offlineWalkthrough/documents/qwen25-expanded.json", "../../data/offlineWalkthrough/simulation/documents/*.json"],
   { import: "default" },
 );
 const stageNames = ["Request", "Plan", "Configure", "Approve", "Deploy", "Verify"];
@@ -53,21 +54,6 @@ function Facts({ rows }: { rows: [string, unknown][] }) {
   return <dl className="grid gap-x-5 sm:grid-cols-2">{rows.map(([name, value]) => <div key={name} className="min-w-0 border-b border-line py-2">
     <dt className="text-xs text-muted">{name}</dt><dd className="mt-1 break-words text-sm [overflow-wrap:anywhere]">{show(value)}</dd>
   </div>)}</dl>;
-}
-
-function ChangeTable({ comparison }: { comparison: typeof data.comparison }) {
-  const [includeEqual, setIncludeEqual] = useState(false);
-  return <details className={panel + " mt-4"}><summary className="cursor-pointer text-sm font-medium">Compare Qwen2.5 baseline and expanded</summary>
-    <label className="my-3 flex items-center gap-2 text-sm"><input type="checkbox" checked={includeEqual}
-      onChange={e => setIncludeEqual(e.target.checked)} />Include unchanged fields</label>
-    <div tabIndex={0} className="max-h-96 overflow-auto"><table className="w-full text-left text-xs"><caption className="sr-only">
-      Recorded requests, final estimates in bytes, coverage, plans and generated YAML</caption>
-      <thead><tr>{["Stage / field", "Baseline", "Expanded", "Change"].map(h => <th key={h} scope="col" className="p-2">{h}</th>)}</tr></thead>
-      <tbody>{comparison.filter(row => row.changed || includeEqual).map(row => <tr key={row.group + row.field}
-        className={row.changed ? "border-t border-line bg-accent-soft" : "border-t border-line"}>
-        <th scope="row" className="min-w-32 p-2 font-medium">{row.group}<br/><code>{row.field}</code></th>
-        {[row.baseline, row.expanded, row.changed ? "Changed" : "Equal"].map((v, i) => <td key={i} className="p-2 [overflow-wrap:anywhere]">{v}</td>)}
-      </tr>)}</tbody></table></div></details>;
 }
 
 function Plan({ run }: { run: Run }) {
@@ -199,17 +185,8 @@ export function OfflineWalkthrough({ run, selector }: { run: Run; selector: Reac
   const select = (i: number) => { setPlaying(false); setStage(i); };
   const status = run.statuses[stage];
   return <div>
-    <section className="rounded-xl border border-line bg-panel p-5 sm:p-6">
-      <div className="flex flex-wrap items-end justify-between gap-3"><p className="text-sm font-medium text-accent">{run.simulation ? "Simulated deployment walkthrough" : "Offline planning run"}</p>{selector}</div>
-      <div className="mt-3 grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_.8fr]"><div className="min-w-0"><h2 className="text-xl font-semibold [overflow-wrap:anywhere]">{run.request.model}</h2>
-        <p className="mt-2 max-w-prose text-sm text-muted">{run.simulation ? "Agent decisions and configuration were produced by the project code. Cluster responses and approval input were simulated. Expert proposals were supplied by Codex and validated by the project." : blocked >= 0 ? "The agent planned this request with offline resource inputs. Evidence collection stopped before an Expert proposal could be prepared." :
-          "Configuration produced by the agent code using offline resource inputs. Expert proposals were supplied by Codex and checked by the project's validator."} {run.simulation ? "No live deployment was performed." : "No deployment was performed."}</p>
-        {blocked >= 0 && <p className="mt-3 text-sm text-warn [overflow-wrap:anywhere]"><strong>Stopped at {stageNames[blocked]}.</strong> {run.reason}</p>}
-        <button type="button" className={"mt-4 " + btn} onClick={() => { setStage(0); setPlaying(true); }}>{run.simulation ? "Replay simulation" : "Replay planning run"}</button>
-      </div><div className="rounded-lg border border-line bg-canvas p-4"><Facts rows={[["Context", run.request.context], ["Maximum sequences", run.request.max_sequences],
-        ["Engine", run.model.schema.engine_version], ["Driver outcome", run.status]]} /></div></div>
-    </section>
-    {(run.id === "qwen25-baseline" || run.id === "qwen25-expanded") && <ChangeTable comparison={run.simulation ? simulations.comparison : data.comparison} />}
+    <WalkthroughHeader facts={runFacts(run)} selector={selector}
+      onReplay={() => { setStage(0); setPlaying(true); }} />
     <section className="mt-8"><div className="flex flex-wrap items-end justify-between gap-2"><h2 className="text-xl font-semibold">{run.simulation ? "Recorded apply attempt" : "Recorded planning pipeline"}</h2>
       <span className="text-xs text-muted" aria-live="polite">Playback {playing ? "playing" : "stopped"}</span></div>
       <StageNavigation stages={stageNames.map((label, i) => ({ id: label, label, status: run.statuses[i],
@@ -238,4 +215,16 @@ export function OfflineWalkthrough({ run, selector }: { run: Run; selector: Reac
         ["Schema SHA-256", run.model.schema.schema_file_sha256], ["Chart SHA-256", run.model.chartHash], ...Object.entries(run.artifactHashes)]} />
     </details>
   </div>;
+}
+
+export function runFacts(run: Run): WalkthroughFacts {
+  const engine = run.plan.engine ?? run.verified.engine?.value;
+  return {
+    model: run.request.model,
+    gpu: run.resource.gpu || null,
+    engine: typeof engine === "string" ? engine : null,
+    context: run.request.context,
+    maxSequences: run.request.max_sequences,
+    mode: run.request.deploy ? "Apply" : "Plan",
+  };
 }

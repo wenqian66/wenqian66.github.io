@@ -36,6 +36,10 @@ export interface RecordedScenario {
   id: string;
   request: string;
   command: string;
+  configuration: {
+    model: string; gpu: string | null; engine: string; context: number;
+    maxSequences: number; mode: "Plan" | "Apply"; releaseName: string;
+  };
   finalState: string;
   stages: Array<{ id: string; label: string; state: StageState }>;
   approval: { result: "accepted" | "denied" | "unavailable"; payload: null };
@@ -51,6 +55,10 @@ export const recordedScenario: RecordedScenario = {
   id: "qwen25-7b-2026-10-26",
   request: "Deploy Qwen/Qwen2.5-7B-Instruct on dsrs-naboo-worker-a100-01 with vllm, context 4096, max_num_seqs 16",
   command: CLI_COMMAND,
+  configuration: {
+    model: "Qwen/Qwen2.5-7B-Instruct", gpu: null, engine: "vllm",
+    context: 4096, maxSequences: 16, mode: "Apply", releaseName: "wenqian-qwen25-7b-gpu",
+  },
   finalState: "Recording incomplete",
   stages: [
     { id: "request", label: "Request", state: "Passed" },

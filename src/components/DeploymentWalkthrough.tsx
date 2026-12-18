@@ -1,4 +1,5 @@
 import { OfflineWalkthrough, offlineRuns, simulatedRuns } from "./deployment/OfflineWalkthrough";
+import { WalkthroughHeader, shortModelName } from "./deployment/WalkthroughHeader";
 import { StageNavigation } from "./deployment/StageNavigation";
 import { ConfigureExplorer } from "./deployment/ConfigureExplorer";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
@@ -171,27 +172,49 @@ function VerifyStage() {
 }
 
 export default function DeploymentWalkthrough({ scenario = recordedScenario }: { scenario?: RecordedScenario }) {
-  const [caseId, setCaseId] = useState("historical");
-  const picker = useRef<HTMLSelectElement>(null);
-  const restoreFocus = useRef(false);
+  const runs = [...offlineRuns, ...simulatedRuns];
+  const [runId, setRunId] = useState(scenario.id);
+  const modelPicker = useRef<HTMLSelectElement>(null);
+  const runPicker = useRef<HTMLSelectElement>(null);
+  const restoreFocus = useRef<"model" | "run" | null>(null);
   useEffect(() => {
-    if (restoreFocus.current) picker.current?.focus({ preventScroll: true });
-    restoreFocus.current = false;
-  }, [caseId]);
-  const run = simulatedRuns.find(entry => "apply-01/" + entry.id === caseId)
-    ?? offlineRuns.find(entry => entry.id === caseId);
-  const selector = <label className="inline-grid max-w-full gap-1 text-xs font-medium text-muted">Scenario
-    <select className="min-w-0 max-w-full rounded border border-line bg-canvas px-3 py-2 text-sm text-ink"
-      ref={picker} value={caseId} onChange={event => { restoreFocus.current = true; setCaseId(event.target.value); }}>
-      <option value="historical">Historical Qwen deployment</option>
-      <optgroup label="Simulated apply attempts">{simulatedRuns.map(entry =>
-        <option value={"apply-01/" + entry.id} key={entry.id}>{entry.id} · apply simulation</option>)}</optgroup>
-      <optgroup label="Original offline plans">{offlineRuns.map(entry =>
-        <option value={entry.id} key={entry.id}>{entry.id} · original plan</option>)}</optgroup>
-    </select>
-  </label>;
-  return run ? <OfflineWalkthrough key={caseId} run={run} selector={selector} /> :
-    <HistoricalWalkthrough scenario={scenario} selector={selector} />;
+    if (restoreFocus.current) {
+      (restoreFocus.current === "model" ? modelPicker : runPicker).current?.focus({ preventScroll: true });
+    }
+    restoreFocus.current = null;
+  }, [runId]);
+  const run = runs.find(entry => entry.runId === runId);
+  const model = run?.request.model ?? scenario.configuration.model;
+  const models = [...new Set([scenario.configuration.model, ...runs.map(entry => entry.request.model)])];
+  const modelRuns = [
+    ...(model === scenario.configuration.model ? [{ id: scenario.id, label: "Historical deployment" }] : []),
+    ...runs.filter(entry => entry.request.model === model).map(entry => {
+      const identity = entry.id.replace(/^[^-]+-/, "").replaceAll("-", " ");
+      return { id: entry.runId, label: identity.charAt(0).toUpperCase() + identity.slice(1) +
+        " · " + (entry.request.deploy ? "Apply" : "Plan") };
+    }),
+  ];
+  const selectClass = "min-w-0 max-w-full rounded border border-line bg-canvas px-3 py-2 text-sm text-ink";
+  const selector = <div className="flex max-w-full flex-wrap gap-3">
+    <label className="inline-grid max-w-full gap-1 text-xs font-medium text-muted">Model
+      <select className={selectClass} ref={modelPicker} value={model} onChange={event => {
+        restoreFocus.current = "model";
+        setRunId(event.target.value === scenario.configuration.model ? scenario.id :
+          runs.find(entry => entry.request.model === event.target.value)!.runId);
+      }}>
+        {models.map(id => <option key={id} value={id}>{shortModelName(id)}</option>)}
+      </select>
+    </label>
+    {modelRuns.length > 1 && <label className="inline-grid max-w-full gap-1 text-xs font-medium text-muted">Run
+      <select className={selectClass} ref={runPicker} value={runId} onChange={event => {
+        restoreFocus.current = "run"; setRunId(event.target.value);
+      }}>
+        {modelRuns.map(entry => <option key={entry.id} value={entry.id}>{entry.label}</option>)}
+      </select>
+    </label>}
+  </div>;
+  return run ? <OfflineWalkthrough key={runId} run={run} selector={selector} /> :
+    <HistoricalWalkthrough key={scenario.id} scenario={scenario} selector={selector} />;
 }
 
 function HistoricalWalkthrough({ scenario, selector }: { scenario: RecordedScenario; selector: React.ReactNode }) {
@@ -254,16 +277,8 @@ function HistoricalWalkthrough({ scenario, selector }: { scenario: RecordedScena
   const detail = [<RequestStage />, <PlanStage />, <ConfigureStage view={configureView} onChange={selectConfigureView} reducedMotion={reducedMotion} />, <ApproveStage scenario={scenario} onContinue={continueApproval} />, <DeployStage revealAll={revealed >= 5} />, <VerifyStage />][selected];
 
   return <div data-playback-state={playback} data-reduced-motion={reducedMotion ? "true" : "false"}>
-    <section className="rounded-xl border border-line bg-panel p-5 sm:p-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <p className="text-sm font-medium text-accent">Recorded deployment walkthrough</p>{selector}
-      </div>
-      <div className="mt-3 grid gap-6 lg:grid-cols-[1.2fr_.8fr]">
-        <div><h2 className="text-xl font-semibold">One request, traced to the edge of the recording</h2><p className="mt-2 text-sm text-muted">This replay uses static, sanitized repository evidence. It never contacts the agent, a model service, Kubernetes, Hugging Face, or the Fit Calculator backend.</p><div className="mt-4 flex flex-wrap gap-3"><button type="button" onClick={replay} className="rounded bg-accent px-4 py-2.5 text-sm font-medium text-white hover:opacity-90">Replay deployment</button><a href="/tools/fit-calculator/" className="rounded border border-line px-4 py-2.5 text-sm font-medium hover:border-accent">Open Fit Calculator</a></div></div>
-        <dl className="grid grid-cols-2 gap-x-4 rounded-lg border border-line bg-canvas p-4">{[["Model", "Qwen/Qwen2.5-7B-Instruct"], ["Target", "dsrs-naboo-worker-a100-01"], ["Engine", "vLLM"], ["Context", "4,096"], ["Maximum sequences", "16"], ["Cluster", "dsrs-naboo"], ["Release", "wenqian-qwen25-7b-gpu"], ["Mode", "Apply"]].map(([label, value]) => <KeyValue key={label} label={label} value={value} />)}</dl>
-      </div>
-      <details className="mt-4 rounded-lg border border-line bg-canvas p-4"><summary className="cursor-pointer text-sm font-medium">Reproduce this run</summary><p className="mt-2 text-xs text-muted">Reference only. The page does not execute this command.</p><pre className="mt-3 overflow-x-auto whitespace-pre-wrap break-words rounded bg-ink p-3 text-xs text-canvas"><code>{scenario.command}</code></pre></details>
-    </section>
+    <WalkthroughHeader facts={scenario.configuration} selector={selector} onReplay={replay}
+      command={scenario.command} releaseName={scenario.configuration.releaseName} />
 
     <section className="mt-8" aria-labelledby="pipeline-title"><div className="flex flex-wrap items-end justify-between gap-3"><div><h2 id="pipeline-title" className="text-xl font-semibold">Recorded apply pipeline</h2><p className="mt-1 text-sm text-muted">Recorded state is independent of playback progress.</p></div><span aria-live="polite" className="rounded-full border border-line bg-panel px-3 py-1.5 text-xs font-medium">Playback: {playback}</span></div>
       <StageNavigation stages={scenario.stages.map((item, index) => ({ ...item, status: displayState[index],
