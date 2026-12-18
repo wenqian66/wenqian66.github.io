@@ -1,3 +1,5 @@
+import { Request } from "./Request";
+import { fromExportedRun } from "./requestEvidence";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import data from "../../data/offlineWalkthrough/runs.json";
 import simulations from "../../data/offlineWalkthrough/simulation/runs.json";
@@ -127,15 +129,8 @@ function Configure({ run, reducedMotion }: { run: Run; reducedMotion: boolean })
   </div>;
 }
 
-function RecordedRequest({ run }: { run: Run }) {
-  return <div className={panel}><h3 className="font-semibold">Request and verified identity</h3>
-    <blockquote className="my-3 border-l-2 border-accent pl-3 text-sm">{run.request.raw_request}</blockquote>
-    <Facts rows={[["Model", run.request.model], ["Pinned revision", run.model.revision], ["Intent", run.request.feature_request ?? run.request.intent],
-      ["Driver feature intent", run.request.intended_features.join(", ") || "None requested"],
-      ["Requested dtype", run.request.requested_dtype], ["Verified architecture", run.model.facts.architecture],
-      ["Checkpoint quantization", run.model.facts.quant_method ?? "None declared"], ["Image", run.request.image]]} />
-    <details className="mt-3 text-sm"><summary className="cursor-pointer">Verified request fields</summary>
-      <Facts rows={Object.entries(run.verified).flatMap(([k, v]): [string, string][] => v ? [[k, show(v.value) + " · " + (v.verified_by ?? v.chosen_by ?? "Verifier")]] : [])} /></details></div>;
+function RecordedRequest({ run, reducedMotion }: { run: Run; reducedMotion: boolean }) {
+  return <Request record={fromExportedRun(run)} reducedMotion={reducedMotion} />;
 }
 
 function ApplyStage({ simulation, stage }: { simulation: Simulation; stage: number }) {
@@ -204,7 +199,7 @@ export function OfflineWalkthrough({ run, selector }: { run: Run; selector: Reac
       <header className="mb-4 flex items-center justify-between gap-3"><h2 id="offline-stage" className="text-xl font-semibold">{stageNames[stage]}</h2>
         <span className="rounded border border-line bg-panel px-2 py-1 text-xs">{run.simulation && "Simulation · "}{status}</span></header>
       {status === "Not reached" ? <p className={panel}>Not reached. The run stopped at {stageNames[blocked]}.</p> :
-        stage === 0 ? <RecordedRequest run={run} /> : stage === 1 ? <Plan run={run} /> :
+        stage === 0 ? <RecordedRequest run={run} reducedMotion={reducedMotion} /> : stage === 1 ? <Plan run={run} /> :
         stage === 2 ? <Configure run={run} reducedMotion={reducedMotion} /> :
         run.simulation ? <ApplyStage simulation={run.simulation} stage={stage} /> :
         <p className={panel}>{["Deployment approval", "Deployment", "Runtime verification"][stage - 3]} · {status}.</p>}

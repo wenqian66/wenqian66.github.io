@@ -39,7 +39,7 @@ it("derives distinct model options and retains every ordinary Qwen run with stab
   for (const run of [...offlineRuns, ...simulatedRuns]) {
     choose((run.simulation ? "apply-01/" : "") + run.id);
     expect(screen.getByText(run.request.raw_request, { selector: "blockquote" })).toBeTruthy();
-    expect(screen.getAllByText(run.model.revision).length).toBeGreaterThan(0);
+    expect(screen.getByText(run.model.revision.slice(0, 8) + "… · 40 hex chars")).toBeTruthy();
     expect(screen.getByRole("heading", { name: `Deploying ${run.request.model.split("/").at(-1)} on vLLM` })).toBeTruthy();
     expect(card().textContent).toContain(run.request.model);
     expect(card().textContent).toContain("A100-80GB");

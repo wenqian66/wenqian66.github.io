@@ -1,3 +1,5 @@
+import { Request } from "./deployment/Request";
+import { fromHistoricalRecord } from "./deployment/requestEvidence";
 import { OfflineWalkthrough, offlineRuns, simulatedRuns } from "./deployment/OfflineWalkthrough";
 import { WalkthroughHeader, shortModelName } from "./deployment/WalkthroughHeader";
 import { StageNavigation } from "./deployment/StageNavigation";
@@ -8,7 +10,6 @@ import {
   launchArguments,
   provenanceLegend,
   recordedScenario,
-  verifiedFields,
   type Provenance,
   type RecordedScenario,
   type PlaybackState,
@@ -38,34 +39,8 @@ function KeyValue({ label, value, note }: { label: string; value: string; note?:
   return <div className="min-w-0 border-b border-line py-2 last:border-0"><dt className="text-xs font-medium uppercase tracking-wide text-muted">{label}</dt><dd className="mt-0.5 break-words text-sm font-medium">{value}</dd>{note && <p className="mt-0.5 text-xs text-muted">{note}</p>}</div>;
 }
 
-function RequestStage() {
-  return <div className="space-y-5">
-    <div className="rounded-lg border border-accent bg-accent-soft p-4">
-      <p className="text-xs font-medium uppercase tracking-wide text-muted">Natural-language request</p>
-      <p className="mt-2 font-medium">{recordedScenario.request}</p>
-      <div className="mt-3"><Badge label="User supplied" /></div>
-    </div>
-    <div aria-label="Request verification flow" className="grid items-stretch gap-2 md:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr]">
-      {[{ title: "Natural-language request", badge: "User supplied" }, { title: "LLM draft", badge: "LLM draft" }, { title: "Deterministic verifier", badge: "Deterministically verified" }, { title: "Verified request", badge: "Deterministically verified" }].map((item, index) => <div key={item.title} className="contents">
-        <div className="rounded-lg border border-line bg-panel p-3"><p className="text-sm font-medium">{item.title}</p><div className="mt-2"><Badge label={item.badge} /></div>{index === 1 && <p className="mt-2 text-xs text-muted">Draft only. It is not authoritative.</p>}{index === 2 && <p className="mt-2 text-xs text-muted">Validates fields and pins model identity.</p>}</div>
-        {index < 3 && <div aria-hidden="true" className="hidden self-center text-muted md:block">→</div>}
-      </div>)}</div>
-    <div className="overflow-hidden rounded-lg border border-line bg-panel">
-      <div className="border-b border-line px-4 py-3"><h3 className="font-medium">Verified fields</h3></div>
-      <div className="divide-y divide-line">{verifiedFields.map((field) => <div key={field.label} className="grid gap-2 p-4 md:grid-cols-[10rem_1fr_13rem] md:items-center"><div><p className="text-xs text-muted">{field.label}</p><p className="break-words text-sm font-medium">{field.value}</p></div><div><Badge label={field.provenance} /><p className="mt-1 text-xs text-muted">{field.resolution}</p></div><p className="text-xs text-muted">Source: {field.source}</p></div>)}</div>
-    </div>
-    <div>
-      <h3 className="font-medium">CLI flags and consumers</h3>
-      <div className="mt-2 grid gap-2 sm:grid-cols-2">
-        {[
-          ["apply", "Enables deployment and runtime verification after approval"],
-          ["--kube-context", "Fleet discovery and deployment context"],
-          ["--release-name", "Configuration generation and deployment identity"],
-          ["--image", "Image identity, schema, memory rules, configuration, and deployment"],
-        ].map(([flag, route]) => <div key={flag} className="rounded-lg border border-line bg-panel p-3"><code className="text-sm font-semibold">{flag}</code><p className="mt-1 text-xs text-muted">routes to {route}</p><div className="mt-2"><Badge label="CLI flag" /></div></div>)}
-      </div>
-    </div>
-  </div>;
+function RequestStage({ scenario, reducedMotion }: { scenario: RecordedScenario; reducedMotion: boolean }) {
+  return <Request record={fromHistoricalRecord(scenario)} reducedMotion={reducedMotion} />;
 }
 
 function PlanStage() {
@@ -274,7 +249,7 @@ function HistoricalWalkthrough({ scenario, selector }: { scenario: RecordedScena
     setPlayback("Playing");
   };
   const exploring = stage.id === "configure" && configureView === "Explore configuration";
-  const detail = [<RequestStage />, <PlanStage />, <ConfigureStage view={configureView} onChange={selectConfigureView} reducedMotion={reducedMotion} />, <ApproveStage scenario={scenario} onContinue={continueApproval} />, <DeployStage revealAll={revealed >= 5} />, <VerifyStage />][selected];
+  const detail = [<RequestStage scenario={scenario} reducedMotion={reducedMotion} />, <PlanStage />, <ConfigureStage view={configureView} onChange={selectConfigureView} reducedMotion={reducedMotion} />, <ApproveStage scenario={scenario} onContinue={continueApproval} />, <DeployStage revealAll={revealed >= 5} />, <VerifyStage />][selected];
 
   return <div data-playback-state={playback} data-reduced-motion={reducedMotion ? "true" : "false"}>
     <WalkthroughHeader facts={scenario.configuration} selector={selector} onReplay={replay}

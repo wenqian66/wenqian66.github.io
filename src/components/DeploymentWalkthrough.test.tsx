@@ -57,21 +57,19 @@ describe("recorded deployment page structure", () => {
 });
 
 describe("request and planning evidence", () => {
-  it("distinguishes the LLM draft from deterministic verification and shows verified provenance", () => {
+  it("keeps historical Request evidence explicitly unavailable in all three panels", () => {
     renderWalkthrough();
-    const flow = screen.getByLabelText("Request verification flow");
-    expect(within(flow).getAllByText("LLM draft").length).toBe(2);
-    expect(within(flow).getByText("Deterministic verifier")).toBeTruthy();
-    expect(screen.getAllByText("Deterministically verified").length).toBeGreaterThan(0);
-    expect(screen.getByText(/Draft only. It is not authoritative/)).toBeTruthy();
-  });
-
-  it("routes CLI flags to their verified consumers", () => {
-    renderWalkthrough();
-    expect(screen.getByText("apply", { selector: "code" }).parentElement?.textContent).toContain("deployment and runtime verification");
-    expect(screen.getByText("--kube-context", { selector: "code" }).parentElement?.textContent).toContain("Fleet discovery");
-    expect(screen.getByText("--release-name", { selector: "code" }).parentElement?.textContent).toContain("Configuration generation");
-    expect(screen.getByText("--image", { selector: "code" }).parentElement?.textContent).toContain("memory rules");
+    const flow = screen.getByRole("tablist", { name: "Request verification flow" });
+    expect(within(flow).getAllByRole("tab").map(tab => tab.textContent?.replace(/[⌃⌄]/g, ""))).toEqual([
+      "LLM draft", "Deterministic verifier", "Verified request",
+    ]);
+    expect(screen.getByText("Request checks not recorded")).toBeTruthy();
+    fireEvent.click(within(flow).getByRole("tab", { name: "LLM draft" }));
+    expect(screen.getByText("Draft not recorded")).toBeTruthy();
+    expect(screen.getByText(recordedScenario.request)).toBeTruthy();
+    fireEvent.click(within(flow).getByRole("tab", { name: "Verified request" }));
+    expect(screen.getByText("Verified request not recorded")).toBeTruthy();
+    expect(screen.queryByText("✓ Pass")).toBeNull();
   });
 
   it("shows model, runtime, and fleet groups without inventing a benchmark or unknown memory", () => {
