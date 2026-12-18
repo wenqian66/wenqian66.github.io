@@ -40,7 +40,6 @@ export function ReproductionCommand({ command, releaseName }: { command: string;
   const displayed = editable ? command.slice(0, argument.start) + quoted + command.slice(argument.end) : command;
   return <details className="mt-4 rounded-lg border border-line bg-canvas p-4">
     <summary className="cursor-pointer text-sm font-medium">Reproduce this run</summary>
-    <p className="mt-2 text-xs text-muted">Reference only. The page does not execute this command.</p>
     {editable && <div className="mt-3">
       <label htmlFor={inputId} className="block text-xs font-medium text-muted">Release name</label>
       <input id={inputId} value={release} onChange={event => setRelease(event.target.value)}
@@ -66,7 +65,6 @@ export function WalkthroughHeader({ facts, selector, onReplay, command, releaseN
     <div className="mt-3 grid gap-6 lg:grid-cols-[1.2fr_.8fr]">
       <div className="min-w-0">
         <h2 className="text-xl font-semibold [overflow-wrap:anywhere]">Deploying {shortModelName(facts.model)} on {engine}</h2>
-        <p className="mt-2 text-sm text-muted">Replays a recorded deployment, no live calls to the cluster or any external service.</p>
         <div className="mt-4 flex flex-wrap gap-3">
           <button type="button" onClick={onReplay} className="rounded bg-accent px-4 py-2.5 text-sm font-medium text-white hover:opacity-90">Replay deployment</button>
           <a href="/tools/fit-calculator/" className="rounded border border-line px-4 py-2.5 text-sm font-medium hover:border-accent">Open Fit Calculator</a>

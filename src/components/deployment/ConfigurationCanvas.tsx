@@ -169,6 +169,8 @@ export function ConfigurationCanvas({ example, step, selected, settled, reducedM
       <header className="assembly-section-title"><h4>Inputs</h4></header>
       <h5 className="assembly-label">Expert proposal</h5>
       {example.recording && <p className="assembly-note">{example.recording.source === "codex_offline" ? "Codex offline proposal" :
+        example.recording.source === "codex_cli" ? "Codex CLI proposal" :
+        example.recording.source === "configured_llm" ? "Configured LLM proposal" :
         example.recording.source === "cache" ? "Cached proposal" : "Evidence collection blocked"}</p>}
       {example.expert.map(item => <div className="assembly-proposal" key={item.id}>
         <button {...buttonProps(item, "input")}><code>{item.representation}</code></button>

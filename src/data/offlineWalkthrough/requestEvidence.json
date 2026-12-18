@@ -19,7 +19,63 @@
     ]
   },
   "runs": {
-    "gptoss120b-mxfp4/1-80cf2fe83788-1f7432a9": {
+    "04d49891616c6ae88d5d84ca881836e4c2b485b7e0f81c6d0d6252bab40e8e99": {
+      "draft": {
+        "accelerator": "auto",
+        "concurrency": null,
+        "config_revision": null,
+        "cpu_cores": null,
+        "engine": "vLLM",
+        "kv_cache_dtype": null,
+        "max_model_len": 8192,
+        "max_num_batched_tokens": null,
+        "max_num_seqs": 8,
+        "mm_limits": null,
+        "model_candidate": "Qwen/Qwen2.5-7B-Instruct",
+        "multi_turn": null,
+        "n_parallel": null,
+        "quantization": null,
+        "raw_request": "Serve Qwen/Qwen2.5-7B-Instruct with vLLM, a context of 8192 tokens and a maximum of 8 concurrent sequences. Use it for ordinary chat.",
+        "runtime_dtype": null,
+        "speculative_requested": false,
+        "target_node": null,
+        "unsupported_mentions": [],
+        "workload_hint": "chat"
+      },
+      "identity": {
+        "repository_id": "Qwen/Qwen2.5-7B-Instruct",
+        "revision_resolved": "a09a35458c702b33eeacc393d103063234e8bc28"
+      },
+      "modelContextLimit": 32768,
+      "originalRequest": "Serve Qwen/Qwen2.5-7B-Instruct with vLLM, a context of 8192 tokens and a maximum of 8 concurrent sequences. Use it for ordinary chat.",
+      "returnedNullFields": [
+        "n_parallel",
+        "quantization"
+      ],
+      "schemaAccepted": true,
+      "sources": {
+        "artifacts": {
+          "artifacts/005-parsed.json": "f4534b119a68028f1c18f11ac8a8a5aff9d65700cc24601047e3992cb7b0beb5",
+          "artifacts/006-model-identity.json": "a20b269b8eab80016dd5c3bcc18d4702cda636b7d053fc35404dd25963943b97",
+          "artifacts/007-verified.json": "9149380032435739cde4d318e916cd3b78b31e3289b37a6fcbd631b0543f1f7e",
+          "events.jsonl": "493bd2c3c27d15d079dbd6dd94675d5bf000ac049b77e301979b1c9afe8dce16",
+          "model-and-engine-inputs.json": "a2458a7e4ada39e5d849285e299252c31466ae99534b386e8ab2c9a5928cb09c",
+          "request.json": "d3c04016436a5e4f402678bf9b9749d5ea1bf172426b3b84896a6822ceec39ca",
+          "source-hashes.json": "27dd1db53b90f8a48ece69656b1419e87b31c3339685d239f99ab1be7a3cc303"
+        },
+        "code": {
+          "agent/nl_extractor.py": "3e8659447ce37e4da1be6593694469ef21ad1620bbbd5eda4a8b8393a31dd96f",
+          "agent/verifier.py": "b6159b944fc41b20cdb628a92aaa6c5a93d57bac8296af1b94b11e7d3d60b843",
+          "tools/deployment_request.py": "162a84181469c4103cec198bbfc6a7605d5b80fd669bda65e1edf2ab59b568ec",
+          "tools/hf_config.py": "b7c1fbe10cc899480b49e3fd6e13397cd6a7a6a223de231bccfbb0aeb7ec83b2"
+        },
+        "configSha256": "7463bb0ea78315365e6c6b74de4e73bbcc8359dfb0c5a737584e077d42c0b03c",
+        "manifest": "docs/audits/offline-deployment-walkthrough/scenarios/qwen25-expanded/manifest.json",
+        "revision": "a09a35458c702b33eeacc393d103063234e8bc28"
+      },
+      "verifierReturned": true
+    },
+    "35cbdb4536ef1638ca7056b4cddee743ebe4e4531ff2f131fe2158d1d83e040f": {
       "draft": {
         "accelerator": "auto",
         "concurrency": null,
@@ -76,7 +132,517 @@
       },
       "verifierReturned": true
     },
-    "qwen25-auto-tool-choice/1-698ab1736d8e-1f7432a9": {
+    "5c9f0bdff6197063831fc573e7a833715fb3c233ee068256c65a01110c333ca3": {
+      "draft": {
+        "accelerator": "auto",
+        "concurrency": null,
+        "config_revision": null,
+        "cpu_cores": null,
+        "engine": "vLLM",
+        "kv_cache_dtype": null,
+        "max_model_len": 4096,
+        "max_num_batched_tokens": null,
+        "max_num_seqs": 4,
+        "mm_limits": null,
+        "model_candidate": "Qwen/Qwen3-30B-A3B",
+        "multi_turn": null,
+        "n_parallel": null,
+        "quantization": null,
+        "raw_request": "Serve Qwen/Qwen3-30B-A3B with vLLM, a context of 4096 tokens and a maximum of 4 concurrent sequences.",
+        "runtime_dtype": null,
+        "speculative_requested": false,
+        "target_node": null,
+        "unsupported_mentions": [],
+        "workload_hint": null
+      },
+      "identity": {
+        "repository_id": "Qwen/Qwen3-30B-A3B",
+        "revision_resolved": "ad44e777bcd18fa416d9da3bd8f70d33ebb85d39"
+      },
+      "modelContextLimit": 40960,
+      "originalRequest": "Serve Qwen/Qwen3-30B-A3B with vLLM, a context of 4096 tokens and a maximum of 4 concurrent sequences.",
+      "returnedNullFields": [
+        "n_parallel",
+        "quantization",
+        "workload_hint"
+      ],
+      "schemaAccepted": true,
+      "sources": {
+        "artifacts": {
+          "artifacts/005-parsed.json": "4ea3fda9e4001096b1336e4da00443ebab659b7d4b1823fd004bf86be1adfe8c",
+          "artifacts/006-model-identity.json": "aac5d4f95d49b0a3badedf94c044fcd76843a9049f6911ab087ddcd312e59c0f",
+          "artifacts/007-verified.json": "e4d75de57ea9a96276cfd23a99698d51752c232205e4986531e31ff0ba41b4a8",
+          "events.jsonl": "7358f2f38f2157d714c9937fee6621fdff5b7259b831384dcef31b8ec4288440",
+          "model-and-engine-inputs.json": "5d5669bfa887af5759dde28a72a20157bfd8543350f78d0215ac21dc42253e10",
+          "request.json": "bd8ecc6830806986347931def9b0430db7cd2ffacb758bd50e2f4a70b0a1fd41",
+          "source-hashes.json": "27dd1db53b90f8a48ece69656b1419e87b31c3339685d239f99ab1be7a3cc303"
+        },
+        "code": {
+          "agent/nl_extractor.py": "3e8659447ce37e4da1be6593694469ef21ad1620bbbd5eda4a8b8393a31dd96f",
+          "agent/verifier.py": "b6159b944fc41b20cdb628a92aaa6c5a93d57bac8296af1b94b11e7d3d60b843",
+          "tools/deployment_request.py": "162a84181469c4103cec198bbfc6a7605d5b80fd669bda65e1edf2ab59b568ec",
+          "tools/hf_config.py": "b7c1fbe10cc899480b49e3fd6e13397cd6a7a6a223de231bccfbb0aeb7ec83b2"
+        },
+        "configSha256": "2850ddb3bf7aecad20b611e2d44f3077fc8193f4827c93beddd4c02ad63c2297",
+        "manifest": "docs/audits/offline-deployment-walkthrough/followup/attempts/apply-01/qwen3-reasoning/manifest.json",
+        "revision": "ad44e777bcd18fa416d9da3bd8f70d33ebb85d39"
+      },
+      "verifierReturned": true
+    },
+    "61c6c6ad09a4e3dc8aff48e98d776dfa72ff25f293b0e2761eff79e8dd26af4b": {
+      "draft": {
+        "accelerator": "auto",
+        "concurrency": null,
+        "config_revision": null,
+        "cpu_cores": null,
+        "engine": "vLLM",
+        "kv_cache_dtype": null,
+        "max_model_len": 8192,
+        "max_num_batched_tokens": null,
+        "max_num_seqs": 8,
+        "mm_limits": null,
+        "model_candidate": "Qwen/Qwen2.5-7B-Instruct",
+        "multi_turn": null,
+        "n_parallel": null,
+        "quantization": null,
+        "raw_request": "Serve Qwen/Qwen2.5-7B-Instruct with vLLM, a context of 8192 tokens and a maximum of 8 concurrent sequences. Use it for ordinary chat.",
+        "runtime_dtype": null,
+        "speculative_requested": false,
+        "target_node": null,
+        "unsupported_mentions": [],
+        "workload_hint": "chat"
+      },
+      "identity": {
+        "repository_id": "Qwen/Qwen2.5-7B-Instruct",
+        "revision_resolved": "a09a35458c702b33eeacc393d103063234e8bc28"
+      },
+      "modelContextLimit": 32768,
+      "originalRequest": "Serve Qwen/Qwen2.5-7B-Instruct with vLLM, a context of 8192 tokens and a maximum of 8 concurrent sequences. Use it for ordinary chat.",
+      "returnedNullFields": [
+        "n_parallel",
+        "quantization"
+      ],
+      "schemaAccepted": true,
+      "sources": {
+        "artifacts": {
+          "artifacts/005-parsed.json": "f4534b119a68028f1c18f11ac8a8a5aff9d65700cc24601047e3992cb7b0beb5",
+          "artifacts/006-model-identity.json": "a20b269b8eab80016dd5c3bcc18d4702cda636b7d053fc35404dd25963943b97",
+          "artifacts/007-verified.json": "9149380032435739cde4d318e916cd3b78b31e3289b37a6fcbd631b0543f1f7e",
+          "events.jsonl": "68e8f9234c6641498e1e6e556e569934008f2724bbfd112140493f79f29ac3d8",
+          "model-and-engine-inputs.json": "5ed0a0d9302076369ac18d1c7be50c275c0b07c66aa7dac6707b1efae5d325ba",
+          "request.json": "1a77934ca726c35bd85375a3b781d760323a3bcd5055d0df9d59d7d40212dcce",
+          "source-hashes.json": "27dd1db53b90f8a48ece69656b1419e87b31c3339685d239f99ab1be7a3cc303"
+        },
+        "code": {
+          "agent/nl_extractor.py": "3e8659447ce37e4da1be6593694469ef21ad1620bbbd5eda4a8b8393a31dd96f",
+          "agent/verifier.py": "b6159b944fc41b20cdb628a92aaa6c5a93d57bac8296af1b94b11e7d3d60b843",
+          "tools/deployment_request.py": "162a84181469c4103cec198bbfc6a7605d5b80fd669bda65e1edf2ab59b568ec",
+          "tools/hf_config.py": "b7c1fbe10cc899480b49e3fd6e13397cd6a7a6a223de231bccfbb0aeb7ec83b2"
+        },
+        "configSha256": "7463bb0ea78315365e6c6b74de4e73bbcc8359dfb0c5a737584e077d42c0b03c",
+        "manifest": "docs/audits/offline-deployment-walkthrough/followup/attempts/apply-01/qwen25-expanded/manifest.json",
+        "revision": "a09a35458c702b33eeacc393d103063234e8bc28"
+      },
+      "verifierReturned": true
+    },
+    "6f0ab60781f22480cd48bed3d8617c33920de436646b47fbf9fb2ff393a48a78": {
+      "agentArgv": [
+        "apply",
+        "--kube-context",
+        "offline-simulation",
+        "--release-name",
+        "wenqian-offline-gptoss120b-mxfp4",
+        "--image",
+        "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+        "--max-download-gib",
+        "80",
+        "Serve openai/gpt-oss-120b with vLLM, a context of 4096 tokens and a maximum of 1 concurrent sequence."
+      ],
+      "draft": {
+        "accelerator": "auto",
+        "concurrency": null,
+        "config_revision": null,
+        "cpu_cores": null,
+        "engine": "vLLM",
+        "kv_cache_dtype": null,
+        "max_model_len": 4096,
+        "max_num_batched_tokens": null,
+        "max_num_seqs": 1,
+        "mm_limits": null,
+        "model_candidate": "openai/gpt-oss-120b",
+        "multi_turn": null,
+        "n_parallel": null,
+        "quantization": null,
+        "raw_request": "Serve openai/gpt-oss-120b with vLLM, a context of 4096 tokens and a maximum of 1 concurrent sequence.",
+        "runtime_dtype": null,
+        "speculative_requested": false,
+        "target_node": null,
+        "unsupported_mentions": [],
+        "workload_hint": null
+      },
+      "identity": {
+        "repository_id": "openai/gpt-oss-120b",
+        "revision_resolved": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a"
+      },
+      "modelContextLimit": 131072,
+      "originalRequest": "Serve openai/gpt-oss-120b with vLLM, a context of 4096 tokens and a maximum of 1 concurrent sequence.",
+      "returnedNullFields": [
+        "n_parallel",
+        "quantization",
+        "workload_hint"
+      ],
+      "schemaAccepted": true,
+      "sources": {
+        "artifacts": {
+          "artifacts/004-parsed.json": "bc8f5033fd7185059bcaaefbf28503e85abd691de2264ce1884c190c0ccf0e70",
+          "artifacts/005-model-identity.json": "f672a465fcab21952608eccbbfe4745c86b3220cc94c628a0153c76f5c979ad9",
+          "artifacts/006-verified.json": "471c9a05a19cd4ac471faa4968f729b035419274089724ca14a839d2536c0684",
+          "events.jsonl": "32e20e0db41cbfa7d40b9031649f63794948a8eaf6d069d0df251becafa4587b",
+          "model-and-engine-inputs.json": "1e843fc673cf38684dd927902f11282c8be8e5ad7c6fd4f56d3cf785f4bd4f86",
+          "request.json": "4e659c98e2eb38a93497742d204d407dbbd42a24dd1792a5d58484a1b7d8d31b",
+          "source-hashes.json": "0642f963a3eaee4ad9831fafad752f430b17eaf770f79a881c0f8e4c0a843ea0"
+        },
+        "code": {
+          "agent/nl_extractor.py": "3e8659447ce37e4da1be6593694469ef21ad1620bbbd5eda4a8b8393a31dd96f",
+          "agent/verifier.py": "d95b67bc5a793842203c5c0a5ce2476b4119cd5747d9219c197af42041f54602",
+          "tools/deployment_request.py": "162a84181469c4103cec198bbfc6a7605d5b80fd669bda65e1edf2ab59b568ec",
+          "tools/hf_config.py": "b7c1fbe10cc899480b49e3fd6e13397cd6a7a6a223de231bccfbb0aeb7ec83b2"
+        },
+        "configSha256": "933aeb666a3fd851133ddd7686414f369bc564c4185fb5704416550879f10566",
+        "manifest": "docs/audits/offline-deployment-walkthrough/followup/attempts/cli-schema-01/gptoss120b-mxfp4/manifest.json",
+        "revision": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a"
+      },
+      "verifierReturned": true
+    },
+    "71ede149f1e1ad9f67e83dc7cfd188954df36498a14e1f0db91eab82680e4c95": {
+      "agentArgv": [
+        "apply",
+        "--kube-context",
+        "offline-simulation",
+        "--release-name",
+        "wenqian-offline-qwen3-basic",
+        "--image",
+        "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+        "--max-download-gib",
+        "80",
+        "Serve Qwen/Qwen3-30B-A3B with vLLM, a context of 4096 tokens and a maximum of 4 concurrent sequences."
+      ],
+      "draft": {
+        "accelerator": "auto",
+        "concurrency": null,
+        "config_revision": null,
+        "cpu_cores": null,
+        "engine": "vLLM",
+        "kv_cache_dtype": null,
+        "max_model_len": 4096,
+        "max_num_batched_tokens": null,
+        "max_num_seqs": 4,
+        "mm_limits": null,
+        "model_candidate": "Qwen/Qwen3-30B-A3B",
+        "multi_turn": null,
+        "n_parallel": null,
+        "quantization": null,
+        "raw_request": "Serve Qwen/Qwen3-30B-A3B with vLLM, a context of 4096 tokens and a maximum of 4 concurrent sequences.",
+        "runtime_dtype": null,
+        "speculative_requested": false,
+        "target_node": null,
+        "unsupported_mentions": [],
+        "workload_hint": null
+      },
+      "identity": {
+        "repository_id": "Qwen/Qwen3-30B-A3B",
+        "revision_resolved": "ad44e777bcd18fa416d9da3bd8f70d33ebb85d39"
+      },
+      "modelContextLimit": 40960,
+      "originalRequest": "Serve Qwen/Qwen3-30B-A3B with vLLM, a context of 4096 tokens and a maximum of 4 concurrent sequences.",
+      "returnedNullFields": [
+        "n_parallel",
+        "quantization",
+        "workload_hint"
+      ],
+      "schemaAccepted": true,
+      "sources": {
+        "artifacts": {
+          "artifacts/004-parsed.json": "4ea3fda9e4001096b1336e4da00443ebab659b7d4b1823fd004bf86be1adfe8c",
+          "artifacts/005-model-identity.json": "aac5d4f95d49b0a3badedf94c044fcd76843a9049f6911ab087ddcd312e59c0f",
+          "artifacts/006-verified.json": "e4d75de57ea9a96276cfd23a99698d51752c232205e4986531e31ff0ba41b4a8",
+          "events.jsonl": "dd3f7b562dadd07cffbb06fd6131b3d38df9a2e1239b2afeb42a54e05418f731",
+          "model-and-engine-inputs.json": "5d5669bfa887af5759dde28a72a20157bfd8543350f78d0215ac21dc42253e10",
+          "request.json": "fe9182aa07db3950318c02eb0c3b1373826dbefd69606168b38e4b2ff31901af",
+          "source-hashes.json": "0642f963a3eaee4ad9831fafad752f430b17eaf770f79a881c0f8e4c0a843ea0"
+        },
+        "code": {
+          "agent/nl_extractor.py": "3e8659447ce37e4da1be6593694469ef21ad1620bbbd5eda4a8b8393a31dd96f",
+          "agent/verifier.py": "d95b67bc5a793842203c5c0a5ce2476b4119cd5747d9219c197af42041f54602",
+          "tools/deployment_request.py": "162a84181469c4103cec198bbfc6a7605d5b80fd669bda65e1edf2ab59b568ec",
+          "tools/hf_config.py": "b7c1fbe10cc899480b49e3fd6e13397cd6a7a6a223de231bccfbb0aeb7ec83b2"
+        },
+        "configSha256": "2850ddb3bf7aecad20b611e2d44f3077fc8193f4827c93beddd4c02ad63c2297",
+        "manifest": "docs/audits/offline-deployment-walkthrough/followup/attempts/cli-schema-01/qwen3-basic/manifest.json",
+        "revision": "ad44e777bcd18fa416d9da3bd8f70d33ebb85d39"
+      },
+      "verifierReturned": true
+    },
+    "7477092229d8a818a0b3a20e85cd779391ca7e92de03a44114b0f99fb988497b": {
+      "draft": {
+        "accelerator": "auto",
+        "concurrency": null,
+        "config_revision": null,
+        "cpu_cores": null,
+        "engine": "vLLM",
+        "kv_cache_dtype": null,
+        "max_model_len": 4096,
+        "max_num_batched_tokens": null,
+        "max_num_seqs": 4,
+        "mm_limits": null,
+        "model_candidate": "Qwen/Qwen2.5-7B-Instruct",
+        "multi_turn": null,
+        "n_parallel": null,
+        "quantization": null,
+        "raw_request": "Serve Qwen/Qwen2.5-7B-Instruct with vLLM, a context of 4096 tokens and a maximum of 4 concurrent sequences. Use it for ordinary chat.",
+        "runtime_dtype": null,
+        "speculative_requested": false,
+        "target_node": null,
+        "unsupported_mentions": [],
+        "workload_hint": "chat"
+      },
+      "identity": {
+        "repository_id": "Qwen/Qwen2.5-7B-Instruct",
+        "revision_resolved": "a09a35458c702b33eeacc393d103063234e8bc28"
+      },
+      "modelContextLimit": 32768,
+      "originalRequest": "Serve Qwen/Qwen2.5-7B-Instruct with vLLM, a context of 4096 tokens and a maximum of 4 concurrent sequences. Use it for ordinary chat.",
+      "returnedNullFields": [
+        "n_parallel",
+        "quantization"
+      ],
+      "schemaAccepted": true,
+      "sources": {
+        "artifacts": {
+          "artifacts/005-parsed.json": "d087f2fbca03cb396d6dba11e0251e95006e6d7a936f1e800b2aa721490021a7",
+          "artifacts/006-model-identity.json": "a20b269b8eab80016dd5c3bcc18d4702cda636b7d053fc35404dd25963943b97",
+          "artifacts/007-verified.json": "167ff2908cf086b89f32b855821b76c046f4ac2ab67a5f07b8d44aac4852cda0",
+          "events.jsonl": "97912615887764764bb87626605fecd7f655b63a3004752762858c5db9e79399",
+          "model-and-engine-inputs.json": "5ed0a0d9302076369ac18d1c7be50c275c0b07c66aa7dac6707b1efae5d325ba",
+          "request.json": "e49261dd575746188e873aa2f1461ee590b156e9e4746036e2bc35e06bc531e6",
+          "source-hashes.json": "27dd1db53b90f8a48ece69656b1419e87b31c3339685d239f99ab1be7a3cc303"
+        },
+        "code": {
+          "agent/nl_extractor.py": "3e8659447ce37e4da1be6593694469ef21ad1620bbbd5eda4a8b8393a31dd96f",
+          "agent/verifier.py": "b6159b944fc41b20cdb628a92aaa6c5a93d57bac8296af1b94b11e7d3d60b843",
+          "tools/deployment_request.py": "162a84181469c4103cec198bbfc6a7605d5b80fd669bda65e1edf2ab59b568ec",
+          "tools/hf_config.py": "b7c1fbe10cc899480b49e3fd6e13397cd6a7a6a223de231bccfbb0aeb7ec83b2"
+        },
+        "configSha256": "7463bb0ea78315365e6c6b74de4e73bbcc8359dfb0c5a737584e077d42c0b03c",
+        "manifest": "docs/audits/offline-deployment-walkthrough/followup/attempts/apply-01/qwen25-baseline/manifest.json",
+        "revision": "a09a35458c702b33eeacc393d103063234e8bc28"
+      },
+      "verifierReturned": true
+    },
+    "80ebfb74508dcc4b0a3f2d183cb3659eb73f234ed49dcab28d98d21bf8b091e3": {
+      "agentArgv": [
+        "apply",
+        "--kube-context",
+        "offline-simulation",
+        "--release-name",
+        "wenqian-offline-qwen3-reasoning",
+        "--image",
+        "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+        "--intended-feature",
+        "reasoning",
+        "--max-download-gib",
+        "80",
+        "Serve Qwen/Qwen3-30B-A3B with vLLM, a context of 4096 tokens and a maximum of 4 concurrent sequences."
+      ],
+      "draft": {
+        "accelerator": "auto",
+        "concurrency": null,
+        "config_revision": null,
+        "cpu_cores": null,
+        "engine": "vLLM",
+        "kv_cache_dtype": null,
+        "max_model_len": 4096,
+        "max_num_batched_tokens": null,
+        "max_num_seqs": 4,
+        "mm_limits": null,
+        "model_candidate": "Qwen/Qwen3-30B-A3B",
+        "multi_turn": null,
+        "n_parallel": null,
+        "quantization": null,
+        "raw_request": "Serve Qwen/Qwen3-30B-A3B with vLLM, a context of 4096 tokens and a maximum of 4 concurrent sequences.",
+        "runtime_dtype": null,
+        "speculative_requested": false,
+        "target_node": null,
+        "unsupported_mentions": [],
+        "workload_hint": null
+      },
+      "identity": {
+        "repository_id": "Qwen/Qwen3-30B-A3B",
+        "revision_resolved": "ad44e777bcd18fa416d9da3bd8f70d33ebb85d39"
+      },
+      "modelContextLimit": 40960,
+      "originalRequest": "Serve Qwen/Qwen3-30B-A3B with vLLM, a context of 4096 tokens and a maximum of 4 concurrent sequences.",
+      "returnedNullFields": [
+        "n_parallel",
+        "quantization",
+        "workload_hint"
+      ],
+      "schemaAccepted": true,
+      "sources": {
+        "artifacts": {
+          "artifacts/004-parsed.json": "4ea3fda9e4001096b1336e4da00443ebab659b7d4b1823fd004bf86be1adfe8c",
+          "artifacts/005-model-identity.json": "aac5d4f95d49b0a3badedf94c044fcd76843a9049f6911ab087ddcd312e59c0f",
+          "artifacts/006-verified.json": "e4d75de57ea9a96276cfd23a99698d51752c232205e4986531e31ff0ba41b4a8",
+          "events.jsonl": "f127825576e7028ade088f097637fed7c0ccbd6d492d2a6bdd49aabdb9c768a5",
+          "model-and-engine-inputs.json": "5d5669bfa887af5759dde28a72a20157bfd8543350f78d0215ac21dc42253e10",
+          "request.json": "ee5a52b49d9e3a868ba1b9bfc9fcf6862f1880d632190fe93738de4a9d7230c7",
+          "source-hashes.json": "0642f963a3eaee4ad9831fafad752f430b17eaf770f79a881c0f8e4c0a843ea0"
+        },
+        "code": {
+          "agent/nl_extractor.py": "3e8659447ce37e4da1be6593694469ef21ad1620bbbd5eda4a8b8393a31dd96f",
+          "agent/verifier.py": "d95b67bc5a793842203c5c0a5ce2476b4119cd5747d9219c197af42041f54602",
+          "tools/deployment_request.py": "162a84181469c4103cec198bbfc6a7605d5b80fd669bda65e1edf2ab59b568ec",
+          "tools/hf_config.py": "b7c1fbe10cc899480b49e3fd6e13397cd6a7a6a223de231bccfbb0aeb7ec83b2"
+        },
+        "configSha256": "2850ddb3bf7aecad20b611e2d44f3077fc8193f4827c93beddd4c02ad63c2297",
+        "manifest": "docs/audits/offline-deployment-walkthrough/followup/attempts/cli-schema-01/qwen3-reasoning/manifest.json",
+        "revision": "ad44e777bcd18fa416d9da3bd8f70d33ebb85d39"
+      },
+      "verifierReturned": true
+    },
+    "9f57eab5e54a6ec523ab0ec3a019ce483a4c5dce5c800454c7a963b470ffc57f": {
+      "agentArgv": [
+        "apply",
+        "--kube-context",
+        "offline-simulation",
+        "--release-name",
+        "wenqian-offline-qwen25-awq",
+        "--image",
+        "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+        "Serve Qwen/Qwen2.5-7B-Instruct-AWQ with vLLM, a context of 4096 tokens and a maximum of 4 concurrent sequences. Use it for ordinary chat."
+      ],
+      "draft": {
+        "accelerator": "auto",
+        "concurrency": null,
+        "config_revision": null,
+        "cpu_cores": null,
+        "engine": "vLLM",
+        "kv_cache_dtype": null,
+        "max_model_len": 4096,
+        "max_num_batched_tokens": null,
+        "max_num_seqs": 4,
+        "mm_limits": null,
+        "model_candidate": "Qwen/Qwen2.5-7B-Instruct-AWQ",
+        "multi_turn": null,
+        "n_parallel": null,
+        "quantization": null,
+        "raw_request": "Serve Qwen/Qwen2.5-7B-Instruct-AWQ with vLLM, a context of 4096 tokens and a maximum of 4 concurrent sequences. Use it for ordinary chat.",
+        "runtime_dtype": null,
+        "speculative_requested": false,
+        "target_node": null,
+        "unsupported_mentions": [],
+        "workload_hint": "chat"
+      },
+      "identity": {
+        "repository_id": "Qwen/Qwen2.5-7B-Instruct-AWQ",
+        "revision_resolved": "b25037543e9394b818fdfca67ab2a00ecc7dd641"
+      },
+      "modelContextLimit": 32768,
+      "originalRequest": "Serve Qwen/Qwen2.5-7B-Instruct-AWQ with vLLM, a context of 4096 tokens and a maximum of 4 concurrent sequences. Use it for ordinary chat.",
+      "returnedNullFields": [
+        "n_parallel",
+        "quantization"
+      ],
+      "schemaAccepted": true,
+      "sources": {
+        "artifacts": {
+          "artifacts/004-parsed.json": "eabe605771757d01d37a03792f756343a38a009c72aafbed65d6585ab1325f71",
+          "artifacts/005-model-identity.json": "1ceb88d4df01fd37ef2ce2bf77015b05699386ef4856797b766b020f4b1ba9a4",
+          "artifacts/006-verified.json": "92b478d5ff476d841514e1efb9e5adfc7eda00af2e0d56d7a914d1bb6f6c38cd",
+          "events.jsonl": "a1be4d244c87969f2107b5e641369bb11a0ba3b8e8df723429e45909972f4340",
+          "model-and-engine-inputs.json": "48fdcf7b732087c2c5266cd94ce0f95bd21137f5f8d89d0a5d1869a49285829d",
+          "request.json": "9e1350736ae07f4a68482df8d60f0d08e14d6363cbf1565bf5666590eb45eff9",
+          "source-hashes.json": "0642f963a3eaee4ad9831fafad752f430b17eaf770f79a881c0f8e4c0a843ea0"
+        },
+        "code": {
+          "agent/nl_extractor.py": "3e8659447ce37e4da1be6593694469ef21ad1620bbbd5eda4a8b8393a31dd96f",
+          "agent/verifier.py": "d95b67bc5a793842203c5c0a5ce2476b4119cd5747d9219c197af42041f54602",
+          "tools/deployment_request.py": "162a84181469c4103cec198bbfc6a7605d5b80fd669bda65e1edf2ab59b568ec",
+          "tools/hf_config.py": "b7c1fbe10cc899480b49e3fd6e13397cd6a7a6a223de231bccfbb0aeb7ec83b2"
+        },
+        "configSha256": "ec0c1f5f875ad8bc1f78c5140c22dbdde1b55478442ad358e7a4d9ecf947a327",
+        "manifest": "docs/audits/offline-deployment-walkthrough/followup/attempts/cli-schema-01/qwen25-awq/manifest.json",
+        "revision": "b25037543e9394b818fdfca67ab2a00ecc7dd641"
+      },
+      "verifierReturned": true
+    },
+    "c53b31a0421834d0ee5dab4d3d29e061b386c531b83d8c9407e52e05c9c7e7e4": {
+      "agentArgv": [
+        "apply",
+        "--kube-context",
+        "offline-simulation",
+        "--release-name",
+        "wenqian-offline-qwen25-expanded",
+        "--image",
+        "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+        "Serve Qwen/Qwen2.5-7B-Instruct with vLLM, a context of 8192 tokens and a maximum of 8 concurrent sequences. Use it for ordinary chat."
+      ],
+      "draft": {
+        "accelerator": "auto",
+        "concurrency": null,
+        "config_revision": null,
+        "cpu_cores": null,
+        "engine": "vLLM",
+        "kv_cache_dtype": null,
+        "max_model_len": 8192,
+        "max_num_batched_tokens": null,
+        "max_num_seqs": 8,
+        "mm_limits": null,
+        "model_candidate": "Qwen/Qwen2.5-7B-Instruct",
+        "multi_turn": null,
+        "n_parallel": null,
+        "quantization": null,
+        "raw_request": "Serve Qwen/Qwen2.5-7B-Instruct with vLLM, a context of 8192 tokens and a maximum of 8 concurrent sequences. Use it for ordinary chat.",
+        "runtime_dtype": null,
+        "speculative_requested": false,
+        "target_node": null,
+        "unsupported_mentions": [],
+        "workload_hint": "chat"
+      },
+      "identity": {
+        "repository_id": "Qwen/Qwen2.5-7B-Instruct",
+        "revision_resolved": "a09a35458c702b33eeacc393d103063234e8bc28"
+      },
+      "modelContextLimit": 32768,
+      "originalRequest": "Serve Qwen/Qwen2.5-7B-Instruct with vLLM, a context of 8192 tokens and a maximum of 8 concurrent sequences. Use it for ordinary chat.",
+      "returnedNullFields": [
+        "n_parallel",
+        "quantization"
+      ],
+      "schemaAccepted": true,
+      "sources": {
+        "artifacts": {
+          "artifacts/004-parsed.json": "f4534b119a68028f1c18f11ac8a8a5aff9d65700cc24601047e3992cb7b0beb5",
+          "artifacts/005-model-identity.json": "a20b269b8eab80016dd5c3bcc18d4702cda636b7d053fc35404dd25963943b97",
+          "artifacts/006-verified.json": "9149380032435739cde4d318e916cd3b78b31e3289b37a6fcbd631b0543f1f7e",
+          "events.jsonl": "fe042c12f437a0cc1b974d696a112e4dd96c452c3bbd1c989d38a65ec6b92f05",
+          "model-and-engine-inputs.json": "5ed0a0d9302076369ac18d1c7be50c275c0b07c66aa7dac6707b1efae5d325ba",
+          "request.json": "959b5e9efedc3a8563583f22f77dace6ae16163490d60bf9ba24fc90b126d737",
+          "source-hashes.json": "0642f963a3eaee4ad9831fafad752f430b17eaf770f79a881c0f8e4c0a843ea0"
+        },
+        "code": {
+          "agent/nl_extractor.py": "3e8659447ce37e4da1be6593694469ef21ad1620bbbd5eda4a8b8393a31dd96f",
+          "agent/verifier.py": "d95b67bc5a793842203c5c0a5ce2476b4119cd5747d9219c197af42041f54602",
+          "tools/deployment_request.py": "162a84181469c4103cec198bbfc6a7605d5b80fd669bda65e1edf2ab59b568ec",
+          "tools/hf_config.py": "b7c1fbe10cc899480b49e3fd6e13397cd6a7a6a223de231bccfbb0aeb7ec83b2"
+        },
+        "configSha256": "7463bb0ea78315365e6c6b74de4e73bbcc8359dfb0c5a737584e077d42c0b03c",
+        "manifest": "docs/audits/offline-deployment-walkthrough/followup/attempts/cli-schema-01/qwen25-expanded/manifest.json",
+        "revision": "a09a35458c702b33eeacc393d103063234e8bc28"
+      },
+      "verifierReturned": true
+    },
+    "cd7e3b7d64f79c9a7f36d1034a8b77de3bcdd6d5ccf3fc76a24d6ac363f60432": {
       "draft": {
         "accelerator": "auto",
         "concurrency": null,
@@ -133,63 +699,7 @@
       },
       "verifierReturned": true
     },
-    "qwen25-awq/1-1eaf36e5839c-1f7432a9": {
-      "draft": {
-        "accelerator": "auto",
-        "concurrency": null,
-        "config_revision": null,
-        "cpu_cores": null,
-        "engine": "vLLM",
-        "kv_cache_dtype": null,
-        "max_model_len": 4096,
-        "max_num_batched_tokens": null,
-        "max_num_seqs": 4,
-        "mm_limits": null,
-        "model_candidate": "Qwen/Qwen2.5-7B-Instruct-AWQ",
-        "multi_turn": null,
-        "n_parallel": null,
-        "quantization": null,
-        "raw_request": "Serve Qwen/Qwen2.5-7B-Instruct-AWQ with vLLM, a context of 4096 tokens and a maximum of 4 concurrent sequences. Use it for ordinary chat.",
-        "runtime_dtype": null,
-        "speculative_requested": false,
-        "target_node": null,
-        "unsupported_mentions": [],
-        "workload_hint": "chat"
-      },
-      "identity": {
-        "repository_id": "Qwen/Qwen2.5-7B-Instruct-AWQ",
-        "revision_resolved": "b25037543e9394b818fdfca67ab2a00ecc7dd641"
-      },
-      "modelContextLimit": 32768,
-      "originalRequest": "Serve Qwen/Qwen2.5-7B-Instruct-AWQ with vLLM, a context of 4096 tokens and a maximum of 4 concurrent sequences. Use it for ordinary chat.",
-      "returnedNullFields": [
-        "n_parallel",
-        "quantization"
-      ],
-      "schemaAccepted": true,
-      "sources": {
-        "artifacts": {
-          "artifacts/005-parsed.json": "eabe605771757d01d37a03792f756343a38a009c72aafbed65d6585ab1325f71",
-          "artifacts/006-model-identity.json": "1ceb88d4df01fd37ef2ce2bf77015b05699386ef4856797b766b020f4b1ba9a4",
-          "artifacts/007-verified.json": "92b478d5ff476d841514e1efb9e5adfc7eda00af2e0d56d7a914d1bb6f6c38cd",
-          "events.jsonl": "1eaf36e5839cba4a57c119d57d7c920b63b617fd3d942d2b112907278e4390d2",
-          "model-and-engine-inputs.json": "48fdcf7b732087c2c5266cd94ce0f95bd21137f5f8d89d0a5d1869a49285829d",
-          "request.json": "35842d09173891e72d8b8bf56a5bc1446b0520b3f90118d2b02f3e1e0a20bd16",
-          "source-hashes.json": "27dd1db53b90f8a48ece69656b1419e87b31c3339685d239f99ab1be7a3cc303"
-        },
-        "code": {
-          "agent/nl_extractor.py": "3e8659447ce37e4da1be6593694469ef21ad1620bbbd5eda4a8b8393a31dd96f",
-          "agent/verifier.py": "b6159b944fc41b20cdb628a92aaa6c5a93d57bac8296af1b94b11e7d3d60b843",
-          "tools/deployment_request.py": "162a84181469c4103cec198bbfc6a7605d5b80fd669bda65e1edf2ab59b568ec",
-          "tools/hf_config.py": "b7c1fbe10cc899480b49e3fd6e13397cd6a7a6a223de231bccfbb0aeb7ec83b2"
-        },
-        "configSha256": "ec0c1f5f875ad8bc1f78c5140c22dbdde1b55478442ad358e7a4d9ecf947a327",
-        "manifest": "docs/audits/offline-deployment-walkthrough/followup/attempts/apply-01/qwen25-awq/manifest.json",
-        "revision": "b25037543e9394b818fdfca67ab2a00ecc7dd641"
-      },
-      "verifierReturned": true
-    },
-    "qwen25-baseline/1-82637713221a-1f7432a9": {
+    "f2a3d4897992bd4e34893772327227246cc635d14c4ea15e04884647f5a333be": {
       "draft": {
         "accelerator": "auto",
         "concurrency": null,
@@ -245,7 +755,73 @@
       },
       "verifierReturned": true
     },
-    "qwen25-baseline/1-979126158877-1f7432a9": {
+    "f5a0135a3be096c4030a95e7a6455b066049b0c9877bec0179c91ebfe591d975": {
+      "agentArgv": [
+        "apply",
+        "--kube-context",
+        "offline-simulation",
+        "--release-name",
+        "wenqian-offline-qwen25-fp16",
+        "--image",
+        "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+        "Serve Qwen/Qwen2.5-7B-Instruct with vLLM, a context of 8192 tokens and a maximum of 8 concurrent sequences. Use it for ordinary chat. Use runtime dtype float16."
+      ],
+      "draft": {
+        "accelerator": "auto",
+        "concurrency": null,
+        "config_revision": null,
+        "cpu_cores": null,
+        "engine": "vLLM",
+        "kv_cache_dtype": null,
+        "max_model_len": 8192,
+        "max_num_batched_tokens": null,
+        "max_num_seqs": 8,
+        "mm_limits": null,
+        "model_candidate": "Qwen/Qwen2.5-7B-Instruct",
+        "multi_turn": null,
+        "n_parallel": null,
+        "quantization": null,
+        "raw_request": "Serve Qwen/Qwen2.5-7B-Instruct with vLLM, a context of 8192 tokens and a maximum of 8 concurrent sequences. Use it for ordinary chat. Use runtime dtype float16.",
+        "runtime_dtype": "float16",
+        "speculative_requested": false,
+        "target_node": null,
+        "unsupported_mentions": [],
+        "workload_hint": "ordinary chat"
+      },
+      "identity": {
+        "repository_id": "Qwen/Qwen2.5-7B-Instruct",
+        "revision_resolved": "a09a35458c702b33eeacc393d103063234e8bc28"
+      },
+      "modelContextLimit": 32768,
+      "originalRequest": "Serve Qwen/Qwen2.5-7B-Instruct with vLLM, a context of 8192 tokens and a maximum of 8 concurrent sequences. Use it for ordinary chat. Use runtime dtype float16.",
+      "returnedNullFields": [
+        "n_parallel",
+        "quantization"
+      ],
+      "schemaAccepted": true,
+      "sources": {
+        "artifacts": {
+          "artifacts/004-parsed.json": "54449cdba05e87487163cf1dc049f82295a5ee1b2012293999f99bbd03ddb5fd",
+          "artifacts/005-model-identity.json": "a20b269b8eab80016dd5c3bcc18d4702cda636b7d053fc35404dd25963943b97",
+          "artifacts/006-verified.json": "5e19e4efd2f9d25ec93852e894c65b83d7258b8b8dc199066366f4fd1192f466",
+          "events.jsonl": "7f6c469f69ba6b23ac81def119bb1bf44f2edc9f8d06de8eb38b5d0d5619ac5d",
+          "model-and-engine-inputs.json": "5ed0a0d9302076369ac18d1c7be50c275c0b07c66aa7dac6707b1efae5d325ba",
+          "request.json": "d570e9c95b31622dbacbbd41f1b9865cd87dde830d97b3104c89bb1029f3c1c6",
+          "source-hashes.json": "0642f963a3eaee4ad9831fafad752f430b17eaf770f79a881c0f8e4c0a843ea0"
+        },
+        "code": {
+          "agent/nl_extractor.py": "3e8659447ce37e4da1be6593694469ef21ad1620bbbd5eda4a8b8393a31dd96f",
+          "agent/verifier.py": "d95b67bc5a793842203c5c0a5ce2476b4119cd5747d9219c197af42041f54602",
+          "tools/deployment_request.py": "162a84181469c4103cec198bbfc6a7605d5b80fd669bda65e1edf2ab59b568ec",
+          "tools/hf_config.py": "b7c1fbe10cc899480b49e3fd6e13397cd6a7a6a223de231bccfbb0aeb7ec83b2"
+        },
+        "configSha256": "7463bb0ea78315365e6c6b74de4e73bbcc8359dfb0c5a737584e077d42c0b03c",
+        "manifest": "docs/audits/offline-deployment-walkthrough/followup/attempts/cli-schema-01/qwen25-fp16/manifest.json",
+        "revision": "a09a35458c702b33eeacc393d103063234e8bc28"
+      },
+      "verifierReturned": true
+    },
+    "f90606576fd7acf09619a4a3caa9de6c6231fe8413adeb6f3430931d63277ed8": {
       "draft": {
         "accelerator": "auto",
         "concurrency": null,
@@ -257,11 +833,11 @@
         "max_num_batched_tokens": null,
         "max_num_seqs": 4,
         "mm_limits": null,
-        "model_candidate": "Qwen/Qwen2.5-7B-Instruct",
+        "model_candidate": "Qwen/Qwen2.5-7B-Instruct-AWQ",
         "multi_turn": null,
         "n_parallel": null,
         "quantization": null,
-        "raw_request": "Serve Qwen/Qwen2.5-7B-Instruct with vLLM, a context of 4096 tokens and a maximum of 4 concurrent sequences. Use it for ordinary chat.",
+        "raw_request": "Serve Qwen/Qwen2.5-7B-Instruct-AWQ with vLLM, a context of 4096 tokens and a maximum of 4 concurrent sequences. Use it for ordinary chat.",
         "runtime_dtype": null,
         "speculative_requested": false,
         "target_node": null,
@@ -269,11 +845,11 @@
         "workload_hint": "chat"
       },
       "identity": {
-        "repository_id": "Qwen/Qwen2.5-7B-Instruct",
-        "revision_resolved": "a09a35458c702b33eeacc393d103063234e8bc28"
+        "repository_id": "Qwen/Qwen2.5-7B-Instruct-AWQ",
+        "revision_resolved": "b25037543e9394b818fdfca67ab2a00ecc7dd641"
       },
       "modelContextLimit": 32768,
-      "originalRequest": "Serve Qwen/Qwen2.5-7B-Instruct with vLLM, a context of 4096 tokens and a maximum of 4 concurrent sequences. Use it for ordinary chat.",
+      "originalRequest": "Serve Qwen/Qwen2.5-7B-Instruct-AWQ with vLLM, a context of 4096 tokens and a maximum of 4 concurrent sequences. Use it for ordinary chat.",
       "returnedNullFields": [
         "n_parallel",
         "quantization"
@@ -281,12 +857,12 @@
       "schemaAccepted": true,
       "sources": {
         "artifacts": {
-          "artifacts/005-parsed.json": "d087f2fbca03cb396d6dba11e0251e95006e6d7a936f1e800b2aa721490021a7",
-          "artifacts/006-model-identity.json": "a20b269b8eab80016dd5c3bcc18d4702cda636b7d053fc35404dd25963943b97",
-          "artifacts/007-verified.json": "167ff2908cf086b89f32b855821b76c046f4ac2ab67a5f07b8d44aac4852cda0",
-          "events.jsonl": "97912615887764764bb87626605fecd7f655b63a3004752762858c5db9e79399",
-          "model-and-engine-inputs.json": "5ed0a0d9302076369ac18d1c7be50c275c0b07c66aa7dac6707b1efae5d325ba",
-          "request.json": "e49261dd575746188e873aa2f1461ee590b156e9e4746036e2bc35e06bc531e6",
+          "artifacts/005-parsed.json": "eabe605771757d01d37a03792f756343a38a009c72aafbed65d6585ab1325f71",
+          "artifacts/006-model-identity.json": "1ceb88d4df01fd37ef2ce2bf77015b05699386ef4856797b766b020f4b1ba9a4",
+          "artifacts/007-verified.json": "92b478d5ff476d841514e1efb9e5adfc7eda00af2e0d56d7a914d1bb6f6c38cd",
+          "events.jsonl": "1eaf36e5839cba4a57c119d57d7c920b63b617fd3d942d2b112907278e4390d2",
+          "model-and-engine-inputs.json": "48fdcf7b732087c2c5266cd94ce0f95bd21137f5f8d89d0a5d1869a49285829d",
+          "request.json": "35842d09173891e72d8b8bf56a5bc1446b0520b3f90118d2b02f3e1e0a20bd16",
           "source-hashes.json": "27dd1db53b90f8a48ece69656b1419e87b31c3339685d239f99ab1be7a3cc303"
         },
         "code": {
@@ -295,13 +871,25 @@
           "tools/deployment_request.py": "162a84181469c4103cec198bbfc6a7605d5b80fd669bda65e1edf2ab59b568ec",
           "tools/hf_config.py": "b7c1fbe10cc899480b49e3fd6e13397cd6a7a6a223de231bccfbb0aeb7ec83b2"
         },
-        "configSha256": "7463bb0ea78315365e6c6b74de4e73bbcc8359dfb0c5a737584e077d42c0b03c",
-        "manifest": "docs/audits/offline-deployment-walkthrough/followup/attempts/apply-01/qwen25-baseline/manifest.json",
-        "revision": "a09a35458c702b33eeacc393d103063234e8bc28"
+        "configSha256": "ec0c1f5f875ad8bc1f78c5140c22dbdde1b55478442ad358e7a4d9ecf947a327",
+        "manifest": "docs/audits/offline-deployment-walkthrough/followup/attempts/apply-01/qwen25-awq/manifest.json",
+        "revision": "b25037543e9394b818fdfca67ab2a00ecc7dd641"
       },
       "verifierReturned": true
     },
-    "qwen25-expanded/1-493bd2c3c27d-1f7432a9": {
+    "fc7281ecd4af84ed625b6f6e9ee2a2ced88b2a4586aee2d4bb8b79394882d727": {
+      "agentArgv": [
+        "apply",
+        "--kube-context",
+        "offline-simulation",
+        "--release-name",
+        "wenqian-offline-qwen25-tool",
+        "--image",
+        "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+        "--intended-feature",
+        "tool_calling",
+        "Serve Qwen/Qwen2.5-7B-Instruct with vLLM, a context of 8192 tokens and a maximum of 8 concurrent sequences. Use it for ordinary chat."
+      ],
       "draft": {
         "accelerator": "auto",
         "concurrency": null,
@@ -337,136 +925,23 @@
       "schemaAccepted": true,
       "sources": {
         "artifacts": {
-          "artifacts/005-parsed.json": "f4534b119a68028f1c18f11ac8a8a5aff9d65700cc24601047e3992cb7b0beb5",
-          "artifacts/006-model-identity.json": "a20b269b8eab80016dd5c3bcc18d4702cda636b7d053fc35404dd25963943b97",
-          "artifacts/007-verified.json": "9149380032435739cde4d318e916cd3b78b31e3289b37a6fcbd631b0543f1f7e",
-          "events.jsonl": "493bd2c3c27d15d079dbd6dd94675d5bf000ac049b77e301979b1c9afe8dce16",
-          "model-and-engine-inputs.json": "a2458a7e4ada39e5d849285e299252c31466ae99534b386e8ab2c9a5928cb09c",
-          "request.json": "d3c04016436a5e4f402678bf9b9749d5ea1bf172426b3b84896a6822ceec39ca",
-          "source-hashes.json": "27dd1db53b90f8a48ece69656b1419e87b31c3339685d239f99ab1be7a3cc303"
-        },
-        "code": {
-          "agent/nl_extractor.py": "3e8659447ce37e4da1be6593694469ef21ad1620bbbd5eda4a8b8393a31dd96f",
-          "agent/verifier.py": "b6159b944fc41b20cdb628a92aaa6c5a93d57bac8296af1b94b11e7d3d60b843",
-          "tools/deployment_request.py": "162a84181469c4103cec198bbfc6a7605d5b80fd669bda65e1edf2ab59b568ec",
-          "tools/hf_config.py": "b7c1fbe10cc899480b49e3fd6e13397cd6a7a6a223de231bccfbb0aeb7ec83b2"
-        },
-        "configSha256": "7463bb0ea78315365e6c6b74de4e73bbcc8359dfb0c5a737584e077d42c0b03c",
-        "manifest": "docs/audits/offline-deployment-walkthrough/scenarios/qwen25-expanded/manifest.json",
-        "revision": "a09a35458c702b33eeacc393d103063234e8bc28"
-      },
-      "verifierReturned": true
-    },
-    "qwen25-expanded/1-68e8f9234c66-1f7432a9": {
-      "draft": {
-        "accelerator": "auto",
-        "concurrency": null,
-        "config_revision": null,
-        "cpu_cores": null,
-        "engine": "vLLM",
-        "kv_cache_dtype": null,
-        "max_model_len": 8192,
-        "max_num_batched_tokens": null,
-        "max_num_seqs": 8,
-        "mm_limits": null,
-        "model_candidate": "Qwen/Qwen2.5-7B-Instruct",
-        "multi_turn": null,
-        "n_parallel": null,
-        "quantization": null,
-        "raw_request": "Serve Qwen/Qwen2.5-7B-Instruct with vLLM, a context of 8192 tokens and a maximum of 8 concurrent sequences. Use it for ordinary chat.",
-        "runtime_dtype": null,
-        "speculative_requested": false,
-        "target_node": null,
-        "unsupported_mentions": [],
-        "workload_hint": "chat"
-      },
-      "identity": {
-        "repository_id": "Qwen/Qwen2.5-7B-Instruct",
-        "revision_resolved": "a09a35458c702b33eeacc393d103063234e8bc28"
-      },
-      "modelContextLimit": 32768,
-      "originalRequest": "Serve Qwen/Qwen2.5-7B-Instruct with vLLM, a context of 8192 tokens and a maximum of 8 concurrent sequences. Use it for ordinary chat.",
-      "returnedNullFields": [
-        "n_parallel",
-        "quantization"
-      ],
-      "schemaAccepted": true,
-      "sources": {
-        "artifacts": {
-          "artifacts/005-parsed.json": "f4534b119a68028f1c18f11ac8a8a5aff9d65700cc24601047e3992cb7b0beb5",
-          "artifacts/006-model-identity.json": "a20b269b8eab80016dd5c3bcc18d4702cda636b7d053fc35404dd25963943b97",
-          "artifacts/007-verified.json": "9149380032435739cde4d318e916cd3b78b31e3289b37a6fcbd631b0543f1f7e",
-          "events.jsonl": "68e8f9234c6641498e1e6e556e569934008f2724bbfd112140493f79f29ac3d8",
+          "artifacts/004-parsed.json": "f4534b119a68028f1c18f11ac8a8a5aff9d65700cc24601047e3992cb7b0beb5",
+          "artifacts/005-model-identity.json": "a20b269b8eab80016dd5c3bcc18d4702cda636b7d053fc35404dd25963943b97",
+          "artifacts/006-verified.json": "9149380032435739cde4d318e916cd3b78b31e3289b37a6fcbd631b0543f1f7e",
+          "events.jsonl": "020b99dfc87be5538903a583a02802b097581471d3e232c756413d89988251be",
           "model-and-engine-inputs.json": "5ed0a0d9302076369ac18d1c7be50c275c0b07c66aa7dac6707b1efae5d325ba",
-          "request.json": "1a77934ca726c35bd85375a3b781d760323a3bcd5055d0df9d59d7d40212dcce",
-          "source-hashes.json": "27dd1db53b90f8a48ece69656b1419e87b31c3339685d239f99ab1be7a3cc303"
+          "request.json": "ed6fe1b6db61f6b36821be396b5af67c73789885eef2793c69a67e691a43dcb1",
+          "source-hashes.json": "0642f963a3eaee4ad9831fafad752f430b17eaf770f79a881c0f8e4c0a843ea0"
         },
         "code": {
           "agent/nl_extractor.py": "3e8659447ce37e4da1be6593694469ef21ad1620bbbd5eda4a8b8393a31dd96f",
-          "agent/verifier.py": "b6159b944fc41b20cdb628a92aaa6c5a93d57bac8296af1b94b11e7d3d60b843",
+          "agent/verifier.py": "d95b67bc5a793842203c5c0a5ce2476b4119cd5747d9219c197af42041f54602",
           "tools/deployment_request.py": "162a84181469c4103cec198bbfc6a7605d5b80fd669bda65e1edf2ab59b568ec",
           "tools/hf_config.py": "b7c1fbe10cc899480b49e3fd6e13397cd6a7a6a223de231bccfbb0aeb7ec83b2"
         },
         "configSha256": "7463bb0ea78315365e6c6b74de4e73bbcc8359dfb0c5a737584e077d42c0b03c",
-        "manifest": "docs/audits/offline-deployment-walkthrough/followup/attempts/apply-01/qwen25-expanded/manifest.json",
+        "manifest": "docs/audits/offline-deployment-walkthrough/followup/attempts/cli-schema-01/qwen25-tool/manifest.json",
         "revision": "a09a35458c702b33eeacc393d103063234e8bc28"
-      },
-      "verifierReturned": true
-    },
-    "qwen3-reasoning/1-7358f2f38f21-1f7432a9": {
-      "draft": {
-        "accelerator": "auto",
-        "concurrency": null,
-        "config_revision": null,
-        "cpu_cores": null,
-        "engine": "vLLM",
-        "kv_cache_dtype": null,
-        "max_model_len": 4096,
-        "max_num_batched_tokens": null,
-        "max_num_seqs": 4,
-        "mm_limits": null,
-        "model_candidate": "Qwen/Qwen3-30B-A3B",
-        "multi_turn": null,
-        "n_parallel": null,
-        "quantization": null,
-        "raw_request": "Serve Qwen/Qwen3-30B-A3B with vLLM, a context of 4096 tokens and a maximum of 4 concurrent sequences.",
-        "runtime_dtype": null,
-        "speculative_requested": false,
-        "target_node": null,
-        "unsupported_mentions": [],
-        "workload_hint": null
-      },
-      "identity": {
-        "repository_id": "Qwen/Qwen3-30B-A3B",
-        "revision_resolved": "ad44e777bcd18fa416d9da3bd8f70d33ebb85d39"
-      },
-      "modelContextLimit": 40960,
-      "originalRequest": "Serve Qwen/Qwen3-30B-A3B with vLLM, a context of 4096 tokens and a maximum of 4 concurrent sequences.",
-      "returnedNullFields": [
-        "n_parallel",
-        "quantization",
-        "workload_hint"
-      ],
-      "schemaAccepted": true,
-      "sources": {
-        "artifacts": {
-          "artifacts/005-parsed.json": "4ea3fda9e4001096b1336e4da00443ebab659b7d4b1823fd004bf86be1adfe8c",
-          "artifacts/006-model-identity.json": "aac5d4f95d49b0a3badedf94c044fcd76843a9049f6911ab087ddcd312e59c0f",
-          "artifacts/007-verified.json": "e4d75de57ea9a96276cfd23a99698d51752c232205e4986531e31ff0ba41b4a8",
-          "events.jsonl": "7358f2f38f2157d714c9937fee6621fdff5b7259b831384dcef31b8ec4288440",
-          "model-and-engine-inputs.json": "5d5669bfa887af5759dde28a72a20157bfd8543350f78d0215ac21dc42253e10",
-          "request.json": "bd8ecc6830806986347931def9b0430db7cd2ffacb758bd50e2f4a70b0a1fd41",
-          "source-hashes.json": "27dd1db53b90f8a48ece69656b1419e87b31c3339685d239f99ab1be7a3cc303"
-        },
-        "code": {
-          "agent/nl_extractor.py": "3e8659447ce37e4da1be6593694469ef21ad1620bbbd5eda4a8b8393a31dd96f",
-          "agent/verifier.py": "b6159b944fc41b20cdb628a92aaa6c5a93d57bac8296af1b94b11e7d3d60b843",
-          "tools/deployment_request.py": "162a84181469c4103cec198bbfc6a7605d5b80fd669bda65e1edf2ab59b568ec",
-          "tools/hf_config.py": "b7c1fbe10cc899480b49e3fd6e13397cd6a7a6a223de231bccfbb0aeb7ec83b2"
-        },
-        "configSha256": "2850ddb3bf7aecad20b611e2d44f3077fc8193f4827c93beddd4c02ad63c2297",
-        "manifest": "docs/audits/offline-deployment-walkthrough/followup/attempts/apply-01/qwen3-reasoning/manifest.json",
-        "revision": "ad44e777bcd18fa416d9da3bd8f70d33ebb85d39"
       },
       "verifierReturned": true
     }

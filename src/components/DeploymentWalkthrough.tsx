@@ -1,6 +1,6 @@
 import { Request } from "./deployment/Request";
 import { fromHistoricalRecord } from "./deployment/requestEvidence";
-import { OfflineWalkthrough, offlineRuns, simulatedRuns } from "./deployment/OfflineWalkthrough";
+import { OfflineWalkthrough, catalogRuns, offlineRuns, simulatedRuns } from "./deployment/OfflineWalkthrough";
 import { WalkthroughHeader, shortModelName } from "./deployment/WalkthroughHeader";
 import { StageNavigation } from "./deployment/StageNavigation";
 import { ConfigureExplorer } from "./deployment/ConfigureExplorer";
@@ -133,7 +133,7 @@ function ApproveStage({ scenario, onContinue }: { scenario: RecordedScenario; on
   const denied = scenario.approval.result === "denied";
   return <div className="grid gap-4 lg:grid-cols-[1fr_.8fr]">
     <section className="rounded-lg border border-line bg-panel p-4"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-medium">Deployment approval gate</h3><span className={`rounded-full border px-2 py-1 text-xs ${denied ? stateStyle.Failed : stateStyle.Unavailable}`}>{denied ? "Denied" : "Result unavailable"}</span></div><p className="mt-2 text-sm text-muted">Current code requires a <code>deploy_model</code> permission decision after configuration verification. The exact prompt payload and decision event were not retained with this recording.</p><div className="mt-4"><Unavailable>Approval payload, fit summary, configuration verification result, and created-resource list are missing.</Unavailable></div><dl className="mt-3 grid gap-x-6 sm:grid-cols-2"><KeyValue label="Model" value="Qwen/Qwen2.5-7B-Instruct @ a09a3545…" /><KeyValue label="Target" value="dsrs-naboo-worker-a100-01 (requested)" /><KeyValue label="Engine image" value="vLLM 0.29.0 @ c2914767…" /><KeyValue label="Release" value="wenqian-qwen25-7b-gpu" /><KeyValue label="Fit status" value="Not present in this recording" /><KeyValue label="Approval result" value={denied ? "Denied" : "Not present in this recording"} /></dl></section>
-    <aside className="rounded-lg border border-warn bg-warn-soft p-4"><p className="font-medium">Human boundary</p><p className="mt-2 text-sm text-muted">Playback stops here. Continuing reveals only the later startup evidence already stored in the repository.</p>{!denied && <button type="button" onClick={onContinue} className="mt-4 w-full rounded bg-accent px-4 py-2.5 text-sm font-medium text-white hover:opacity-90">Continue recorded approval</button>}<p className="mt-2 text-xs font-medium text-warn">Playback only. No live cluster action.</p>{denied && <p className="mt-4 text-sm font-medium text-bad">This fixture terminates at denial and cannot continue to Deploy.</p>}</aside>
+    <aside className="rounded-lg border border-warn bg-warn-soft p-4"><p className="font-medium">Human boundary</p><p className="mt-2 text-sm text-muted">Playback stops here. Continuing reveals only the later startup evidence already stored in the repository.</p>{!denied && <button type="button" onClick={onContinue} className="mt-4 w-full rounded bg-accent px-4 py-2.5 text-sm font-medium text-white hover:opacity-90">Continue recorded approval</button>}{denied && <p className="mt-4 text-sm font-medium text-bad">This fixture terminates at denial and cannot continue to Deploy.</p>}</aside>
   </div>;
 }
 
@@ -146,9 +146,15 @@ function VerifyStage() {
   return <div className="space-y-5"><div className="grid gap-3 md:grid-cols-3">{checks.map(([name, meaning]) => <section key={name} className="rounded-lg border border-line bg-panel p-4"><div className="flex items-center justify-between gap-2"><h3 className="font-medium">{name}</h3><span className={`rounded-full border px-2 py-1 text-xs ${stateStyle.Unavailable}`}>Unavailable</span></div><p className="mt-2 text-sm text-muted">{meaning}</p><dl className="mt-3"><KeyValue label="Expected" value={name === "Model ID" ? "Qwen/Qwen2.5-7B-Instruct" : name === "Health" ? "HTTP 200" : "Valid bounded response"} /><KeyValue label="Observed" value="Not present in run_eval recording" /></dl></section>)}</div><section className="rounded-lg border border-line bg-panel p-4"><h3 className="font-medium">Startup evidence</h3><p className="mt-2 text-sm text-muted">The startup log separately records an HTTP 200 health probe and the expected model in runtime configuration. These are not substituted for the three bounded <code>run_eval</code> checks.</p><div className="mt-3 grid gap-3 sm:grid-cols-3"><KeyValue label="Prediction record" value="predictions.jsonl line 25" /><KeyValue label="Prediction comparison" value="Not present" /><KeyValue label="Final terminal state" value="Recording incomplete" /></div></section><div className="rounded-lg border border-line bg-panel p-4"><p className="text-sm font-medium">Where the recording ends</p><p className="mt-1 text-sm text-muted">The recording ends before the final rollout outcome and run_eval output were retained, so the replay does not show a READY result.</p></div></div>;
 }
 
-export default function DeploymentWalkthrough({ scenario = recordedScenario }: { scenario?: RecordedScenario }) {
-  const runs = [...offlineRuns, ...simulatedRuns];
-  const [runId, setRunId] = useState(scenario.id);
+export default function DeploymentWalkthrough({ scenario: suppliedScenario }: { scenario?: RecordedScenario }) {
+  const scenario = suppliedScenario ?? recordedScenario;
+  const [runId, setRunId] = useState(suppliedScenario ? scenario.id : catalogRuns[0].runId);
+  useEffect(() => {
+    const direct = new URLSearchParams(window.location.search).get("run");
+    if (direct === scenario.id || [...catalogRuns, ...offlineRuns, ...simulatedRuns].some(r => r.runId === direct)) {
+      setRunId(direct!);
+    }
+  }, [scenario.id]);
   const modelPicker = useRef<HTMLSelectElement>(null);
   const runPicker = useRef<HTMLSelectElement>(null);
   const restoreFocus = useRef<"model" | "run" | null>(null);
@@ -158,33 +164,25 @@ export default function DeploymentWalkthrough({ scenario = recordedScenario }: {
     }
     restoreFocus.current = null;
   }, [runId]);
-  const run = runs.find(entry => entry.runId === runId);
+  const run = [...catalogRuns, ...offlineRuns, ...simulatedRuns].find(entry => entry.runId === runId);
   const model = run?.request.model ?? scenario.configuration.model;
-  const models = [...new Set([scenario.configuration.model, ...runs.map(entry => entry.request.model)])];
-  const modelRuns = [
-    ...(model === scenario.configuration.model ? [{ id: scenario.id, label: "Historical deployment" }] : []),
-    ...runs.filter(entry => entry.request.model === model).map(entry => {
-      const identity = entry.id.replace(/^[^-]+-/, "").replaceAll("-", " ");
-      return { id: entry.runId, label: identity.charAt(0).toUpperCase() + identity.slice(1) +
-        " · " + (entry.request.deploy ? "Apply" : "Plan") };
-    }),
-  ];
+  const models = [...new Set(catalogRuns.map(entry => entry.request.model))];
+  const modelRuns = catalogRuns.filter(entry => entry.request.model === model);
   const selectClass = "min-w-0 max-w-full rounded border border-line bg-canvas px-3 py-2 text-sm text-ink";
   const selector = <div className="flex max-w-full flex-wrap gap-3">
     <label className="inline-grid max-w-full gap-1 text-xs font-medium text-muted">Model
-      <select className={selectClass} ref={modelPicker} value={model} onChange={event => {
+      <select aria-label="Model" className={selectClass} ref={modelPicker} value={model} onChange={event => {
         restoreFocus.current = "model";
-        setRunId(event.target.value === scenario.configuration.model ? scenario.id :
-          runs.find(entry => entry.request.model === event.target.value)!.runId);
+        setRunId(catalogRuns.find(entry => entry.request.model === event.target.value && entry.caseLabel === "Basic")!.runId);
       }}>
         {models.map(id => <option key={id} value={id}>{shortModelName(id)}</option>)}
       </select>
     </label>
     {modelRuns.length > 1 && <label className="inline-grid max-w-full gap-1 text-xs font-medium text-muted">Run
-      <select className={selectClass} ref={runPicker} value={runId} onChange={event => {
+      <select aria-label="Run" className={selectClass} ref={runPicker} value={runId} onChange={event => {
         restoreFocus.current = "run"; setRunId(event.target.value);
       }}>
-        {modelRuns.map(entry => <option key={entry.id} value={entry.id}>{entry.label}</option>)}
+        {modelRuns.map(entry => <option key={entry.runId} value={entry.runId}>{entry.caseLabel}</option>)}
       </select>
     </label>}
   </div>;
@@ -265,6 +263,6 @@ function HistoricalWalkthrough({ scenario, selector }: { scenario: RecordedScena
     <section className="mt-6 rounded-xl border border-line bg-canvas p-4 sm:p-5" aria-labelledby="stage-title"><div className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-xs font-medium uppercase tracking-wide text-muted">Selected stage</p><h2 id="stage-title" className="text-xl font-semibold">{stage.label}</h2></div><span className={`rounded-full border px-3 py-1 text-xs font-medium ${exploring ? "border-line bg-panel text-ink" : stateStyle[stage.state]}`}>{exploring ? "Interactive example" : "Recorded: " + stage.state}</span></div><div className="mt-5">{detail}</div></section>
 
     <details className="mt-6 rounded-lg border border-line bg-panel p-4"><summary className="cursor-pointer font-medium">Provenance legend</summary><div className="mt-3 flex flex-wrap gap-2">{provenanceLegend.map((item) => <Badge key={item.label} label={item.label} />)}</div><p className="mt-3 text-xs text-muted">Letters and text accompany color so provenance remains distinguishable without color.</p></details>
-    <details className="mt-4 rounded-lg border border-line bg-panel p-4"><summary className="cursor-pointer font-medium">Scope and limitations</summary><ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-muted"><li>This replay is static and performs no live cluster action.</li><li>The Fit Calculator runs estimator formulas only. Its figures are not GPU measurements.</li><li>The compact memory view uses one recorded vLLM 0.29.0, single-GPU prediction. Unknown components remain unknown.</li><li>No accuracy percentage or performance comparison is claimed.</li><li>The apply trace, approval payload and result, fleet snapshot, generated values, rendered manifest, rollout result, and run_eval output are missing from this recording.</li></ul></details>
+    <details className="mt-4 rounded-lg border border-line bg-panel p-4"><summary className="cursor-pointer font-medium">Scope and limitations</summary><ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-muted"><li>The Fit Calculator runs estimator formulas only. Its figures are not GPU measurements.</li><li>The compact memory view uses one recorded vLLM 0.29.0, single-GPU prediction. Unknown components remain unknown.</li><li>No accuracy percentage or performance comparison is claimed.</li><li>The apply trace, approval payload and result, fleet snapshot, generated values, rendered manifest, rollout result, and run_eval output are missing from this recording.</li></ul></details>
   </div>;
 }

@@ -2,21 +2,19 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import DeploymentWalkthrough from "../DeploymentWalkthrough";
-import { offlineRuns, simulatedRuns, OfflineWalkthrough, type Run } from "./OfflineWalkthrough";
+import fixtures from "./__fixtures__/successfulApply.json";
+import { catalogRuns, offlineRuns, simulatedRuns, OfflineWalkthrough, type Run } from "./OfflineWalkthrough";
 import { ReproductionCommand } from "./WalkthroughHeader";
 import { recordedScenario } from "../../data/recordedDeployment";
-import { act } from "react";
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers(); });
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
 });
-function choose(id: string) {
-  const run = (id.startsWith("apply-01/") ? simulatedRuns : offlineRuns).find(run => run.id === id.replace("apply-01/", ""))!;
-  fireEvent.change(screen.getByRole("combobox", { name: "Model" }), { target: { value: run.request.model } });
-  const picker = screen.queryByRole("combobox", { name: "Run" });
-  if (picker) fireEvent.change(picker, { target: { value: run.runId } });
+function originalApply(id: string) {
+  const run = simulatedRuns.find(r => r.id === id)!;
+  return render(<OfflineWalkthrough run={run} selector={null} />);
 }
 function card() { return screen.getByLabelText("Run facts"); }
 function stage(name: string) {
@@ -24,56 +22,44 @@ function stage(name: string) {
   fireEvent.click(nav.getByRole("button", { name: new RegExp(name) }));
 }
 
-it("derives distinct model options and retains every ordinary Qwen run with stable IDs", () => {
+it("selects Basic for each model and synchronizes all six stages with the selected attempt", () => {
   render(<DeploymentWalkthrough />);
-  const models = screen.getByRole("combobox", { name: "Model" });
-  expect(within(models).getAllByRole("option").map(o => o.textContent)).toEqual([
-    "Qwen2.5-7B-Instruct", "Qwen2.5-7B-Instruct-AWQ", "Qwen3-30B-A3B", "gpt-oss-120b",
-  ]);
-  const runs = screen.getByRole("combobox", { name: "Run" });
-  expect(within(runs).getAllByRole("option").map(o => o.textContent)).toEqual([
-    "Historical deployment", "Baseline · Plan", "Expanded · Plan", "Baseline · Apply", "Expanded · Apply", "Auto tool choice · Apply",
-  ]);
-  expect((runs as HTMLSelectElement).value).toBe(recordedScenario.id);
-  expect(offlineRuns.every(run => run.request.model === "Qwen/Qwen2.5-7B-Instruct")).toBe(true);
-  for (const run of [...offlineRuns, ...simulatedRuns]) {
-    choose((run.simulation ? "apply-01/" : "") + run.id);
-    expect(screen.getByText(run.request.raw_request, { selector: "blockquote" })).toBeTruthy();
-    expect(screen.getByText(run.model.revision.slice(0, 8) + "… · 40 hex chars")).toBeTruthy();
-    expect(screen.getByRole("heading", { name: `Deploying ${run.request.model.split("/").at(-1)} on vLLM` })).toBeTruthy();
-    expect(card().textContent).toContain(run.request.model);
-    expect(card().textContent).toContain("A100-80GB");
-    expect(screen.queryByRole("combobox", { name: "Run" }) !== null).toBe(run.request.model === "Qwen/Qwen2.5-7B-Instruct");
-    expect(screen.queryByText("Compare Qwen2.5 baseline and expanded")).toBeNull();
-    expect(screen.queryByLabelText("Include unchanged fields")).toBeNull();
-    expect(screen.queryByText("Reproduce this run")).toBeNull();
-  }
-});
-
-it("keeps the six facts synchronized across historical, baseline, expanded, Plan and Apply", () => {
-  render(<DeploymentWalkthrough />);
-  expect(within(card()).getAllByRole("term").map(e => e.textContent)).toEqual([
-    "Model", "GPU", "Engine", "Context length", "Max concurrent sequences", "Mode",
-  ]);
-  expect(within(card()).getAllByRole("definition").map(e => e.textContent)).toEqual([
-    "Qwen/Qwen2.5-7B-Instruct", "Not recorded", "vLLM", "4,096 tokens", "16", "Apply",
-  ]);
-  for (const [id, context, seqs, mode] of [
-    ["qwen25-baseline", "4,096 tokens", "4", "Plan"], ["qwen25-expanded", "8,192 tokens", "8", "Plan"],
-    ["apply-01/qwen25-baseline", "4,096 tokens", "4", "Apply"], ["apply-01/qwen25-expanded", "8,192 tokens", "8", "Apply"],
-  ]) {
-    choose(id);
-    expect(within(card()).getAllByRole("definition").slice(3).map(e => e.textContent)).toEqual([context, seqs, mode]);
-    fireEvent.click(screen.getByRole("button", { name: "Replay deployment" }));
-    expect(screen.getByText("Playback playing")).toBeTruthy();
-    stage("Approve");
-    expect(screen.getByText(mode === "Apply" ? "Simulated approval decision" : "Deployment approval · Not requested.")).toBeTruthy();
+  expect(within(screen.getByLabelText("Model")).getAllByRole("option")).toHaveLength(4);
+  for (const model of new Set(catalogRuns.map(r => r.request.model))) {
+    const cases = catalogRuns.filter(r => r.request.model === model);
+    fireEvent.change(screen.getByLabelText("Model"), { target: { value: model } });
+    const picker = screen.queryByLabelText("Run", { selector: "select" });
+    expect(Boolean(picker)).toBe(cases.length > 1);
+    if (picker) {
+      expect((picker as HTMLSelectElement).selectedOptions[0].text).toBe("Basic");
+      expect(within(picker).getAllByRole("option").map(o => o.textContent)).toEqual(cases.map(r => r.caseLabel));
+    }
+    for (const run of cases) {
+      if (picker) fireEvent.change(screen.getByRole("combobox", {name: "Run"}), {target: {value: run.runId}});
+      expect(card().textContent).toContain(run.request.context.toLocaleString("en-US") + " tokens");
+      expect(card().textContent).toContain(model);
+      expect(screen.getAllByText("Recorded deployment walkthrough")).toHaveLength(1);
+      const requestText = run.request.raw_request.replace(" Use it for ordinary chat.", "");
+      const command = screen.getByText("Reproduce this run").closest("details")!.querySelector("code")!.textContent!;
+      expect(command).toContain(requestText);
+      expect(command).not.toContain("Use it for ordinary chat.");
+      const labels = ["Verified", "Plan recorded", "Verified", "Approved", "Deployed", "Ready"];
+      for (const [index, name] of ["Request", "Plan", "Configure", "Approve", "Deploy", "Verify"].entries()) {
+        stage(name);
+        const region = screen.getByRole("region", {name});
+        if (name === "Request") expect(region.querySelector("blockquote")?.textContent).toBe(requestText);
+        expect(run.status).toBe("READY");
+        expect(region.querySelector("header > span")?.textContent).toBe(labels[index]);
+        const current = screen.getByRole("list", { name: "Deployment stages" }).querySelector('[aria-current="step"]');
+        expect(current?.textContent).toBe((index + 1) + name + labels[index]);
+      }
+    }
   }
 });
 
 it("edits only the release argument safely, uses the default when cleared and resets on selection", () => {
   const fetchSpy = vi.spyOn(globalThis, "fetch");
-  render(<DeploymentWalkthrough />);
+  render(<DeploymentWalkthrough scenario={recordedScenario} />);
   fireEvent.click(screen.getByText("Reproduce this run"));
   const input = screen.getByRole("textbox", { name: "Release name" });
   expect((input as HTMLInputElement).value).toBe(recordedScenario.configuration.releaseName);
@@ -84,10 +70,8 @@ it("edits only the release argument safely, uses the default when cleared and re
   fireEvent.change(input, { target: { value: "" } });
   expect(command()).toBe(recordedScenario.command);
   fireEvent.change(input, { target: { value: "edited" } });
-  choose("qwen25-baseline");
-  fireEvent.change(screen.getByRole("combobox", { name: "Run" }), { target: { value: recordedScenario.id } });
-  expect((screen.getByLabelText("Release name") as HTMLInputElement).value).toBe(recordedScenario.configuration.releaseName);
-  expect(command()).toBe(recordedScenario.command);
+  fireEvent.change(screen.getByRole("combobox", { name: "Model" }), { target: { value: catalogRuns[3].request.model } });
+  expect(screen.queryByLabelText("Release name")).toBeNull();
   expect(fetchSpy).not.toHaveBeenCalled();
   fetchSpy.mockRestore();
 });
@@ -107,8 +91,7 @@ it("uses recorded engine and hardware evidence without defaulting unknown engine
 });
 
 it("traces Base to its exact YAML token and chart-owned flags to the rendered command", async () => {
-  render(<DeploymentWalkthrough />);
-  choose("apply-01/qwen25-awq"); stage("Configure");
+  originalApply("qwen25-awq"); stage("Configure");
   await screen.findByLabelText("Generated YAML document");
   const selectField = (id: string) => fireEvent.click(document.querySelector('[data-anchor="input/' + id + '"]')!);
   selectField("--dtype");
@@ -119,31 +102,29 @@ it("traces Base to its exact YAML token and chart-owned flags to the rendered co
   const manifest = within(await screen.findByLabelText("Rendered manifest document"));
   expect(manifest.getByRole("button", { name: /--port=8000/, pressed: true }).textContent).toContain("--port=8000");
   expect(screen.getByText("No additions needed.")).toBeTruthy();
-  expect(screen.getByText("Local manifest checks")).toBeTruthy();
+  expect(screen.getByText("Manifest checks")).toBeTruthy();
 });
 
-it("preserves selector focus and stops apply playback at the recorded rejection", async () => {
-  vi.useFakeTimers();
+it("preserves model selector focus after switching to a single-run model", () => {
   render(<DeploymentWalkthrough />);
   const selector = screen.getByRole("combobox", { name: "Model" });
   selector.focus();
-  fireEvent.change(selector, { target: { value: "Qwen/Qwen3-30B-A3B" } });
-  expect(document.activeElement).toBe(screen.getByRole("combobox", { name: "Model" }));
-  const nav = screen.getByRole("list", { name: "Deployment stages" });
-  const before = nav.textContent;
-  fireEvent.click(screen.getByRole("button", { name: "Replay deployment" }));
-  for (let i = 0; i < 5; i++) await act(async () => vi.advanceTimersByTime(1100));
-  expect(screen.getByRole("heading", { name: "Deploy" })).toBeTruthy();
-  expect(screen.getByText("Playback stopped")).toBeTruthy();
-  expect(screen.getByText("Executed deployment inputs differ from the approved payload")).toBeTruthy();
-  expect(nav.textContent).toBe(before);
+  fireEvent.change(selector, {target: {value: catalogRuns[3].request.model}});
+  expect(document.activeElement).toBe(screen.getByRole("combobox", {name: "Model"}));
 });
 
 it("traces both required automatic-choice settings from checked proposals to the two generated documents", async () => {
   render(<DeploymentWalkthrough />);
-  choose("apply-01/qwen25-auto-tool-choice");
-  expect(screen.getByText("Recorded deployment walkthrough")).toBeTruthy();
-  expect(screen.getByText(/Accept chat completions with tool_choice=auto/)).toBeTruthy();
+  const run = catalogRuns.find(entry => entry.id === "qwen25-tool")!;
+  fireEvent.change(screen.getByRole("combobox", { name: "Run" }), { target: { value: run.runId } });
+  const snippet = screen.getByRole("group", {name: "Deployment arguments"});
+  expect(snippet.textContent).toBe("--intended-feature tool_calling \\");
+  const reproduction = screen.getByText("Reproduce this run").closest("details")!;
+  expect(reproduction.open).toBe(false);
+  const command = reproduction.querySelector("code")!.textContent!;
+  for (const token of ["PYTHONPATH=. python -m agent apply", snippet.textContent!, run.request.raw_request.replace(" Use it for ordinary chat.", ""), run.request.image]) {
+    expect(command).toContain(token);
+  }
   stage("Configure");
   await screen.findByLabelText("Generated YAML document");
   for (const token of ["--enable-auto-tool-choice", "--tool-call-parser=hermes"]) {
@@ -161,8 +142,7 @@ it("traces both required automatic-choice settings from checked proposals to the
 }, 15000);
 
 it("keeps simulated permission, a real execution rejection and unreached verification distinct during replay", async () => {
-  render(<DeploymentWalkthrough />);
-  choose("apply-01/qwen3-reasoning");
+  originalApply("qwen3-reasoning");
   const nav = screen.getByRole("list", { name: "Deployment stages" });
   const statuses = nav.textContent;
   fireEvent.click(screen.getByRole("button", { name: "Replay deployment" }));
@@ -180,4 +160,26 @@ it("keeps simulated permission, a real execution rejection and unreached verific
   expect(screen.getByText("Optional")).toBeTruthy();
   expect(within(screen.getByLabelText("Configuration inputs")).getByRole("button", { name: "--reasoning-parser=qwen3" })).toBeTruthy();
   expect(within(screen.getByLabelText("Generated YAML document")).queryByRole("button", { name: /reasoning-parser/ })).toBeNull();
+});
+
+it.each(fixtures)("renders approval, installed command and bounded response for success fixture $run.id", async fixture => {
+  const run = fixture.run as Run;
+  render(<OfflineWalkthrough run={run} documents={fixture.documents} selector={null} />);
+  expect(screen.getByText("Success layout test fixture")).toBeTruthy();
+  const expected = run.configuration.command!.map(t => t.text).join(" ");
+  const highlights = run.caseLabel === "Tool calling" ? ['"--enable-auto-tool-choice"', '"--tool-call-parser=hermes"']
+    : run.caseLabel === "Separate reasoning output" ? ['"--reasoning-parser=qwen3"']
+    : run.caseLabel === "FP16 runtime" ? ['"--dtype=float16"'] : [];
+  for (const [name, title] of [["Configure", "Rendered container command"], ["Approve", "Approved container command"], ["Deploy", "Installed container command"]]) {
+    stage(name);
+    const command = await screen.findByRole("region", {name: title});
+    expect(command.querySelector("code")?.textContent).toBe(expected);
+    expect([...command.querySelectorAll("mark")].map(m => m.textContent)).toEqual(highlights);
+  }
+  expect(screen.getByText("Installed manifest checked")).toBeTruthy();
+  stage("Verify");
+  for (const name of ["Health", "Model ID", "Chat response"]) expect(screen.getByRole("heading", {name})).toBeTruthy();
+  const response = screen.getByText("Response detail").closest("details")!;
+  fireEvent.click(within(response).getByText("Response detail"));
+  expect(JSON.parse(response.querySelector("pre")!.textContent!)).toEqual(run.simulation!.success!.response);
 });

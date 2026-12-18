@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import DeploymentWalkthrough from '../DeploymentWalkthrough';
-import { offlineRuns, simulatedRuns, type Run } from './OfflineWalkthrough';
+import { catalogRuns, offlineRuns, simulatedRuns, type Run } from './OfflineWalkthrough';
 import { Request } from './Request';
 import { fromExportedRun, fromHistoricalRecord, outputValue, phraseMappings, requestChecks, secondaryChecks, type RequestEvidence } from './requestEvidence';
 import { recordedScenario } from '../../data/recordedDeployment';
@@ -13,7 +13,7 @@ beforeEach(() => {
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
-const allRuns = [...offlineRuns, ...simulatedRuns];
+const allRuns = catalogRuns;
 const tab = (name: string) => screen.getByRole('tab', { name });
 function choose(run: Run) {
   fireEvent.change(screen.getByRole('combobox', { name: 'Model' }), { target: { value: run.request.model } });
@@ -25,6 +25,17 @@ function panel() { return screen.getByRole('tabpanel'); }
 describe('Stage 1 through the normal page entry point', () => {
   it.each(allRuns.map(run => [run.runId, run] as const))('shows all three panels and this recording’s evidence: %s', (_, run) => {
     render(<DeploymentWalkthrough />); choose(run);
+    const featureArgs = run.request.intended_features.map(feature => '--intended-feature ' + feature + ' \\');
+    const includedChatBoilerplate = run.request.raw_request.includes(' Use it for ordinary chat.');
+    const checkRequest = () => {
+      const request = screen.getByRole('region', { name: 'Request' });
+      expect(request.textContent).not.toMatch(/PYTHONPATH|--kube-context|--release-name|--image|Equivalent agent invocation/);
+      if (includedChatBoilerplate) expect(request.textContent).not.toMatch(/ordinary chat|workload_hint|supported workload|Preserved verbatim/i);
+      const group = within(request).queryByRole('group', { name: 'Deployment arguments' });
+      expect(Array.from(group?.querySelectorAll('code') ?? [], code => code.textContent)).toEqual(featureArgs);
+      if (!featureArgs.length) expect(group).toBeNull();
+    };
+    checkRequest();
     expect(tab('Deterministic verifier').getAttribute('aria-selected')).toBe('true');
     const checks = within(panel().querySelector("table")!);
     expect(checks.getByRole('columnheader', { name: 'Check' })).toBeTruthy();
@@ -33,11 +44,17 @@ describe('Stage 1 through the normal page entry point', () => {
     expect(checks.queryByRole('row', { name: /^Target node/ })).toBeNull();
     expect(screen.getByText('Draft and provenance checks').closest('details')!.open).toBe(false);
     fireEvent.click(tab('LLM draft'));
+    checkRequest();
     expect(document.querySelectorAll('blockquote')).toHaveLength(1);
-    expect(document.querySelector('blockquote')!.textContent).toBe(run.request.raw_request);
-    expect(screen.getByText('Saved draft JSON').closest('details')!.open).toBe(false);
-    expect(JSON.parse(document.querySelector('pre')!.textContent!)).toEqual(fromExportedRun(run).draft);
+    const expectedRequest = run.request.raw_request.replace(' Use it for ordinary chat.', '');
+    expect(document.querySelector('blockquote')!.textContent).toBe(expectedRequest);
+    const json = screen.getByText(includedChatBoilerplate ? 'Draft JSON' : 'Saved draft JSON').closest('details')!;
+    expect(json.open).toBe(false);
+    expect(JSON.parse(json.querySelector('pre')!.textContent!)).toEqual({
+      ...fromExportedRun(run).draft, raw_request: expectedRequest,
+    });
     fireEvent.click(tab('Verified request'));
+    checkRequest();
     expect(within(panel()).getByRole('heading', { name: 'Output to Plan' })).toBeTruthy();
     expect(within(panel()).getByText(run.request.model)).toBeTruthy();
     expect(within(panel()).getByText('Deferred to Plan')).toBeTruthy();
@@ -47,34 +64,31 @@ describe('Stage 1 through the normal page entry point', () => {
     expect(within(panel()).getByText(run.model.revision)).toBeTruthy();
   });
 
-  it('retains baseline 4096/4, expanded 8192/8, historical 4096/16 and GPT-OSS 1 without cross-run substitution', () => {
+  it('keeps reasoning and auto-tool-choice outside the sentence and draft mappings', () => {
     render(<DeploymentWalkthrough />);
-    expect(recordedScenario.request).toMatch(/4096/); expect(recordedScenario.request).toMatch(/16/);
-    expect(screen.getByText('Request checks not recorded')).toBeTruthy();
-    for (const [run, context, sequences] of [[offlineRuns[0], '4,096', '4'], [offlineRuns[1], '8,192', '8'],
-      [simulatedRuns.find(r => r.id === 'gptoss120b-mxfp4')!, '4,096', '1']] as const) {
-      choose(run); fireEvent.click(tab('Verified request'));
-      const output = within(panel());
-      expect(output.getByText(context + ' tokens')).toBeTruthy();
-      expect(output.getByText(sequences, { selector: 'dd' })).toBeTruthy();
+    for (const id of ['qwen3-reasoning', 'qwen25-tool']) {
+      const run = catalogRuns.find(r => r.id === id)!; choose(run);
+      fireEvent.click(tab('LLM draft'));
+      expect(document.querySelector('blockquote')!.textContent).toBe(run.request.raw_request.replace(' Use it for ordinary chat.', ''));
+      expect(screen.getByText('Run input')).toBeTruthy();
+      expect(JSON.parse(screen.getByText(/^(Saved draft|Draft) JSON$/).closest('details')!.querySelector('pre')!.textContent!)).not.toHaveProperty('intended_features');
     }
   });
 
-  it('keeps reasoning and auto-tool-choice outside the sentence and draft mappings', () => {
-    render(<DeploymentWalkthrough />);
-    for (const id of ['qwen3-reasoning', 'qwen25-auto-tool-choice']) {
-      const run = simulatedRuns.find(r => r.id === id)!; choose(run);
-      expect(screen.getByText('Additional run input').parentElement!.textContent).toContain(run.request.feature_request ?? 'reasoning');
-      fireEvent.click(tab('LLM draft'));
-      expect(document.querySelector('blockquote')!.textContent).toBe(run.request.raw_request);
-      expect(document.querySelector('[data-source-field="workload_hint"]')).toBeNull();
-      expect(document.querySelectorAll('[data-source-field]')).toHaveLength(4);
-    }
+  it('links the explicit FP16 phrase to the extracted dtype and shows its verified source', () => {
+    render(<DeploymentWalkthrough />); choose(catalogRuns.find(r => r.id === 'qwen25-fp16')!);
+    expect(document.querySelector('blockquote strong')?.textContent).toBe('runtime dtype float16');
+    expect(within(panel().querySelector('table')!).getByRole('row', { name: /Runtime dtype/ }).textContent).toContain('float16 → float16');
+    fireEvent.click(tab('LLM draft'));
+    fireEvent.click(screen.getByRole('button', { name: /runtime_dtype = float16/ }));
+    expect(document.querySelector('[data-source-field="runtime_dtype"][data-active="true"]')?.textContent).toBe('runtime dtype float16');
+    fireEvent.click(tab('Verified request'));
+    expect(screen.getByText('float16 · user request · verifier')).toBeTruthy();
   });
 
   it('supports keyboard cards and focus/click phrase-to-row selection', async () => {
     const user = userEvent.setup();
-    render(<DeploymentWalkthrough />); choose(offlineRuns[0]);
+    render(<DeploymentWalkthrough />); choose(catalogRuns[3]);
     tab('Deterministic verifier').focus(); await user.keyboard('{ArrowLeft}');
     expect(tab('LLM draft').getAttribute('aria-expanded')).toBe('true');
     expect(document.activeElement).toBe(tab('LLM draft'));
@@ -87,17 +101,17 @@ describe('Stage 1 through the normal page entry point', () => {
     expect(document.querySelector('[data-source-field="max_num_seqs"]')!.getAttribute('data-active')).toBe('true');
     tab('LLM draft').focus(); await user.keyboard('{End}');
     expect(tab('Verified request').getAttribute('aria-selected')).toBe('true');
-    expect(screen.queryByText('Saved draft JSON')).toBeNull();
+    expect(screen.queryByText(/^(Saved draft|Draft) JSON$/)).toBeNull();
   });
 
   it('animates in sentence order, cancels on tab/stage changes, and resets by full Plan/Apply identity', () => {
-    vi.useFakeTimers(); render(<DeploymentWalkthrough />); choose(offlineRuns[0]);
+    vi.useFakeTimers(); render(<DeploymentWalkthrough />); choose(catalogRuns[3]);
     fireEvent.click(tab('LLM draft'));
     const selected = () => document.querySelector('[data-source-field][data-active="true"]')?.getAttribute('data-source-field');
     expect(selected()).toBe('model_candidate');
     act(() => vi.advanceTimersByTime(1700)); expect(selected()).toBe('engine');
     act(() => vi.advanceTimersByTime(1700)); expect(selected()).toBe('max_model_len');
-    choose(simulatedRuns[0]);
+    choose(catalogRuns[4]);
     expect(tab('Deterministic verifier').getAttribute('aria-selected')).toBe('true');
     act(() => vi.advanceTimersByTime(10000)); expect(selected()).toBeUndefined();
     fireEvent.click(tab('LLM draft')); expect(selected()).toBe('model_candidate');
@@ -109,7 +123,7 @@ describe('Stage 1 through the normal page entry point', () => {
 
   it('does not autoplay with reduced motion and still supports manual selection', () => {
     vi.useFakeTimers(); vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
-    render(<DeploymentWalkthrough />); choose(offlineRuns[0]); fireEvent.click(tab('LLM draft'));
+    render(<DeploymentWalkthrough />); choose(catalogRuns[3]); fireEvent.click(tab('LLM draft'));
     act(() => vi.advanceTimersByTime(10000));
     expect(document.querySelector('[data-source-field][data-active="true"]')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /max_model_len = 4,096/ }));
@@ -118,7 +132,7 @@ describe('Stage 1 through the normal page entry point', () => {
   });
 
   it('historical Qwen has no draft, ticks, captured sequence count, or animation', () => {
-    vi.useFakeTimers(); render(<DeploymentWalkthrough />);
+    vi.useFakeTimers(); render(<DeploymentWalkthrough scenario={recordedScenario} />);
     expect(screen.getByText('Request checks not recorded')).toBeTruthy();
     fireEvent.click(tab('LLM draft')); expect(screen.getByText('Draft not recorded')).toBeTruthy();
     expect(document.querySelector('blockquote')!.textContent).toBe(recordedScenario.request);
@@ -152,7 +166,11 @@ describe('evidence boundaries and display matching', () => {
   it('validates actual evidence and only includes workload/target checks when their Request path supports them', () => {
     const record = fromExportedRun(offlineRuns[0]);
     expect(requestChecks(record).every(c => c.result === 'Pass')).toBe(true);
-    expect(requestChecks(record).some(c => c.name === 'Workload')).toBe(true);
+    expect(requestChecks(record).some(c => c.name === 'Workload')).toBe(false);
+    const explicit = fromExportedRun({ ...offlineRuns[0], request: {
+      ...offlineRuns[0].request, raw_request: 'Serve this model for chat.',
+    } });
+    expect(requestChecks(explicit).find(c => c.name === 'Workload')?.result).toBe('Pass');
     const qwen3 = fromExportedRun(simulatedRuns.find(r => r.id === 'qwen3-reasoning')!);
     expect(requestChecks(qwen3).find(c => c.name === 'Context')!.evidence).toBe('0 < 4,096 ≤ 40,960 tokens');
     expect(requestChecks(qwen3).some(c => c.name === 'Workload')).toBe(false);
@@ -181,7 +199,7 @@ describe('evidence boundaries and display matching', () => {
     expect(outputValue('runtime_dtype', record.verified!.runtime_dtype)).toBe('bfloat16 · from config');
     const checks = secondaryChecks(record);
     expect(checks.every(c => c.result === 'Pass')).toBe(true);
-    expect(checks.length).toBe(Object.values(record.verified!).filter(Boolean).length + 3);
+    expect(checks.length).toBe(Object.values(record.verified!).filter(Boolean).length + 2);
     record.verified!.engine!.verified_by = null;
     expect(secondaryChecks(record).find(c => c.name === 'engine')!.result).toBe('Review');
   });

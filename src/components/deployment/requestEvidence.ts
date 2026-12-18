@@ -8,7 +8,9 @@ export interface Provenance {
 export interface RequestEvidence {
   id: string;
   sentence: string;
-  additionalInput?: string;
+  editedForDisplay?: boolean;
+  agentArgv?: string[];
+  features?: string[];
   draft: Record<string, unknown> | null;
   verified: Record<string, Provenance | null | undefined> | null;
   evidence: {
@@ -21,13 +23,30 @@ export interface RequestEvidence {
 }
 const records = projection.runs as Record<string, typeof projection.runs[keyof typeof projection.runs]>;
 
+export function displayRequest(text: string): string {
+  return text.replaceAll(' Use it for ordinary chat.', '');
+}
+
 export function fromExportedRun(run: Run): RequestEvidence {
-  const saved = records[run.runId];
+  const saved = records[run.manifestHash];
+  const sentence = displayRequest(run.request.raw_request);
+  const editedForDisplay = sentence !== run.request.raw_request;
+  const draft: RequestEvidence['draft'] = saved?.draft ? { ...saved.draft } : null;
+  const verified: RequestEvidence['verified'] = saved
+    ? { ...Object.fromEntries(saved.returnedNullFields.map(key => [key, null])), ...run.verified } : null;
+  if (editedForDisplay) {
+    if (draft && typeof draft.raw_request === 'string') draft.raw_request = displayRequest(draft.raw_request);
+    // The recorder's stock chat sentence also produced a verifier row marked user_said.
+    if (!/\bchat\b/i.test(sentence)) {
+      if (draft?.workload_hint === 'chat' || draft?.workload_hint === 'ordinary chat') delete draft.workload_hint;
+      if (verified?.workload_hint?.value === 'chat') delete verified.workload_hint;
+    }
+  }
   return {
-    id: run.runId, sentence: run.request.raw_request,
-    additionalInput: run.request.feature_request ?? (run.request.intended_features.length ? run.request.intended_features.join(', ') : undefined),
-    draft: saved?.draft ?? null,
-    verified: saved ? { ...Object.fromEntries(saved.returnedNullFields.map(key => [key, null])), ...run.verified } : null,
+    id: run.manifestHash, sentence, editedForDisplay,
+    agentArgv: run.request.agent_argv ?? (saved && 'agentArgv' in saved ? saved.agentArgv : undefined),
+    features: run.request.intended_features,
+    draft, verified,
     evidence: saved ?? null,
   };
 }
@@ -56,7 +75,7 @@ export function outputValue(field: string, provenance: Provenance | null | undef
   const formatted = field === 'engine' && value === 'vllm' ? 'vLLM' : formatValue(value);
   const units = field === 'max_model_len' && typeof value === 'number' ? ' tokens' : '';
   const source = chosen_by === 'hf_config.dtype' ? ' · from config' : chosen_by && field !== 'config_revision' ? ' · defaulted by ' + chosen_by : '';
-  return formatted + units + source;
+  return formatted + units + (field === 'runtime_dtype' && provenance.user_said ? ' · user request · ' + verified_by : source);
 }
 
 export interface Mapping { field: string; start: number; end: number }
@@ -74,6 +93,8 @@ export function phraseMappings(sentence: string, draft: Record<string, unknown>)
     } else if (field === 'max_num_seqs' && typeof value === 'number') {
       const number = '(?:' + escape(String(value)) + '|' + escape(value.toLocaleString('en-US')) + ')';
       pattern = `\\b${number}\\s+(?:concurrent\\s+|parallel\\s+)?sequences?\\b|\\bmax(?:imum)?(?:\\s+concurrent)?\\s+sequences?\\s*(?:of|:|=)?\\s*${number}\\b`;
+    } else if (field === 'runtime_dtype' && /^(fp16|float16|half)$/i.test(String(value))) {
+      pattern = '\\b(?:FP16 for runtime|runtime dtype float16)\\b';
     } else if (['model_candidate', 'engine', 'workload_hint', 'target_node', 'config_revision'].includes(field) && typeof value === 'string' && value) {
       pattern = `(?<![\\w/.-])${escape(value)}(?![\\w/.-])`;
     } else continue;
@@ -113,8 +134,10 @@ export function requestChecks(record: RequestEvidence): Check[] {
     const n = v.max_num_seqs?.value;
     add('Max sequences', `${formatValue(n)} · positive integer`, typeof n === 'number' && Number.isInteger(n) && n > 0 && n === draft.max_num_seqs);
   } else if (v.max_num_seqs) rows.push({ name: 'Max sequences', evidence: outputValue('max_num_seqs', v.max_num_seqs), result: v.max_num_seqs.value === null ? 'Deferred' : 'Defaulted' });
+  if (userChecked('runtime_dtype', 'verifier')) add('Runtime dtype',
+    `${draft.runtime_dtype} → ${v.runtime_dtype?.value} · verifier`, Boolean(v.runtime_dtype?.value));
   if (userChecked('workload_hint', 'verifier')) add('Workload', `${formatValue(v.workload_hint?.value)} · supported workload`,
-    projection.rules.workloads.includes(String(v.workload_hint?.value)) && String(draft.workload_hint).toLowerCase() === v.workload_hint?.value);
+    projection.rules.workloads.includes(String(v.workload_hint?.value)) && String(draft.workload_hint).toLowerCase().replace(/^ordinary chat$/, 'chat') === v.workload_hint?.value);
   // fleet_state provenance is emitted only after Request-time reachability verification.
   if (userChecked('target_node', 'fleet_state')) add('Target node', `${formatValue(v.target_node?.value)} · reachable in Request fleet check`, draft.target_node === v.target_node?.value);
   return rows;
@@ -124,7 +147,8 @@ export function secondaryChecks(record: RequestEvidence): Check[] {
   if (!draft || !verified || !evidence) return [];
   const row = (name: string, text: string, valid: boolean): Check => ({ name, evidence: text, result: valid ? 'Pass' : 'Review' });
   return [row('Draft schema', 'DeploymentRequestDraft · extract_draft', evidence.schemaAccepted),
-    row('Request text', 'Preserved verbatim', draft.raw_request === record.sentence && evidence.originalRequest === record.sentence),
+    ...(record.editedForDisplay ? [] : [row('Request text', 'Preserved verbatim',
+      draft.raw_request === record.sentence && evidence.originalRequest === record.sentence)]),
     row('Unsupported mentions', 'unsupported_mentions = []', Array.isArray(draft.unsupported_mentions) && draft.unsupported_mentions.length === 0),
     ...Object.entries(verified).flatMap(([field, p]) => p ? [row(field,
       [p.verified_by && `Checker: ${p.verified_by}`, p.chosen_by && `Selection rule: ${p.chosen_by}`].filter(Boolean).join(' · ') || 'No named checker or selection rule',

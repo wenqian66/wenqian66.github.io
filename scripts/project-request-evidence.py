@@ -9,6 +9,7 @@ import ast
 import hashlib
 import importlib.util
 import json
+import subprocess
 from pathlib import Path
 
 WEBSITE = Path(__file__).resolve().parents[1]
@@ -30,7 +31,7 @@ def require(condition, message):
 
 def project(backend):
     audit = backend / 'docs/audits/offline-deployment-walkthrough'
-    manifests = {read(p)['run_id']: p for p in audit.rglob('manifest.json')}
+    manifests = {digest(p): p for p in audit.rglob('manifest.json')}
     spec = importlib.util.spec_from_file_location('request_schema', backend / 'tools/deployment_request.py')
     schema = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(schema)
@@ -38,31 +39,40 @@ def project(backend):
     rules = {n.targets[0].id: ast.literal_eval(n.value) for n in tree.body
              if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name)
              and n.targets[0].id in {'KNOWN_ENGINES', 'WORKLOAD_HINTS'}}
-    configs = list((backend / 'fit_service').rglob('config.json'))
+    configs = [p for directory in ['fit_service/bundles', 'fit_service/.runtime/models']
+               for p in (backend / directory).rglob('config.json')]
     records = {}
-    for exported in ['runs.json', 'simulation/runs.json']:
+    for exported in ['runs.json', 'simulation/runs.json', 'simulation/catalog/runs.json']:
         for run in read(WEBSITE / 'src/data/offlineWalkthrough' / exported)['runs']:
-            manifest_path = manifests[run['runId']]
+            manifest_path = manifests[run['manifestHash']]
             root, meta = manifest_path.parent, read(manifest_path)
-            require(digest(manifest_path) == run['manifestHash'], 'Exported manifest differs: ' + run['runId'])
-            names = ['request.json', 'artifacts/005-parsed.json', 'artifacts/006-model-identity.json',
-                     'artifacts/007-verified.json', 'model-and-engine-inputs.json', 'events.jsonl', 'source-hashes.json']
+            require(meta['run_id'] == run['runId'], 'Exported run identity differs: ' + run['runId'])
+            events = [json.loads(line) for line in (root / 'events.jsonl').read_text().splitlines()]
+            events = [e for e in events if e['attempt'] == events[-1]['attempt']]
+            def artifact(stage):
+                event, = [e for e in events if e['stage'] == stage]
+                return event['outputs'][-1]
+            parsed_path, identity_path, verified_path = map(artifact, ['parsed', 'model-identity', 'verified'])
+            names = ['request.json', parsed_path, identity_path, verified_path,
+                     'model-and-engine-inputs.json', 'events.jsonl', 'source-hashes.json']
             for name in names:
                 require(digest(root / name) == meta['hashes'][name], 'Artifact changed: ' + name)
             sources = read(root / 'source-hashes.json')
             for name in ['agent/nl_extractor.py', 'agent/verifier.py', 'tools/deployment_request.py', 'tools/hf_config.py']:
-                require(digest(backend / name) == sources[name], 'Recorded code differs: ' + name)
+                if digest(backend / name) != sources[name]:
+                    # Historical attempts predate support for "FP16 for runtime".
+                    historical = subprocess.check_output(['git', 'show', '35dbf0d:' + name], cwd=backend)
+                    require(hashlib.sha256(historical).hexdigest() == sources[name], 'Recorded code differs: ' + name)
             request = read(root / 'request.json')
-            draft = read(root / 'artifacts/005-parsed.json')
-            identity = read(root / 'artifacts/006-model-identity.json')
-            verified = read(root / 'artifacts/007-verified.json')
+            draft = read(root / parsed_path)
+            identity = read(root / identity_path)
+            verified = read(root / verified_path)
             inputs = read(root / 'model-and-engine-inputs.json')
-            events = [json.loads(line) for line in (root / 'events.jsonl').read_text().splitlines()]
             def returned(stage, symbol, output):
                 return any(e['stage'] == stage and e['symbol'] == symbol and e['outcome'] == 'returned'
                            and e['source'] == 'actual_code_execution' and output in e['outputs'] for e in events)
-            require(returned('parsed', 'agent.nl_extractor.extract_draft', 'artifacts/005-parsed.json'), 'No extraction return')
-            require(returned('verified', 'agent.verifier.verify', 'artifacts/007-verified.json'), 'No verifier return')
+            require(returned('parsed', 'agent.nl_extractor.extract_draft', parsed_path), 'No extraction return')
+            require(returned('verified', 'agent.verifier.verify', verified_path), 'No verifier return')
             # Validate using the exact schema whose hash the recording retained.
             schema.DeploymentRequestDraft.model_validate(draft)
             schema.DeploymentRequest.model_validate(verified)
@@ -79,12 +89,25 @@ def project(backend):
             # These recordings declare the limit directly; do not infer AutoConfig defaults.
             context = config.get('text_config', config).get('max_position_embeddings')
             require(isinstance(context, int) and context > 0, 'No explicit model context limit')
-            records[run['runId']] = {
+            argv = request.get('agent_argv')
+            if argv is None and run.get('caseLabel'):
+                fleet_path = artifact('fleet')
+                require(digest(root / fleet_path) == meta['hashes'][fleet_path], 'Fleet artifact differs')
+                names.append(fleet_path)
+                contexts = {node['source']['kubernetes_context'] for node in read(root / fleet_path).values()}
+                context_name, = contexts
+                argv = ['apply', '--kube-context', context_name, '--release-name', request['release_name'],
+                        '--image', request['image']]
+                for feature in request['intended_features']:
+                    argv.extend(['--intended-feature', feature])
+                argv.append(request['raw_request'])
+            records[run['manifestHash']] = {
+                **({'agentArgv': argv} if argv else {}),
                 'draft': draft, 'identity': identity, 'modelContextLimit': context,
                 'originalRequest': verified['original_request'],
                 'returnedNullFields': [k for k, v in verified.items() if v is None],
-                'schemaAccepted': returned('parsed', 'agent.nl_extractor.extract_draft', 'artifacts/005-parsed.json'),
-                'verifierReturned': returned('verified', 'agent.verifier.verify', 'artifacts/007-verified.json'),
+                'schemaAccepted': returned('parsed', 'agent.nl_extractor.extract_draft', parsed_path),
+                'verifierReturned': returned('verified', 'agent.verifier.verify', verified_path),
                 'sources': {'manifest': str(manifest_path.relative_to(backend)),
                             'configSha256': config_hash, 'revision': inputs['revision'],
                             'artifacts': {name: meta['hashes'][name] for name in names},

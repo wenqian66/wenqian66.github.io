@@ -3,6 +3,7 @@ import { act } from "react";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { configurationExamples } from "../../data/configurationExamples";
+import { recordedScenario } from "../../data/recordedDeployment";
 import DeploymentWalkthrough from "../DeploymentWalkthrough";
 import { ConfigureExplorer } from "./ConfigureExplorer";
 
@@ -139,7 +140,7 @@ it.each([false, true])("pauses, resumes, steps once and restarts with reduced mo
 });
 
 it("unmounts the local clock on leaving Configure and keeps recorded artifacts independent", () => {
-  render(<DeploymentWalkthrough />);
+  render(<DeploymentWalkthrough scenario={recordedScenario} />);
   fireEvent.click(button(/3Configure/));
   expect(screen.getByText("Interactive example")).toBeTruthy();
   click("Play assembly"); tick(2000);
@@ -156,7 +157,7 @@ it("unmounts the local clock on leaving Configure and keeps recorded artifacts i
 });
 
 it("enters recorded arguments on replay and transfers clock ownership when exploring or resuming", () => {
-  render(<DeploymentWalkthrough />);
+  render(<DeploymentWalkthrough scenario={recordedScenario} />);
   fireEvent.click(button("Replay deployment")); tick(850); tick(850);
   expect(screen.getByRole("tab", { name: "Recorded arguments" }).getAttribute("aria-selected")).toBe("true");
   fireEvent.click(screen.getByRole("tab", { name: "Explore configuration" }));

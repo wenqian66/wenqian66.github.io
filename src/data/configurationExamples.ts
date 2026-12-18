@@ -23,6 +23,7 @@ export interface ConfigItem {
   disposition?: "Accepted" | "Blocked" | "Optional" | "Rejected" | "Already satisfied" | "Pending refit";
   group?: string;
   quote?: string;
+  modelQuote?: string;
 }
 type Capture = (typeof captures)[number];
 export interface OutputFragment {
@@ -33,6 +34,8 @@ export interface OutputFragment {
   end: number;
   value: string | boolean;
 }
+
+export interface CommandToken { text: string; value: string }
 
 export interface AssemblyTrace {
   id: string;
@@ -46,8 +49,11 @@ export interface AssemblyTrace {
   yaml: string | null;
   fragments: OutputFragment[];
   recording?: {
+    command?: CommandToken[];
+    highlights?: string[];
     source: string | null;
     summary: string;
+    zeroEvidence?: { source_path: string; source_text: string; reason: string };
     manifest: string | null;
     commandFragments: OutputFragment[];
     refits: { reason: string; changes: string[] }[];

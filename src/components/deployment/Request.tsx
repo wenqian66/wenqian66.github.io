@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { draftFields, formatValue, outputValue, phraseMappings, requestChecks, requestFields,
   secondaryChecks, shortRevision, type Check, type RequestEvidence } from './requestEvidence';
+import { FeatureArguments } from './DeploymentCommand';
 import './Request.css';
 
 const panels = ['LLM draft', 'Deterministic verifier', 'Verified request'] as const;
@@ -13,7 +14,7 @@ function RequestPanels({ record, reducedMotion }: { record: RequestEvidence; red
   const [selected, setSelected] = useState(1);
   const id = useId();
   return <div className="request-stage" data-request-run={record.id}>
-    {selected !== 0 && <Sentence sentence={record.sentence} />}
+    {selected !== 0 && <Sentence record={record} />}
     <div className="request-cards" role="tablist" aria-label="Request verification flow">
       {panels.map((label, index) => <Fragment key={label}>
         {index > 0 && <span className="request-connector" aria-hidden="true">→</span>}
@@ -27,7 +28,6 @@ function RequestPanels({ record, reducedMotion }: { record: RequestEvidence; red
           }}>{label}<span aria-hidden="true">{selected === index ? '⌃' : '⌄'}</span></button>
       </Fragment>)}
     </div>
-    {record.additionalInput && <p className="request-additional"><strong>Additional run input</strong> · {record.additionalInput}</p>}
     {panels.map((label, index) => <div key={label} role="tabpanel" hidden={selected !== index}
       id={`${id}-panel-${index}`} aria-labelledby={`${id}-tab-${index}`}>
       {selected === index && (index === 0 ? <Draft record={record} reducedMotion={reducedMotion} /> :
@@ -35,8 +35,17 @@ function RequestPanels({ record, reducedMotion }: { record: RequestEvidence; red
     </div>)}
   </div>;
 }
-function Sentence({ sentence }: { sentence: string }) {
-  return <section className="request-sentence"><h3>User request</h3><blockquote>{sentence}</blockquote></section>;
+function RunInput({ record }: { record: RequestEvidence }) {
+  return Boolean(record.features?.length) && <p className="mt-3 text-sm"><strong>Run input</strong><br />
+    <code>intended_features = {JSON.stringify(record.features)}</code></p>;
+}
+function Sentence({ record }: { record: RequestEvidence }) {
+  const { sentence, draft } = record;
+  const dtype = draft && phraseMappings(sentence, draft).find(mapping => mapping.field === 'runtime_dtype');
+  return <section className="request-sentence"><h3>User request</h3>
+    <FeatureArguments record={record} />
+    <blockquote>{dtype ? <>{sentence.slice(0, dtype.start)}<strong>{sentence.slice(dtype.start, dtype.end)}</strong>{sentence.slice(dtype.end)}</> : sentence}</blockquote>
+  </section>;
 }
 function Missing({ children }: { children: string }) { return <p className="request-missing" role="note">{children}</p>; }
 
@@ -92,13 +101,13 @@ function Draft({ record, reducedMotion }: { record: RequestEvidence; reducedMoti
   for (const mapping of mappings) {
     parts.push(sentence.slice(cursor, mapping.start));
     parts.push(<span key={mapping.field} ref={node => { if (node) phrases.current.set(mapping.field, node); else phrases.current.delete(mapping.field); }}
-      data-source-field={mapping.field} data-active={active === mapping.field} className="request-phrase">{sentence.slice(mapping.start, mapping.end)}</span>);
+      data-source-field={mapping.field} data-active={active === mapping.field} className={"request-phrase" + (mapping.field === "runtime_dtype" ? " bg-accent-soft" : "")}>{sentence.slice(mapping.start, mapping.end)}</span>);
     cursor = mapping.end;
   }
   parts.push(sentence.slice(cursor));
   return <div>
     <div className="request-draft" ref={container}>
-      <section className="request-source request-box"><h3>User request</h3><blockquote>{parts}</blockquote></section>
+      <section className="request-source request-box"><h3>User request</h3><FeatureArguments record={record} /><blockquote>{parts}</blockquote></section>
       <section className="request-box request-draft-fields"><h3>Draft</h3>
         {!draft ? <Missing>Draft not recorded</Missing> : <div className="request-rows">{draftFields.filter(field =>
           ['model_candidate', 'engine', 'max_model_len', 'max_num_seqs'].includes(field) ||
@@ -111,14 +120,16 @@ function Draft({ record, reducedMotion }: { record: RequestEvidence; reducedMoti
             onClick={() => select(field)} onFocus={() => select(field)}>{contents}</button> :
             <div key={field} className="request-draft-row" data-draft-field={field}>{contents}</div>;
         })}</div>}
+        <RunInput record={record} />
       </section>
       {path && <svg className="request-arrow" aria-hidden="true" data-arrow-field={active}>
         <defs><marker id={arrowId} markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="currentColor" /></marker></defs>
         <path d={path} fill="none" stroke="currentColor" strokeWidth="2" markerEnd={`url(#${arrowId})`} />
       </svg>}
     </div>
-    {draft && <><p className="request-caption">Phrase links are display matches to the saved draft, not recorded token alignments. Select a linked row to inspect its source.</p>
-      <details className="request-disclosure"><summary>Saved draft JSON</summary><pre>{JSON.stringify(draft, null, 2)}</pre></details></>}
+    {draft && <><p className="request-caption">Select a draft field to highlight its matching phrase.</p>
+      <details className="request-disclosure"><summary>{record.editedForDisplay ? 'Draft JSON' : 'Saved draft JSON'}</summary>
+        <pre>{JSON.stringify(draft, null, 2)}</pre></details></>}
   </div>;
 }
 function Ticket({ rows }: { rows: Check[] }) {
@@ -139,8 +150,8 @@ function Verified({ record }: { record: RequestEvidence }) {
   return <section className="request-box request-output"><h3>Output to Plan</h3>
     <dl>{requestFields.map(([field, label]) => {
       const p = record.verified![field];
-      return <div key={field}><dt>{label}</dt><dd>{field === 'config_revision' && typeof p?.value === 'string' ?
+      return <div key={field} className={field === "runtime_dtype" && p?.user_said ? "bg-accent-soft" : undefined}><dt>{label}</dt><dd>{field === 'config_revision' && typeof p?.value === 'string' ?
         <details><summary>{shortRevision(p.value)}</summary><code>{p.value}</code></details> : outputValue(field, p)}</dd></div>;
-    })}</dl>
+    })}{record.features?.length ? <div><dt>Requested feature</dt><dd>{record.features.join(", ")} · deployment CLI</dd></div> : null}</dl>
   </section>;
 }

@@ -2,6 +2,7 @@ import { useEffect, useReducer } from "react";
 import {
   assemblySteps, configurationExamples, exampleLabels, type AssemblyTrace, type ConfigurationExample, type ExampleId,
 } from "../../data/configurationExamples";
+import { ContainerCommand } from "./ContainerCommand";
 import { ConfigurationCanvas } from "./ConfigurationCanvas";
 import "./configure.css";
 
@@ -79,8 +80,21 @@ export function ConfigureExplorer({ reducedMotion, trace }: { reducedMotion: boo
         <span aria-hidden="true">{index + 1}</span>{name}</button>)}
     </nav>
     <p className="sr-only" role="status">Step {step + 1} of {assemblySteps.length}. {steps[step]}.{step === 2 && " " + validation + ". " + (example.expert[0]?.validation ?? "")}</p>
+    {step === 2 && ["codex_cli", "configured_llm"].includes(example.recording?.source ?? "") &&
+      <table className="mb-3 w-full text-left text-sm">
+        <thead><tr><th>Proposal</th><th>Source</th><th>Decision</th></tr></thead>
+        <tbody>{example.recording?.zeroEvidence && <tr><td>No extra flags required</td><td>
+          <details><summary>{example.recording.zeroEvidence.source_path}</summary>
+            <blockquote>{example.recording.zeroEvidence.source_text}</blockquote><p>{example.recording.zeroEvidence.reason}</p>
+          </details></td><td>Validated</td></tr>}
+          {example.expert.map(item => <tr key={item.id}><td><code>{item.representation}</code></td>
+            <td><details><summary>{item.source}</summary><blockquote>{item.quote}</blockquote>{item.modelQuote && <blockquote>{item.modelQuote}</blockquote>}</details></td>
+            <td>{item.disposition}</td></tr>)}</tbody>
+      </table>}
     <ConfigurationCanvas key={example.id + "/" + example.context} example={example} step={step} selected={selected} settled={state.settled} reducedMotion={reducedMotion}
       onSelect={id => dispatch({ type: "select", id })} />
+    {step >= 3 && example.recording?.command && <ContainerCommand title="Rendered container command"
+      tokens={example.recording.command} highlight={item ? [item.representation] : example.recording.highlights ?? []} />}
     <section className="assembly-detail" aria-label="Selected configuration item">
       {item ? <>
         <header><span className="assembly-kind" data-origin={item.origin}>{item.origin}</span><h4>{item.name}</h4><code>{item.value}</code></header>
@@ -90,7 +104,7 @@ export function ConfigureExplorer({ reducedMotion, trace }: { reducedMotion: boo
           <dt>Original source</dt><dd><code>{item.source}</code></dd>
           {item.quote && <><dt>{trace ? "Quoted evidence" : "Fixture evidence"}</dt><dd>“{item.quote}”</dd></>}
           <dt>Operation</dt><dd><code>{item.origin === "Expert" ? "resolve_expert_args → " + (item.disposition === "Blocked" && step >= 2 ? "CONFIG_NEEDS_REVIEW" : step >= 3 ? "apply_expert_args" : "validation") : item.id.startsWith("--") ? "build_engine_args → gen_vllm" : "DeployPlan → gen_vllm"}</code></dd>
-          <dt>Destination</dt><dd>{step === 4 ? parts.map(part => part.id).join(", ") || example.recording?.commandFragments.find(part => part.item === item.id)?.id || (item.origin === "Expert" ? "No output destination for this proposal" : "Chart-managed launch command") :
+          <dt>Destination</dt><dd>{step === 4 ? [...parts, ...(example.recording?.commandFragments.filter(part => part.item === item.id) ?? [])].map(part => part.id).join(", ") || (item.origin === "Expert" ? "No output destination for this proposal" : "Chart-managed launch command") :
             step === 2 && last === 2 ? "Generation stopped at Expert validation." :
             step >= 3 && item.disposition === "Accepted" ? "DeployPlan.extra_launch_flags" : "Helm values pending"}</dd>
         </dl></details>

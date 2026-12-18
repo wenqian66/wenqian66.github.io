@@ -5,9 +5,10 @@ interface Props {
   title: string;
   description?: string;
   wide?: boolean;
+  showPreviewNote?: boolean;
 }
 
-const { title, description = "Projects and small engineering tools.", wide = false } = Astro.props;
+const { title, description = "Projects and small engineering tools.", wide = false, showPreviewNote = true } = Astro.props;
 const path = Astro.url.pathname;
 const nav = [
   { href: "/", label: "Home" },
@@ -50,10 +51,10 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
     <main id="main" class:list={["mx-auto px-4 py-10 sm:px-6", wide ? "max-w-6xl" : "max-w-3xl"]}>
       <slot />
     </main>
-    <footer class="border-t border-line">
+    {showPreviewNote && <footer class="border-t border-line">
       <div class="mx-auto max-w-6xl px-4 py-6 text-xs text-muted sm:px-6">
         Local preview build. Nothing on this site is a deployment or measured GPU result unless stated.
       </div>
-    </footer>
+    </footer>}
   </body>
 </html>
