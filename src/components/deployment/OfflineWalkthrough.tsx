@@ -1,4 +1,6 @@
 import { deploymentCommand } from "./DeploymentCommand";
+import { DeployPanel, VerifyPanel, deployEvidence } from "./DeployVerify";
+import { ApprovalReview, type ReplayDecision } from "./ApprovalReview";
 import { Plan } from "./Plan";
 import { Request } from "./Request";
 import { fromExportedRun } from "./requestEvidence";
@@ -201,6 +203,12 @@ function ApplyStage({ run, stage }: { run: Run; stage: number }) {
       ["Downstream comparison", simulation.success?.timeline[0] ?? deployment?.reason ?? "Not reached"]]} />
     {run.configuration.command && <ContainerCommand title="Approved container command" tokens={run.configuration.command} highlight={changedTokens(run)} />}
   </section>;
+  const evidence = deployEvidence[run.runId];
+  if (evidence && simulation.success) {
+    if (stage === 4 && approval) return <DeployPanel run={run} approval={approval} success={simulation.success}
+      evidence={evidence} highlights={changedTokens(run)} />;
+    if (stage === 5) return <VerifyPanel run={run} success={simulation.success} evidence={evidence} />;
+  }
   if (simulation.success && stage === 4) return <section className={panel}>
     <h3 className="font-semibold">Deployment checks</h3>
     <ol className="mt-3 flex flex-wrap gap-4">{simulation.success.timeline.map(step =>
@@ -236,6 +244,10 @@ export function OfflineWalkthrough({ run, selector, documents }: { run: Run; sel
   const [stage, setStage] = useState(0);
   const [playback, setPlayback] = useState<"stopped" | "assembly" | "walkthrough">("stopped");
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [decision, setDecision] = useState<ReplayDecision | null>(null);
+  const approval = run.caseLabel ? run.simulation?.approval : null;
+  const needsApproval = Boolean(approval) && decision !== "Approved";
+  const atGate = stage === 3 && needsApproval;
   const blocked = run.statuses.indexOf("Blocked");
   const end = blocked >= 0 ? blocked : stageNames.length - 1;
   const playing = playback !== "stopped";
@@ -249,14 +261,14 @@ export function OfflineWalkthrough({ run, selector, documents }: { run: Run; sel
   }, []);
   useEffect(() => {
     if (playback !== "walkthrough" || configurePlayback) return;
-    if (stage >= end) { setPlayback("stopped"); return; }
+    if (atGate || stage >= end) { setPlayback("stopped"); return; }
     const timer = window.setTimeout(() => setStage(s => s + 1), reducedMotion ? 0 : 1100);
     return () => window.clearTimeout(timer);
-  }, [playback, configurePlayback, stage, end, reducedMotion]);
+  }, [playback, configurePlayback, stage, end, reducedMotion, atGate]);
   const select = (i: number) => {
     if (i === stage && configurePlayback) return;
     setPlayback(i === 2 && run.caseLabel && run.statuses[i] !== "Not reached" ? "assembly" : "stopped");
-    setStage(i);
+    setStage(i > 3 && needsApproval ? 3 : i);
   };
   const pause = useCallback(() => setPlayback("stopped"), []);
   const playAssembly = useCallback(() => setPlayback("assembly"), []);
@@ -265,11 +277,31 @@ export function OfflineWalkthrough({ run, selector, documents }: { run: Run; sel
     else pause();
   }, [playback, stage, end, pause]);
   const statuses = run.statuses.map(value => statusLabels[value] ?? value);
+  if (approval) statuses[3] = decision ?? "Awaiting approval";
+  const recordedChecks = run.simulation?.success?.checks;
+  if (deployEvidence[run.runId] && statuses[5] === "Ready" &&
+      !["health", "models", "chat_completion"].every(name => recordedChecks?.some(check => check.name === name && check.ok))) {
+    statuses[5] = "Verification incomplete";
+  }
   const status = statuses[stage];
+  function restart(play: boolean) {
+    setDecision(null);
+    setStage(0);
+    setPlayback(play ? "walkthrough" : "stopped");
+  }
+  function decide(answer: ReplayDecision) {
+    setDecision(answer);
+    if (answer === "Approved") {
+      setStage(4);
+      setPlayback("walkthrough");
+    } else {
+      pause();
+    }
+  }
   return <div>
     {run.configuration.source === "test_fixture" && <p className="mb-2 font-medium">Success layout test fixture</p>}
     <WalkthroughHeader facts={runFacts(run)} selector={selector} command={deploymentCommand(fromExportedRun(run))}
-      onReplay={() => { setStage(0); setPlayback("walkthrough"); }} />
+      onReplay={() => restart(true)} />
     <section className="mt-8"><div className="flex flex-wrap items-end justify-between gap-2"><h2 className="text-xl font-semibold">{run.request.deploy ? "Deployment stages" : "Planning stages"}</h2>
       <span className="text-xs text-muted" aria-live="polite">Playback {playing ? "playing" : "stopped"}</span></div>
       <StageNavigation stages={stageNames.map((label, i) => ({ id: label, label, status: statuses[i],
@@ -277,25 +309,29 @@ export function OfflineWalkthrough({ run, selector, documents }: { run: Run; sel
         selected={stage} onSelect={select} />
       <div className="mt-4 flex flex-wrap gap-2" aria-label="Playback controls">
         <button type="button" className={btn} disabled={!playing} onClick={pause}>Pause</button>
-        <button type="button" className={btn} disabled={playback === "walkthrough" || stage >= end} onClick={() => setPlayback("walkthrough")}>Resume</button>
+        <button type="button" className={btn} disabled={atGate || playback === "walkthrough" || stage >= end} onClick={() => setPlayback("walkthrough")}>Resume</button>
         <button type="button" className={btn} disabled={!stage} onClick={() => select(stage - 1)}>Previous stage</button>
-        <button type="button" className={btn} disabled={stage === 5} onClick={() => select(stage + 1)}>Next stage</button>
-        <button type="button" className={btn} onClick={() => select(0)}>Restart</button>
+        <button type="button" className={btn} disabled={atGate || stage === 5} onClick={() => select(stage + 1)}>Next stage</button>
+        <button type="button" className={btn} onClick={() => restart(false)}>Restart</button>
       </div>
     </section>
     <section className="mt-6 min-w-0 rounded-xl border border-line bg-canvas p-4 sm:p-5" aria-labelledby="offline-stage">
       <header className="mb-4 flex items-center justify-between gap-3"><h2 id="offline-stage" className="text-xl font-semibold">{stageNames[stage]}</h2>
+        {stage >= 4 && deployEvidence[run.runId] && <small className="ml-auto text-muted">Offline replay</small>}
         <span className="rounded border border-line bg-panel px-2 py-1 text-xs">{status}</span></header>
       {status === "Not reached" ? <p className={panel}>Not reached. The run stopped at {stageNames[blocked]}.</p> :
         stage === 0 ? <RecordedRequest run={run} reducedMotion={reducedMotion} /> : stage === 1 ? (run.caseLabel ? <Plan key={run.runId} run={run} /> : <LegacyPlan run={run} />) :
         stage === 2 ? <Configure run={run} reducedMotion={reducedMotion} suppliedDocs={documents}
           playback={configurePlayback ? { playing, advance: playback === "walkthrough", play: playAssembly, pause, finish: finishAssembly } : undefined} /> :
+        stage === 3 && approval ? <ApprovalReview run={run} approval={approval} decision={decision} onDecide={decide} /> :
         run.simulation ? <ApplyStage run={run} stage={stage} /> :
         <p className={panel}>{["Deployment approval", "Deployment", "Runtime verification"][stage - 3]} · {status}.</p>}
     </section>
     <details className={panel + " mt-4"}><summary className="cursor-pointer text-sm font-medium">Recording and artifact fingerprints</summary>
       <Facts rows={[["Run ID", run.runId], ...(run.simulation ? [["Parent planning run", run.simulation.parentRun],
         ["Material archive SHA-256", run.simulation.materials]] as [string, string][] : []), ...(run.simulation?.approval ? [["Approval source", run.simulation.approval.source]] as [string, string][] : []),
+        ...(approval ? [["Prepared payload SHA-256", approval.payloadSha256], ["Approved values SHA-256", approval.values_yaml_sha256],
+          ["Approved chart SHA-256", approval.chart_dir_sha256]] as [string, string][] : []),
         ["Run manifest SHA-256", run.manifestHash], ["Model bundle SHA-256", run.model.bundleHash],
         ["Schema SHA-256", run.model.schema.schema_file_sha256], ["Chart SHA-256", run.model.chartHash], ...Object.entries(run.artifactHashes)]} />
     </details>

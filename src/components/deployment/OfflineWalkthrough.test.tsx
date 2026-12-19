@@ -47,19 +47,53 @@ it("selects Basic for each model and synchronizes all six stages with the select
       const command = screen.getByText("Reproduce this run").closest("details")!.querySelector("code")!.textContent!;
       expect(command).toContain(requestText);
       expect(command).not.toContain("Use it for ordinary chat.");
-      const labels = ["Verified", "Plan recorded", "Verified", "Approved", "Deployed", "Ready"];
+      const labels = ["Verified", "Plan recorded", "Verified", "Awaiting approval", "Deployed", "Ready"];
       for (const [index, name] of ["Request", "Plan", "Configure", "Approve", "Deploy", "Verify"].entries()) {
         stage(name);
         const region = screen.getByRole("region", {name});
         if (name === "Request") expect(region.querySelector("blockquote")?.textContent).toBe(requestText);
         if (name === "Approve") {
           expect(within(region).getByText("dsrs-naboo-worker-a100-04", { selector: "dd" })).toBeTruthy();
+          const review = within(region);
+          if (!run.request.feature_request) expect(review.getByText(requestText)).toBeTruthy();
+          expect(review.getByText(run.simulation!.approval!.release_name)).toBeTruthy();
+          expect(review.getByText(run.plan.runtime_dtype + " / " + run.plan.kv_cache_dtype)).toBeTruthy();
+          expect(review.getByText(run.model.schema.engine_version, { exact: false })).toBeTruthy();
+          expect(review.getByRole("heading", { name: "Review deployment" })).toBeTruthy();
           expect(region.textContent).not.toContain("offline-a100-node");
+          const flags = run.configuration.expert.filter(item => item.disposition === "Accepted");
+          expect(Boolean(review.queryByRole("heading", { name: /Validated settings/ }))).toBe(flags.length > 0);
+          for (const item of flags) expect(review.getByText(item.representation)).toBeTruthy();
+        }
+        if (name === "Deploy") {
+          const panel = within(region);
+          const approval = run.simulation!.approval!;
+          expect(panel.getByText(approval.release_name)).toBeTruthy();
+          expect(panel.getByText(approval.fileCount + " files in /models")).toBeTruthy();
+          expect(panel.getByText("@" + approval.pinned_revision.slice(0, 12))).toBeTruthy();
+          const disclosure = panel.getByText("View installed container command").closest("details")!;
+          expect(disclosure.open).toBe(false);
+          expect(disclosure.querySelector("code")?.textContent).toBe(run.simulation!.success!.installedCommand!.map(token => token.text).join(" "));
+        }
+        if (name === "Verify") {
+          const panel = within(region);
+          expect(panel.getByText("3 of 3 checks passed")).toBeTruthy();
+          expect(panel.getByText(model, { selector: "code" })).toBeTruthy();
+          if (run.id === "qwen3-reasoning") {
+            for (const value of ["What is two plus two?", "Two pairs make four.", "4"]) expect(panel.getByText(value)).toBeTruthy();
+          } else if (run.id === "qwen25-tool") {
+            expect(panel.getByText("Call lookup with city Oslo.")).toBeTruthy();
+            expect(panel.getByText('lookup(city="Oslo")')).toBeTruthy();
+          } else {
+            expect(panel.getByText("Reply with OK.")).toBeTruthy();
+            expect(panel.getByText("Simulated OK")).toBeTruthy();
+          }
         }
         expect(run.status).toBe("READY");
         expect(region.querySelector("header > span")?.textContent).toBe(labels[index]);
         const current = screen.getByRole("list", { name: "Deployment stages" }).querySelector('[aria-current="step"]');
         expect(current?.textContent).toBe((index + 1) + name + labels[index]);
+        if (name === "Approve") fireEvent.click(within(region).getByRole("button", { name: "Approve" }));
       }
     }
   }
@@ -179,9 +213,14 @@ it.each(fixtures)("renders approval, installed command and bounded response for 
   const highlights = run.caseLabel === "Tool calling" ? ['"--enable-auto-tool-choice"', '"--tool-call-parser=hermes"']
     : run.caseLabel === "Separate reasoning output" ? ['"--reasoning-parser=qwen3"']
     : run.caseLabel === "FP16 runtime" ? ['"--dtype=float16"'] : [];
-  for (const [name, title] of [["Configure", "Rendered container command"], ["Approve", "Approved container command"], ["Deploy", "Installed container command"]]) {
-    stage(name);
-    if (name === "Configure") await openYaml();
+  for (const [name, title] of [["Configure", "Rendered container command"], ["Deploy", "Installed container command"]]) {
+    if (name === "Deploy") {
+      stage("Approve");
+      fireEvent.click(within(screen.getByRole("region", {name: "Approve"})).getByRole("button", {name: "Approve"}));
+    } else {
+      stage(name);
+      await openYaml();
+    }
     const command = await screen.findByRole("region", {name: title});
     expect(command.querySelector("code")?.textContent).toBe(expected);
     expect([...command.querySelectorAll("mark")].map(m => m.textContent)).toEqual(highlights);
@@ -250,8 +289,61 @@ it("lets whole deployment playback wait for assembly and pause it at the current
   expect(configure.getByLabelText("Generated YAML document")).toBeTruthy();
   tick(2000);
   expect(screen.getByRole("region", { name: "Approve" })).toBeTruthy();
-  tick(1100);
+  tick(8000);
+  const approval = within(screen.getByRole("region", { name: "Approve" }));
+  expect(approval.getByText("Awaiting approval")).toBeTruthy();
+  for (const name of ["Resume", "Next stage"]) {
+    expect((controls.getByRole("button", { name }) as HTMLButtonElement).disabled).toBe(true);
+  }
+  fireEvent.click(approval.getByRole("button", { name: "Approve" }));
   expect(screen.getByRole("region", { name: "Deploy" })).toBeTruthy();
   tick(1100);
   expect(screen.getByRole("region", { name: "Verify" })).toBeTruthy();
+});
+
+it("holds a declined replay at Approve and clears the choice on restart or run switch", () => {
+  vi.useFakeTimers();
+  render(<DeploymentWalkthrough />);
+  const controls = within(screen.getByLabelText("Playback controls"));
+  const approval = () => within(screen.getByRole("region", { name: "Approve" }));
+  const decline = () => fireEvent.click(approval().getByRole("button", { name: "Decline" }));
+  stage("Approve");
+  decline();
+  act(() => vi.advanceTimersByTime(8000));
+  stage("Verify");
+  expect(approval().getByText("Declined", {selector: "header > span"})).toBeTruthy();
+  for (const name of ["Next stage", "Resume"]) expect((controls.getByRole("button", { name }) as HTMLButtonElement).disabled).toBe(true);
+  fireEvent.click(controls.getByRole("button", { name: "Restart" }));
+  stage("Approve");
+  expect(approval().getByText("Awaiting approval")).toBeTruthy();
+  decline();
+  const tool = catalogRuns.find(run => run.id === "qwen25-tool")!;
+  fireEvent.change(screen.getByRole("combobox", { name: "Run" }), { target: { value: tool.runId } });
+  stage("Approve");
+  expect(approval().getByText("Awaiting approval")).toBeTruthy();
+  expect(approval().getByText("Accept automatic tool calls using the model’s native tool template.")).toBeTruthy();
+  fireEvent.click(approval().getByRole("button", { name: "Approve" }));
+  stage("Approve");
+  expect(approval().getByText("Approved", { selector: "header > span" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Replay deployment" }));
+  stage("Approve");
+  expect(approval().getByText("Awaiting approval")).toBeTruthy();
+});
+
+it("does not invent replica counts or mark missing endpoint evidence ready", () => {
+  const run = structuredClone(catalogRuns[0]);
+  const success = run.simulation!.success!;
+  success.rollout = "Deployment successfully rolled out";
+  success.checks = success.checks.filter(check => check.name !== "models");
+  render(<OfflineWalkthrough run={run} selector={null} />);
+  stage("Approve");
+  fireEvent.click(within(screen.getByRole("region", { name: "Approve" })).getByRole("button", { name: "Approve" }));
+  const deploy = within(screen.getByRole("region", { name: "Deploy" }));
+  expect(deploy.getByText("Rollout complete")).toBeTruthy();
+  expect(deploy.queryByText(/replicas ready/)).toBeNull();
+  stage("Verify");
+  const verify = within(screen.getByRole("region", { name: "Verify" }));
+  expect(verify.getByText("Verification incomplete")).toBeTruthy();
+  expect(verify.getByText("2 of 3 checks passed")).toBeTruthy();
+  expect(verify.getByText("Not recorded")).toBeTruthy();
 });

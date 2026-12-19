@@ -1,0 +1,44 @@
+{
+  "qwen25-expanded/1-fe042c12f437-1f7432a9": {
+    "releaseAvailable": true,
+    "downloadDirectory": "/models",
+    "listedModel": "Qwen/Qwen2.5-7B-Instruct",
+    "prompt": "Reply with OK."
+  },
+  "qwen25-tool/1-020b99dfc87b-1f7432a9": {
+    "releaseAvailable": true,
+    "downloadDirectory": "/models",
+    "listedModel": "Qwen/Qwen2.5-7B-Instruct",
+    "prompt": "Call lookup with city Oslo."
+  },
+  "qwen25-fp16/1-7f6c469f69ba-1f7432a9": {
+    "releaseAvailable": true,
+    "downloadDirectory": "/models",
+    "listedModel": "Qwen/Qwen2.5-7B-Instruct",
+    "prompt": "Reply with OK."
+  },
+  "qwen25-awq/1-a1be4d244c87-1f7432a9": {
+    "releaseAvailable": true,
+    "downloadDirectory": "/models",
+    "listedModel": "Qwen/Qwen2.5-7B-Instruct-AWQ",
+    "prompt": "Reply with OK."
+  },
+  "qwen3-basic/1-dd3f7b562dad-1f7432a9": {
+    "releaseAvailable": true,
+    "downloadDirectory": "/models",
+    "listedModel": "Qwen/Qwen3-30B-A3B",
+    "prompt": "Reply with OK."
+  },
+  "qwen3-reasoning/1-f127825576e7-1f7432a9": {
+    "releaseAvailable": true,
+    "downloadDirectory": "/models",
+    "listedModel": "Qwen/Qwen3-30B-A3B",
+    "prompt": "What is two plus two?"
+  },
+  "gptoss120b-mxfp4/1-32e20e0db41c-1f7432a9": {
+    "releaseAvailable": true,
+    "downloadDirectory": "/models",
+    "listedModel": "openai/gpt-oss-120b",
+    "prompt": "Reply with OK."
+  }
+}
