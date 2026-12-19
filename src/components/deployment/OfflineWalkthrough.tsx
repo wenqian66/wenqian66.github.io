@@ -1,4 +1,5 @@
 import { deploymentCommand } from "./DeploymentCommand";
+import { Plan } from "./Plan";
 import { Request } from "./Request";
 import { fromExportedRun } from "./requestEvidence";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -84,7 +85,7 @@ function Precision({ run }: { run: Run }) {
     <p>KV cache dtype · <code>{run.precision.kv_cache_dtype.value}</code> · {run.precision.kv_cache_dtype.chosen_by}</p>
   </div>;
 }
-function Plan({ run }: { run: Run }) {
+function LegacyPlan({ run }: { run: Run }) {
   const { resource, estimates, plan } = run;
   return <div className="space-y-4">
     <div className="grid gap-3 lg:grid-cols-2"><section className={panel}><h3 className="font-semibold">Available resources</h3>
@@ -260,7 +261,7 @@ export function OfflineWalkthrough({ run, selector, documents }: { run: Run; sel
       <header className="mb-4 flex items-center justify-between gap-3"><h2 id="offline-stage" className="text-xl font-semibold">{stageNames[stage]}</h2>
         <span className="rounded border border-line bg-panel px-2 py-1 text-xs">{status}</span></header>
       {status === "Not reached" ? <p className={panel}>Not reached. The run stopped at {stageNames[blocked]}.</p> :
-        stage === 0 ? <RecordedRequest run={run} reducedMotion={reducedMotion} /> : stage === 1 ? <Plan run={run} /> :
+        stage === 0 ? <RecordedRequest run={run} reducedMotion={reducedMotion} /> : stage === 1 ? (run.caseLabel ? <Plan key={run.runId} run={run} /> : <LegacyPlan run={run} />) :
         stage === 2 ? <Configure run={run} reducedMotion={reducedMotion} suppliedDocs={documents} /> :
         run.simulation ? <ApplyStage run={run} stage={stage} /> :
         <p className={panel}>{["Deployment approval", "Deployment", "Runtime verification"][stage - 3]} · {status}.</p>}

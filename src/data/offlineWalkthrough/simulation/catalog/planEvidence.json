@@ -1,0 +1,518 @@
+{
+  "qwen25-expanded/1-fe042c12f437-1f7432a9": {
+    "dtype": {
+      "decision": "config",
+      "runtime": "bfloat16",
+      "config": "bfloat16",
+      "quantization": null,
+      "supported": [
+        "bfloat16",
+        "float16",
+        "float32"
+      ],
+      "methodDtypes": []
+    },
+    "candidates": [
+      {
+        "engine": "vllm",
+        "available": true,
+        "compatible": true
+      },
+      {
+        "engine": "llama.cpp",
+        "available": true,
+        "compatible": true
+      },
+      {
+        "engine": "sglang",
+        "available": false,
+        "compatible": false
+      },
+      {
+        "engine": "tensorrt-llm",
+        "available": false,
+        "compatible": false
+      }
+    ],
+    "weights": {
+      "bytes": 15231271888,
+      "files": 4,
+      "format": "safetensors",
+      "source": "index_weight_map"
+    },
+    "scheduler": {
+      "tokens": 2048,
+      "sequences": 8,
+      "requestedTokens": null,
+      "requestedSequences": 8
+    },
+    "placement": {
+      "node": "offline-a100-node",
+      "budgetGiB": 72.0,
+      "gpus": 1,
+      "feasible": true
+    },
+    "selection": {
+      "reason": "user_requested_engine",
+      "benchmark": false
+    },
+    "plan": {
+      "engine": "vllm",
+      "engine_version": "v0.29.0",
+      "image": "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+      "artifact_repo": "Qwen/Qwen2.5-7B-Instruct",
+      "artifact_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "node": "offline-a100-node",
+      "tensor_parallel": 1,
+      "pipeline_parallel": 1,
+      "runtime_dtype": "bfloat16",
+      "kv_cache_dtype": "bfloat16",
+      "max_model_len": 8192,
+      "max_num_seqs": 8,
+      "kv_budget_bytes_requested": 3759013888
+    }
+  },
+  "qwen25-tool/1-020b99dfc87b-1f7432a9": {
+    "dtype": {
+      "decision": "config",
+      "runtime": "bfloat16",
+      "config": "bfloat16",
+      "quantization": null,
+      "supported": [
+        "bfloat16",
+        "float16",
+        "float32"
+      ],
+      "methodDtypes": []
+    },
+    "candidates": [
+      {
+        "engine": "vllm",
+        "available": true,
+        "compatible": true
+      },
+      {
+        "engine": "llama.cpp",
+        "available": true,
+        "compatible": true
+      },
+      {
+        "engine": "sglang",
+        "available": false,
+        "compatible": false
+      },
+      {
+        "engine": "tensorrt-llm",
+        "available": false,
+        "compatible": false
+      }
+    ],
+    "weights": {
+      "bytes": 15231271888,
+      "files": 4,
+      "format": "safetensors",
+      "source": "index_weight_map"
+    },
+    "scheduler": {
+      "tokens": 2048,
+      "sequences": 8,
+      "requestedTokens": null,
+      "requestedSequences": 8
+    },
+    "placement": {
+      "node": "offline-a100-node",
+      "budgetGiB": 72.0,
+      "gpus": 1,
+      "feasible": true
+    },
+    "selection": {
+      "reason": "user_requested_engine",
+      "benchmark": false
+    },
+    "plan": {
+      "engine": "vllm",
+      "engine_version": "v0.29.0",
+      "image": "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+      "artifact_repo": "Qwen/Qwen2.5-7B-Instruct",
+      "artifact_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "node": "offline-a100-node",
+      "tensor_parallel": 1,
+      "pipeline_parallel": 1,
+      "runtime_dtype": "bfloat16",
+      "kv_cache_dtype": "bfloat16",
+      "max_model_len": 8192,
+      "max_num_seqs": 8,
+      "kv_budget_bytes_requested": 3759013888
+    }
+  },
+  "qwen25-fp16/1-7f6c469f69ba-1f7432a9": {
+    "dtype": {
+      "decision": "request",
+      "runtime": "float16",
+      "config": "bfloat16",
+      "quantization": null,
+      "supported": [
+        "bfloat16",
+        "float16",
+        "float32"
+      ],
+      "methodDtypes": []
+    },
+    "candidates": [
+      {
+        "engine": "vllm",
+        "available": true,
+        "compatible": true
+      },
+      {
+        "engine": "llama.cpp",
+        "available": true,
+        "compatible": true
+      },
+      {
+        "engine": "sglang",
+        "available": false,
+        "compatible": false
+      },
+      {
+        "engine": "tensorrt-llm",
+        "available": false,
+        "compatible": false
+      }
+    ],
+    "weights": {
+      "bytes": 15231271888,
+      "files": 4,
+      "format": "safetensors",
+      "source": "index_weight_map"
+    },
+    "scheduler": {
+      "tokens": 2048,
+      "sequences": 8,
+      "requestedTokens": null,
+      "requestedSequences": 8
+    },
+    "placement": {
+      "node": "offline-a100-node",
+      "budgetGiB": 72.0,
+      "gpus": 1,
+      "feasible": true
+    },
+    "selection": {
+      "reason": "user_requested_engine",
+      "benchmark": false
+    },
+    "plan": {
+      "engine": "vllm",
+      "engine_version": "v0.29.0",
+      "image": "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+      "artifact_repo": "Qwen/Qwen2.5-7B-Instruct",
+      "artifact_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "node": "offline-a100-node",
+      "tensor_parallel": 1,
+      "pipeline_parallel": 1,
+      "runtime_dtype": "float16",
+      "kv_cache_dtype": "float16",
+      "max_model_len": 8192,
+      "max_num_seqs": 8,
+      "kv_budget_bytes_requested": 3759013888
+    }
+  },
+  "qwen25-awq/1-a1be4d244c87-1f7432a9": {
+    "dtype": {
+      "decision": "quantization",
+      "runtime": "float16",
+      "config": "float16",
+      "quantization": "awq",
+      "supported": [
+        "bfloat16",
+        "float16",
+        "float32"
+      ],
+      "methodDtypes": [
+        "float16",
+        "bfloat16"
+      ]
+    },
+    "candidates": [
+      {
+        "engine": "vllm",
+        "available": true,
+        "compatible": true
+      },
+      {
+        "engine": "llama.cpp",
+        "available": true,
+        "compatible": true
+      },
+      {
+        "engine": "sglang",
+        "available": false,
+        "compatible": false
+      },
+      {
+        "engine": "tensorrt-llm",
+        "available": false,
+        "compatible": false
+      }
+    ],
+    "weights": {
+      "bytes": 5570829760,
+      "files": 2,
+      "format": "safetensors",
+      "source": "index_weight_map"
+    },
+    "scheduler": {
+      "tokens": 2048,
+      "sequences": 4,
+      "requestedTokens": null,
+      "requestedSequences": 4
+    },
+    "placement": {
+      "node": "offline-a100-node",
+      "budgetGiB": 72.0,
+      "gpus": 1,
+      "feasible": true
+    },
+    "selection": {
+      "reason": "user_requested_engine",
+      "benchmark": false
+    },
+    "plan": {
+      "engine": "vllm",
+      "engine_version": "v0.29.0",
+      "image": "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+      "artifact_repo": "Qwen/Qwen2.5-7B-Instruct-AWQ",
+      "artifact_revision": "b25037543e9394b818fdfca67ab2a00ecc7dd641",
+      "node": "offline-a100-node",
+      "tensor_parallel": 1,
+      "pipeline_parallel": 1,
+      "runtime_dtype": "float16",
+      "kv_cache_dtype": "float16",
+      "max_model_len": 4096,
+      "max_num_seqs": 4,
+      "kv_budget_bytes_requested": 940441600
+    }
+  },
+  "qwen3-basic/1-dd3f7b562dad-1f7432a9": {
+    "dtype": {
+      "decision": "config",
+      "runtime": "bfloat16",
+      "config": "bfloat16",
+      "quantization": null,
+      "supported": [
+        "bfloat16",
+        "float16",
+        "float32"
+      ],
+      "methodDtypes": []
+    },
+    "candidates": [
+      {
+        "engine": "vllm",
+        "available": true,
+        "compatible": true
+      },
+      {
+        "engine": "llama.cpp",
+        "available": true,
+        "compatible": true
+      },
+      {
+        "engine": "sglang",
+        "available": false,
+        "compatible": false
+      },
+      {
+        "engine": "tensorrt-llm",
+        "available": false,
+        "compatible": false
+      }
+    ],
+    "weights": {
+      "bytes": 61066575648,
+      "files": 16,
+      "format": "safetensors",
+      "source": "index_weight_map"
+    },
+    "scheduler": {
+      "tokens": 2048,
+      "sequences": 4,
+      "requestedTokens": null,
+      "requestedSequences": 4
+    },
+    "placement": {
+      "node": "offline-a100-node",
+      "budgetGiB": 72.0,
+      "gpus": 1,
+      "feasible": true
+    },
+    "selection": {
+      "reason": "user_requested_engine",
+      "benchmark": false
+    },
+    "plan": {
+      "engine": "vllm",
+      "engine_version": "v0.29.0",
+      "image": "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+      "artifact_repo": "Qwen/Qwen3-30B-A3B",
+      "artifact_revision": "ad44e777bcd18fa416d9da3bd8f70d33ebb85d39",
+      "node": "offline-a100-node",
+      "tensor_parallel": 1,
+      "pipeline_parallel": 1,
+      "runtime_dtype": "bfloat16",
+      "kv_cache_dtype": "bfloat16",
+      "max_model_len": 4096,
+      "max_num_seqs": 4,
+      "kv_budget_bytes_requested": 1612185600
+    }
+  },
+  "qwen3-reasoning/1-f127825576e7-1f7432a9": {
+    "dtype": {
+      "decision": "config",
+      "runtime": "bfloat16",
+      "config": "bfloat16",
+      "quantization": null,
+      "supported": [
+        "bfloat16",
+        "float16",
+        "float32"
+      ],
+      "methodDtypes": []
+    },
+    "candidates": [
+      {
+        "engine": "vllm",
+        "available": true,
+        "compatible": true
+      },
+      {
+        "engine": "llama.cpp",
+        "available": true,
+        "compatible": true
+      },
+      {
+        "engine": "sglang",
+        "available": false,
+        "compatible": false
+      },
+      {
+        "engine": "tensorrt-llm",
+        "available": false,
+        "compatible": false
+      }
+    ],
+    "weights": {
+      "bytes": 61066575648,
+      "files": 16,
+      "format": "safetensors",
+      "source": "index_weight_map"
+    },
+    "scheduler": {
+      "tokens": 2048,
+      "sequences": 4,
+      "requestedTokens": null,
+      "requestedSequences": 4
+    },
+    "placement": {
+      "node": "offline-a100-node",
+      "budgetGiB": 72.0,
+      "gpus": 1,
+      "feasible": true
+    },
+    "selection": {
+      "reason": "user_requested_engine",
+      "benchmark": false
+    },
+    "plan": {
+      "engine": "vllm",
+      "engine_version": "v0.29.0",
+      "image": "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+      "artifact_repo": "Qwen/Qwen3-30B-A3B",
+      "artifact_revision": "ad44e777bcd18fa416d9da3bd8f70d33ebb85d39",
+      "node": "offline-a100-node",
+      "tensor_parallel": 1,
+      "pipeline_parallel": 1,
+      "runtime_dtype": "bfloat16",
+      "kv_cache_dtype": "bfloat16",
+      "max_model_len": 4096,
+      "max_num_seqs": 4,
+      "kv_budget_bytes_requested": 1612185600
+    }
+  },
+  "gptoss120b-mxfp4/1-32e20e0db41c-1f7432a9": {
+    "dtype": {
+      "decision": "quantization",
+      "runtime": "bfloat16",
+      "config": null,
+      "quantization": "mxfp4",
+      "supported": [
+        "bfloat16",
+        "float16",
+        "float32"
+      ],
+      "methodDtypes": [
+        "bfloat16"
+      ]
+    },
+    "candidates": [
+      {
+        "engine": "vllm",
+        "available": true,
+        "compatible": true
+      },
+      {
+        "engine": "llama.cpp",
+        "available": true,
+        "compatible": true
+      },
+      {
+        "engine": "sglang",
+        "available": false,
+        "compatible": false
+      },
+      {
+        "engine": "tensorrt-llm",
+        "available": false,
+        "compatible": false
+      }
+    ],
+    "weights": {
+      "bytes": 65248893184,
+      "files": 15,
+      "format": "safetensors",
+      "source": "index_weight_map"
+    },
+    "scheduler": {
+      "tokens": 2048,
+      "sequences": 1,
+      "requestedTokens": null,
+      "requestedSequences": 1
+    },
+    "placement": {
+      "node": "offline-a100-node",
+      "budgetGiB": 72.0,
+      "gpus": 1,
+      "feasible": true
+    },
+    "selection": {
+      "reason": "user_requested_engine",
+      "benchmark": false
+    },
+    "plan": {
+      "engine": "vllm",
+      "engine_version": "v0.29.0",
+      "image": "vllm/vllm-openai:v0.29.0@sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
+      "artifact_repo": "openai/gpt-oss-120b",
+      "artifact_revision": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
+      "node": "offline-a100-node",
+      "tensor_parallel": 1,
+      "pipeline_parallel": 1,
+      "runtime_dtype": "bfloat16",
+      "kv_cache_dtype": "bfloat16",
+      "max_model_len": 4096,
+      "max_num_seqs": 1,
+      "kv_budget_bytes_requested": 303169536
+    }
+  }
+}

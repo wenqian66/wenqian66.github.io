@@ -75,7 +75,7 @@ export function outputValue(field: string, provenance: Provenance | null | undef
   const formatted = field === 'engine' && value === 'vllm' ? 'vLLM' : formatValue(value);
   const units = field === 'max_model_len' && typeof value === 'number' ? ' tokens' : '';
   const source = chosen_by === 'hf_config.dtype' ? ' · from config' : chosen_by && field !== 'config_revision' ? ' · defaulted by ' + chosen_by : '';
-  return formatted + units + (field === 'runtime_dtype' && provenance.user_said ? ' · user request · ' + verified_by : source);
+  return formatted + units + (field === 'runtime_dtype' && provenance.user_said ? ' · user request' : source);
 }
 
 export interface Mapping { field: string; start: number; end: number }

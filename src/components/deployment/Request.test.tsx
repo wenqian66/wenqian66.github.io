@@ -77,13 +77,19 @@ describe('Stage 1 through the normal page entry point', () => {
 
   it('links the explicit FP16 phrase to the extracted dtype and shows its verified source', () => {
     render(<DeploymentWalkthrough />); choose(catalogRuns.find(r => r.id === 'qwen25-fp16')!);
-    expect(document.querySelector('blockquote strong')?.textContent).toBe('runtime dtype float16');
+    expect(document.querySelector('blockquote')!.textContent).toContain('runtime dtype float16');
+    expect(document.querySelector('blockquote strong')).toBeNull();
     expect(within(panel().querySelector('table')!).getByRole('row', { name: /Runtime dtype/ }).textContent).toContain('float16 → float16');
     fireEvent.click(tab('LLM draft'));
+    fireEvent.click(screen.getByRole('button', { name: /max_model_len = 8,192/ }));
+    const phrase = document.querySelector('[data-source-field="runtime_dtype"]')!;
+    expect(phrase.getAttribute('data-active')).toBe('false');
+    expect(phrase.classList.contains('bg-accent-soft')).toBe(false);
     fireEvent.click(screen.getByRole('button', { name: /runtime_dtype = float16/ }));
     expect(document.querySelector('[data-source-field="runtime_dtype"][data-active="true"]')?.textContent).toBe('runtime dtype float16');
     fireEvent.click(tab('Verified request'));
-    expect(screen.getByText('float16 · user request · verifier')).toBeTruthy();
+    expect(screen.getByText('float16 · user request').closest('div')!.classList.contains('bg-accent-soft')).toBe(false);
+    expect(document.querySelector('blockquote strong')).toBeNull();
   });
 
   it('supports keyboard cards and focus/click phrase-to-row selection', async () => {

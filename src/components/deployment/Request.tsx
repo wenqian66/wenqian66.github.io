@@ -40,11 +40,9 @@ function RunInput({ record }: { record: RequestEvidence }) {
     <code>intended_features = {JSON.stringify(record.features)}</code></p>;
 }
 function Sentence({ record }: { record: RequestEvidence }) {
-  const { sentence, draft } = record;
-  const dtype = draft && phraseMappings(sentence, draft).find(mapping => mapping.field === 'runtime_dtype');
   return <section className="request-sentence"><h3>User request</h3>
     <FeatureArguments record={record} />
-    <blockquote>{dtype ? <>{sentence.slice(0, dtype.start)}<strong>{sentence.slice(dtype.start, dtype.end)}</strong>{sentence.slice(dtype.end)}</> : sentence}</blockquote>
+    <blockquote>{record.sentence}</blockquote>
   </section>;
 }
 function Missing({ children }: { children: string }) { return <p className="request-missing" role="note">{children}</p>; }
@@ -101,7 +99,7 @@ function Draft({ record, reducedMotion }: { record: RequestEvidence; reducedMoti
   for (const mapping of mappings) {
     parts.push(sentence.slice(cursor, mapping.start));
     parts.push(<span key={mapping.field} ref={node => { if (node) phrases.current.set(mapping.field, node); else phrases.current.delete(mapping.field); }}
-      data-source-field={mapping.field} data-active={active === mapping.field} className={"request-phrase" + (mapping.field === "runtime_dtype" ? " bg-accent-soft" : "")}>{sentence.slice(mapping.start, mapping.end)}</span>);
+      data-source-field={mapping.field} data-active={active === mapping.field} className="request-phrase">{sentence.slice(mapping.start, mapping.end)}</span>);
     cursor = mapping.end;
   }
   parts.push(sentence.slice(cursor));
@@ -150,7 +148,7 @@ function Verified({ record }: { record: RequestEvidence }) {
   return <section className="request-box request-output"><h3>Output to Plan</h3>
     <dl>{requestFields.map(([field, label]) => {
       const p = record.verified![field];
-      return <div key={field} className={field === "runtime_dtype" && p?.user_said ? "bg-accent-soft" : undefined}><dt>{label}</dt><dd>{field === 'config_revision' && typeof p?.value === 'string' ?
+      return <div key={field}><dt>{label}</dt><dd>{field === 'config_revision' && typeof p?.value === 'string' ?
         <details><summary>{shortRevision(p.value)}</summary><code>{p.value}</code></details> : outputValue(field, p)}</dd></div>;
     })}{record.features?.length ? <div><dt>Requested feature</dt><dd>{record.features.join(", ")} · deployment CLI</dd></div> : null}</dl>
   </section>;
