@@ -31,7 +31,7 @@ it("reopens the shared fleet and shows the selected recording's decisions for ev
     expect(rows.map(r => within(r).getByRole("rowheader").textContent)).toEqual(
       ["04", "03", "02", "01"].map(node => "dsrs-naboo-worker-a100-" + node));
     expect(rows.map(r => within(r).getAllByRole("cell").map(c => c.textContent))).toEqual(
-      ["79.2", "3.8", "3.0", "1.1"].map(free => ["A100", "", free + " / 79.2 GiB"]));
+      ["72", "3.8", "3.0", "1.1"].map(free => ["A100", "", free + " / 79.2 GiB"]));
     select("Resolve dtype");
     expect(panel().querySelector('[data-state="match"] strong')?.textContent).toBe(rule);
     expect(panel().querySelector(".plan-dtype-result strong")?.textContent).toBe(dtype);
@@ -42,7 +42,10 @@ it("reopens the shared fleet and shows the selected recording's decisions for ev
     expect(panel().textContent).toContain(fileCount + " SafeTensors files");
     select("Check placement");
     expect(panel().textContent).toContain(usage);
+    expect(panel().textContent).toContain("72 GiB available");
     select("Initial DeployPlan");
+    expect(panel().textContent).toContain("dsrs-naboo-worker-a100-04");
+    expect(panel().textContent).not.toContain("offline-a100-node");
     expect(panel().textContent).toContain(kvBudget);
     expect(panel().textContent).toContain(run.model.revision);
   }

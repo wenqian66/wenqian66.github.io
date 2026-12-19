@@ -13,7 +13,14 @@ interface AssemblyState {
   settled: boolean;
   selected: string | null;
 }
-type Action = { type: "visit"; step: number; auto?: AssemblyTrace }
+export interface AssemblyPlayback {
+  playing: boolean;
+  advance: boolean;
+  play: () => void;
+  pause: () => void;
+  finish: () => void;
+}
+type Action = { type: "visit"; step: number; auto?: AssemblyTrace; controlled?: boolean }
   | { type: "choose"; example: ConfigurationExample }
   | { type: "play" | "pause" | "restart" } | { type: "select"; id: string };
 const initial: AssemblyState = { example: configurationExamples.find(item => item.id === "addition")!, step: 0, playing: false, settled: true, selected: null };
@@ -24,7 +31,7 @@ function assemblyReducer(state: AssemblyState, action: Action): AssemblyState {
   const last = example.outcome === "CONFIG_NEEDS_REVIEW" ? 2 : 4;
   switch (action.type) {
     case "visit": {
-      if (action.auto && (!state.playing || action.auto !== example || action.step !== state.step + 1)) return state;
+      if (action.auto && ((!action.controlled && !state.playing) || action.auto !== example || action.step !== state.step + 1)) return state;
       const step = Math.min(action.step, last);
       let selected = state.selected;
       if (step === 1 && !selected) selected = "--max-model-len";
@@ -39,10 +46,16 @@ function assemblyReducer(state: AssemblyState, action: Action): AssemblyState {
   }
 }
 
-export function ConfigureExplorer({ reducedMotion, trace }: { reducedMotion: boolean; trace?: AssemblyTrace }) {
+export function ConfigureExplorer({ reducedMotion, trace, playback, requestedFeature }: {
+  reducedMotion: boolean; trace?: AssemblyTrace; playback?: AssemblyPlayback; requestedFeature?: string;
+}) {
   const [state, dispatch] = useReducer(assemblyReducer, trace, (record) => record
-    ? { ...initial, example: record, step: record.yaml ? 4 : 2 } : initial);
-  const { step, playing, selected, example } = state;
+    ? { ...initial, example: record, step: playback ? 0 : record.yaml ? 4 : 2 } : initial);
+  const { step, selected, example } = state;
+  const playing = playback?.playing ?? state.playing;
+  const controlled = Boolean(playback);
+  const finish = playback?.finish;
+  const advance = playback?.advance;
   const choose = (example: ConfigurationExample) => dispatch({ type: "choose", example });
   const last = example.outcome === "CONFIG_NEEDS_REVIEW" ? 2 : 4;
   const variants = configurationExamples.filter(item => item.id === example.id);
@@ -53,13 +66,36 @@ export function ConfigureExplorer({ reducedMotion, trace }: { reducedMotion: boo
   const validation = evidenceStopped ? "Evidence unavailable" : example.expert[0]?.disposition ?? "No additions";
   useEffect(() => {
     if (!playing) return;
-    const timer = window.setTimeout(() => dispatch({ type: "visit", step: step + 1, auto: example }), delay);
+    if (step === last && !advance) { finish?.(); return; }
+    const timer = window.setTimeout(() => {
+      if (step === last) finish?.();
+      else dispatch({ type: "visit", step: step + 1, auto: example, controlled });
+    }, delay);
     return () => window.clearTimeout(timer);
-  }, [example, playing, step]);
+  }, [advance, controlled, example, finish, last, playing, step]);
+  const pause = () => {
+    playback?.pause();
+    dispatch({ type: "pause" });
+  };
+  const visit = (index: number) => {
+    playback?.pause();
+    dispatch({ type: "visit", step: index });
+  };
+  const restart = () => {
+    playback?.pause();
+    dispatch({ type: "restart" });
+  };
+  const togglePlay = () => {
+    if (playing) { pause(); return; }
+    if (step === last) dispatch({ type: "restart" });
+    if (playback) playback.play();
+    else dispatch({ type: "play" });
+  };
 
   return <div className="configure-explorer">
-    <p className="assembly-evidence">{example.evidence}{!trace && " · vLLM 0.29.0"}</p>
+    {!playback && <p className="assembly-evidence">{example.evidence}{!trace && " · vLLM 0.29.0"}</p>}
     <div className="assembly-controls" role="group" aria-label="Assembly controls">
+      {playback && <p className="assembly-handoff">Initial DeployPlan <span aria-hidden="true">→</span> Helm values <span aria-hidden="true">→</span> Kubernetes manifest</p>}
       {!trace && <label>Example<select value={example.id} onChange={event => choose(configurationExamples.find(item => item.id === event.target.value)!)}>
         {(Object.keys(exampleLabels) as ExampleId[]).map(id => <option value={id} key={id}>{exampleLabels[id]}</option>)}
       </select></label>}
@@ -67,16 +103,16 @@ export function ConfigureExplorer({ reducedMotion, trace }: { reducedMotion: boo
         {variants.map(item => <option key={item.context} value={item.context}>{item.context} tokens</option>)}
       </select></label>}
       <div className="assembly-actions">
-        <button className="assembly-play" type="button" disabled={step === last} onClick={() => dispatch({ type: playing ? "pause" : "play" })}>
-          <span aria-hidden="true">{playing ? "Ⅱ" : "▶"}</span> {playing ? "Pause" : "Play assembly"}
+        <button className="assembly-play" type="button" disabled={!playback && step === last} onClick={togglePlay}>
+          <span aria-hidden="true">{playing ? "Ⅱ" : "▶"}</span> {playing ? (playback ? "Pause assembly" : "Pause") : playback && step === last ? "Replay assembly" : "Play assembly"}
         </button>
-        <button type="button" disabled={step === last} onClick={() => dispatch({ type: "visit", step: step + 1 })}>Next step</button>
-        <button type="button" onClick={() => dispatch({ type: "restart" })}>Restart</button>
+        <button type="button" disabled={step === last} onClick={() => visit(step + 1)}>Next step</button>
+        <button type="button" onClick={restart}>Restart</button>
       </div>
     </div>
     <nav className="assembly-steps" aria-label="Assembly steps">
       {steps.map((name, index) => <button type="button" key={name} aria-current={index === step ? "step" : undefined}
-        disabled={index > last} onClick={() => dispatch({ type: "visit", step: index })}>
+        disabled={index > last} onClick={() => visit(index)}>
         <span aria-hidden="true">{index + 1}</span>{name}</button>)}
     </nav>
     <p className="sr-only" role="status">Step {step + 1} of {assemblySteps.length}. {steps[step]}.{step === 2 && " " + validation + ". " + (example.expert[0]?.validation ?? "")}</p>
@@ -91,7 +127,7 @@ export function ConfigureExplorer({ reducedMotion, trace }: { reducedMotion: boo
             <td><details><summary>{item.source}</summary><blockquote>{item.quote}</blockquote>{item.modelQuote && <blockquote>{item.modelQuote}</blockquote>}</details></td>
             <td>{item.disposition}</td></tr>)}</tbody>
       </table>}
-    <ConfigurationCanvas key={example.id + "/" + example.context} example={example} step={step} selected={selected} settled={state.settled} reducedMotion={reducedMotion}
+    <ConfigurationCanvas key={example.id + "/" + example.context} example={example} step={step} selected={selected} settled={state.settled} reducedMotion={reducedMotion} requestedFeature={requestedFeature}
       onSelect={id => dispatch({ type: "select", id })} />
     {step >= 3 && example.recording?.command && <ContainerCommand title="Rendered container command"
       tokens={example.recording.command} highlight={item ? [item.representation] : example.recording.highlights ?? []} />}

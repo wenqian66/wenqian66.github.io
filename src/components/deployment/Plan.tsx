@@ -2,6 +2,7 @@ import { Fragment, useId, useState } from "react";
 import recordings from "../../data/offlineWalkthrough/simulation/catalog/planEvidence.json";
 import type { Run } from "./OfflineWalkthrough";
 import { engineName, shortModelName } from "./WalkthroughHeader";
+import { replayNode, replayNodeText } from "./replayNode";
 import "./Plan.css";
 
 type Evidence = typeof recordings[keyof typeof recordings];
@@ -14,24 +15,23 @@ const memory = (bytes: number) => (bytes / gib).toFixed(2) + " GiB";
 const dtypeLabel: Record<string, string> = { bfloat16: "BF16", float16: "FP16", float32: "FP32" };
 const engineLabel = (name: string | null) => name === "tensorrt-llm" ? "TensorRT-LLM" : engineName(name);
 
-// Historical cluster-test observation shared by the fleet view only.
-const fleet = [
-  { node: "dsrs-naboo-worker-a100-04", free: 79.2 },
+const otherFleetNodes = [
   { node: "dsrs-naboo-worker-a100-03", free: 3.8 },
   { node: "dsrs-naboo-worker-a100-02", free: 3.0 },
   { node: "dsrs-naboo-worker-a100-01", free: 1.1 },
 ];
 const fleetTotal = 79.2;
 
-function Fleet() {
+function Fleet({ budgetGiB }: { budgetGiB: number }) {
+  const fleet = [{ node: replayNode, free: budgetGiB }, ...otherFleetNodes];
   return <>
-    <header><h3>Live GPU snapshot from Prometheus</h3><small>Historical cluster test</small></header>
+    <header><h3>GPU snapshot</h3><small>Deployment replay</small></header>
     <div className="plan-scroll"><table className="plan-fleet">
       <thead><tr><th>Node</th><th>GPU</th><th colSpan={2} aria-sort="descending">Free VRAM per GPU ↓</th></tr></thead>
       <tbody>{fleet.map(({ node, free }) => <tr key={node}>
         <th scope="row"><code>{node}</code></th><td>A100</td>
         <td><div className="plan-meter" aria-hidden="true"><i style={{ width: free / fleetTotal * 100 + "%" }} /></div></td>
-        <td>{free.toFixed(1)} / {fleetTotal} GiB</td>
+        <td>{node === replayNode ? number(free) : free.toFixed(1)} / {fleetTotal} GiB</td>
       </tr>)}</tbody>
     </table></div>
   </>;
@@ -153,7 +153,7 @@ function Output({ evidence }: { evidence: Evidence }) {
   const digest = plan.image.split("@sha256:")[1];
   const imageSummary = engineLabel(plan.engine) + " " + plan.engine_version + (digest ? " · " + digest.slice(0, 12) + "…" : "");
   const fields = [
-    ["Engine image", <details><summary>{imageSummary}</summary><code>{plan.image}</code></details>], ["Placement", plan.node + " · TP " + plan.tensor_parallel + " · PP " + plan.pipeline_parallel],
+    ["Engine image", <details><summary>{imageSummary}</summary><code>{plan.image}</code></details>], ["Placement", replayNodeText(plan.node) + " · TP " + plan.tensor_parallel + " · PP " + plan.pipeline_parallel],
     ["Model revision", <details><summary>{plan.artifact_revision.slice(0, 12)}…</summary><code>{plan.artifact_revision}</code></details>], ["Runtime / KV dtype", plan.runtime_dtype + " / " + plan.kv_cache_dtype],
     ["Context / max sequences", number(plan.max_model_len) + " tokens / " + number(plan.max_num_seqs)],
     ["KV cache budget", plan.kv_budget_bytes_requested == null ? missing : number(plan.kv_budget_bytes_requested) + " B"],
@@ -174,7 +174,7 @@ export function Plan({ run }: { run: Run }) {
   const engine = run.verified.engine;
   const requested = engine?.user_said && typeof engine.value === "string" ? engine.value : null;
   const gpu = run.resource.gpu.replace(/-\d+GB$/, "");
-  const panels = [<Fleet />, <Dtype evidence={evidence} gpu={gpu} />, <Candidates evidence={evidence} requested={requested} />,
+  const panels = [<Fleet budgetGiB={evidence.placement.budgetGiB} />, <Dtype evidence={evidence} gpu={gpu} />, <Candidates evidence={evidence} requested={requested} />,
     <Weights evidence={evidence} gpu={gpu} />, <Placement evidence={evidence} run={run} />, <Output evidence={evidence} />];
   return <div className="plan-stage">
     <div className="request-sentence"><strong>Verified request</strong><div className="plan-line">

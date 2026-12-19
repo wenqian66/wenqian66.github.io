@@ -2,15 +2,16 @@ import { deploymentCommand } from "./DeploymentCommand";
 import { Plan } from "./Plan";
 import { Request } from "./Request";
 import { fromExportedRun } from "./requestEvidence";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import data from "../../data/offlineWalkthrough/runs.json";
 import { ContainerCommand } from "./ContainerCommand";
 import catalog from "../../data/offlineWalkthrough/simulation/catalog/runs.json";
 import simulations from "../../data/offlineWalkthrough/simulation/runs.json";
 import type { AssemblyTrace, CommandToken, ConfigItem, OutputFragment } from "../../data/configurationExamples";
-import { ConfigureExplorer } from "./ConfigureExplorer";
+import { ConfigureExplorer, type AssemblyPlayback } from "./ConfigureExplorer";
 import { WalkthroughHeader, type WalkthroughFacts } from "./WalkthroughHeader";
 import { StageNavigation } from "./StageNavigation";
+import { replayNodeText } from "./replayNode";
 
 type Scalar = string | number | boolean | null;
 type Change = { before: unknown; after: unknown; previously_present: boolean; present: boolean };
@@ -67,7 +68,7 @@ function show(value: unknown): string {
 }
 function Facts({ rows }: { rows: [string, unknown][] }) {
   return <dl className="grid gap-x-5 sm:grid-cols-2">{rows.map(([name, value]) => <div key={name} className="min-w-0 border-b border-line py-2">
-    <dt className="text-xs text-muted">{name}</dt><dd className="mt-1 break-words text-sm [overflow-wrap:anywhere]">{show(value)}</dd>
+    <dt className="text-xs text-muted">{name}</dt><dd className="mt-1 break-words text-sm [overflow-wrap:anywhere]">{replayNodeText(show(value))}</dd>
   </div>)}</dl>;
 }
 
@@ -109,7 +110,9 @@ function LegacyPlan({ run }: { run: Run }) {
   </div>;
 }
 
-function Configure({ run, reducedMotion, suppliedDocs }: { run: Run; reducedMotion: boolean; suppliedDocs?: Documents }) {
+function Configure({ run, reducedMotion, suppliedDocs, playback }: {
+  run: Run; reducedMotion: boolean; suppliedDocs?: Documents; playback?: AssemblyPlayback;
+}) {
   const c = run.configuration;
   const [docs, setDocs] = useState<Documents>();
   const [failed, setFailed] = useState(false);
@@ -133,11 +136,21 @@ function Configure({ run, reducedMotion, suppliedDocs }: { run: Run; reducedMoti
     else setFailed(true);
     return () => { current = false; };
   }, [hasValues, run.caseLabel, run.id, run.runId, run.simulation, suppliedDocs]);
+  const pauseAssembly = playback?.pause;
+  const assemblyPlaying = playback?.playing;
+  useEffect(() => {
+    if (failed && assemblyPlaying) pauseAssembly?.();
+  }, [failed, assemblyPlaying, pauseAssembly]);
   const trace = useMemo<AssemblyTrace>(() => ({
     id: run.id, context: run.request.context, evidence: "Recorded configuration · " + run.model.schema.engine_version,
     outcome: hasValues ? "Generated" : "CONFIG_NEEDS_REVIEW",
-    base: c.base, expert: c.expert, fragments: c.fragments, combinedArguments: c.combinedArguments,
-    finalPlan: c.finalPlan, yaml: docs?.yaml ?? null, recording: { source: c.source,
+    base: c.base.map(item => item.id === "node"
+      ? { ...item, value: replayNodeText(item.value), representation: replayNodeText(item.representation) } : item),
+    expert: c.expert, fragments: c.fragments.map(part => part.item === "node" && typeof part.value === "string"
+      ? { ...part, value: replayNodeText(part.value) } : part),
+    combinedArguments: c.combinedArguments,
+    finalPlan: c.finalPlan && { ...c.finalPlan, node: replayNodeText(c.finalPlan.node) },
+    yaml: docs?.yaml ?? null, recording: { source: c.source,
       zeroEvidence: c.zeroEvidence, command: c.command, highlights: changedTokens(run),
       summary: c.zeroEvidence ? "No extra flags required" : c.status === "needs-review" || c.expert.some(item => item.disposition === "Accepted") ? c.summary : c.validationRan ? "No additions needed." : "Proposal not generated.",
       manifest: docs?.manifest ?? null, commandFragments: c.commandFragments,
@@ -149,11 +162,12 @@ function Configure({ run, reducedMotion, suppliedDocs }: { run: Run; reducedMoti
         .flatMap(([key, delta]) => delta ? [key + " · " + (delta.previously_present ? show(delta.before) : "Absent") + " → " + show(delta.after)] : [])] })) },
   }), [run, c, docs, hasValues]);
   if (hasValues && !docs) return <p role="status">{failed ? "The recorded document could not be opened." : "Opening recorded documents…"}</p>;
-  return <div>{run.request.intended_features.length > 0 && <p className="mb-3 text-sm">
-    <strong>Requested feature</strong> · {run.request.feature_request ?? run.request.intended_features.join(", ")}</p>}
-    <Precision run={run} />
+  const feature = run.request.intended_features.length > 0
+    ? run.request.feature_request ?? run.request.intended_features.join(", ") : undefined;
+  return <div>{!playback && feature && <p className="mb-3 text-sm"><strong>Requested feature</strong> · {feature}</p>}
+    {!playback && <Precision run={run} />}
     {run.status === "CONFIG_NEEDS_REVIEW" && <p className="my-3 rounded bg-warn-soft p-3 text-sm"><strong>Configure needs review.</strong> {run.reason}</p>}
-    <ConfigureExplorer reducedMotion={reducedMotion} trace={trace} />
+    <ConfigureExplorer reducedMotion={reducedMotion} trace={trace} playback={playback} requestedFeature={playback ? feature : undefined} />
     <details className={panel + " mt-4"}><summary className="cursor-pointer text-sm font-medium">Expert evidence and merge</summary>
       <p className="mt-2 text-sm">{c.summary}</p>
       {run.simulation?.review.map(row => <div key={row.condition} className="mt-3 border-t border-line pt-2 text-sm">
@@ -220,10 +234,12 @@ function ApplyStage({ run, stage }: { run: Run; stage: number }) {
 
 export function OfflineWalkthrough({ run, selector, documents }: { run: Run; selector: ReactNode; documents?: Documents }) {
   const [stage, setStage] = useState(0);
-  const [playing, setPlaying] = useState(false);
+  const [playback, setPlayback] = useState<"stopped" | "assembly" | "walkthrough">("stopped");
   const [reducedMotion, setReducedMotion] = useState(false);
   const blocked = run.statuses.indexOf("Blocked");
   const end = blocked >= 0 ? blocked : stageNames.length - 1;
+  const playing = playback !== "stopped";
+  const configurePlayback = stage === 2 && Boolean(run.caseLabel) && run.statuses[stage] !== "Not reached";
   useEffect(() => {
     const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     if (!mq) return;
@@ -232,26 +248,36 @@ export function OfflineWalkthrough({ run, selector, documents }: { run: Run; sel
     return () => mq.removeEventListener?.("change", update);
   }, []);
   useEffect(() => {
-    if (!playing) return;
-    if (stage >= end) { setPlaying(false); return; }
+    if (playback !== "walkthrough" || configurePlayback) return;
+    if (stage >= end) { setPlayback("stopped"); return; }
     const timer = window.setTimeout(() => setStage(s => s + 1), reducedMotion ? 0 : 1100);
     return () => window.clearTimeout(timer);
-  }, [playing, stage, end, reducedMotion]);
-  const select = (i: number) => { setPlaying(false); setStage(i); };
+  }, [playback, configurePlayback, stage, end, reducedMotion]);
+  const select = (i: number) => {
+    if (i === stage && configurePlayback) return;
+    setPlayback(i === 2 && run.caseLabel && run.statuses[i] !== "Not reached" ? "assembly" : "stopped");
+    setStage(i);
+  };
+  const pause = useCallback(() => setPlayback("stopped"), []);
+  const playAssembly = useCallback(() => setPlayback("assembly"), []);
+  const finishAssembly = useCallback(() => {
+    if (playback === "walkthrough" && stage < end) setStage(stage + 1);
+    else pause();
+  }, [playback, stage, end, pause]);
   const statuses = run.statuses.map(value => statusLabels[value] ?? value);
   const status = statuses[stage];
   return <div>
     {run.configuration.source === "test_fixture" && <p className="mb-2 font-medium">Success layout test fixture</p>}
     <WalkthroughHeader facts={runFacts(run)} selector={selector} command={deploymentCommand(fromExportedRun(run))}
-      onReplay={() => { setStage(0); setPlaying(true); }} />
+      onReplay={() => { setStage(0); setPlayback("walkthrough"); }} />
     <section className="mt-8"><div className="flex flex-wrap items-end justify-between gap-2"><h2 className="text-xl font-semibold">{run.request.deploy ? "Deployment stages" : "Planning stages"}</h2>
       <span className="text-xs text-muted" aria-live="polite">Playback {playing ? "playing" : "stopped"}</span></div>
       <StageNavigation stages={stageNames.map((label, i) => ({ id: label, label, status: statuses[i],
         style: (i === stage ? "ring-2 ring-accent " : "") + (run.statuses[i] === "Blocked" ? "border-warn bg-warn-soft text-warn" : "border-line bg-panel") }))}
         selected={stage} onSelect={select} />
       <div className="mt-4 flex flex-wrap gap-2" aria-label="Playback controls">
-        <button type="button" className={btn} disabled={!playing} onClick={() => setPlaying(false)}>Pause</button>
-        <button type="button" className={btn} disabled={playing || stage >= end} onClick={() => setPlaying(true)}>Resume</button>
+        <button type="button" className={btn} disabled={!playing} onClick={pause}>Pause</button>
+        <button type="button" className={btn} disabled={playback === "walkthrough" || stage >= end} onClick={() => setPlayback("walkthrough")}>Resume</button>
         <button type="button" className={btn} disabled={!stage} onClick={() => select(stage - 1)}>Previous stage</button>
         <button type="button" className={btn} disabled={stage === 5} onClick={() => select(stage + 1)}>Next stage</button>
         <button type="button" className={btn} onClick={() => select(0)}>Restart</button>
@@ -262,7 +288,8 @@ export function OfflineWalkthrough({ run, selector, documents }: { run: Run; sel
         <span className="rounded border border-line bg-panel px-2 py-1 text-xs">{status}</span></header>
       {status === "Not reached" ? <p className={panel}>Not reached. The run stopped at {stageNames[blocked]}.</p> :
         stage === 0 ? <RecordedRequest run={run} reducedMotion={reducedMotion} /> : stage === 1 ? (run.caseLabel ? <Plan key={run.runId} run={run} /> : <LegacyPlan run={run} />) :
-        stage === 2 ? <Configure run={run} reducedMotion={reducedMotion} suppliedDocs={documents} /> :
+        stage === 2 ? <Configure run={run} reducedMotion={reducedMotion} suppliedDocs={documents}
+          playback={configurePlayback ? { playing, advance: playback === "walkthrough", play: playAssembly, pause, finish: finishAssembly } : undefined} /> :
         run.simulation ? <ApplyStage run={run} stage={stage} /> :
         <p className={panel}>{["Deployment approval", "Deployment", "Runtime verification"][stage - 3]} · {status}.</p>}
     </section>

@@ -8,6 +8,7 @@ interface Props {
   selected: string | null;
   settled: boolean;
   reducedMotion: boolean;
+  requestedFeature?: string;
   onSelect: (id: string) => void;
 }
 interface Trace { key: string; d: string }
@@ -52,7 +53,7 @@ function endpoints(root: HTMLElement, edge: Edge) {
   };
 }
 
-export function ConfigurationCanvas({ example, step, selected, settled, reducedMotion, onSelect }: Props) {
+export function ConfigurationCanvas({ example, step, selected, settled, reducedMotion, requestedFeature, onSelect }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const travel = useRef<HTMLDivElement>(null);
   const [paths, setPaths] = useState<Trace[]>([]);
@@ -167,6 +168,7 @@ export function ConfigurationCanvas({ example, step, selected, settled, reducedM
     <div className="assembly-travel" ref={travel} aria-hidden="true" />
     <section className="assembly-inputs" aria-label="Configuration inputs">
       <header className="assembly-section-title"><h4>Inputs</h4></header>
+      {requestedFeature && <div><h5 className="assembly-label">Requested feature</h5><p className="assembly-note">{requestedFeature}</p></div>}
       <h5 className="assembly-label">Expert proposal</h5>
       {example.recording && <p className="assembly-note">{example.recording.source === "codex_offline" ? "Codex offline proposal" :
         example.recording.source === "codex_cli" ? "Codex CLI proposal" :

@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import DeploymentWalkthrough from "../DeploymentWalkthrough";
 import fixtures from "./__fixtures__/successfulApply.json";
 import { catalogRuns, offlineRuns, simulatedRuns, OfflineWalkthrough, type Run } from "./OfflineWalkthrough";
 import { ReproductionCommand } from "./WalkthroughHeader";
 import { recordedScenario } from "../../data/recordedDeployment";
+import basicDocuments from "../../data/offlineWalkthrough/simulation/catalog/documents/qwen25-expanded.json";
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers(); });
 beforeEach(() => {
@@ -20,6 +21,9 @@ function card() { return screen.getByLabelText("Run facts"); }
 function stage(name: string) {
   const nav = within(screen.getByRole("list", { name: "Deployment stages" }));
   fireEvent.click(nav.getByRole("button", { name: new RegExp(name) }));
+}
+async function openYaml() {
+  fireEvent.click(await screen.findByRole("button", { name: "YAML generation" }));
 }
 
 it("selects Basic for each model and synchronizes all six stages with the selected attempt", () => {
@@ -48,6 +52,10 @@ it("selects Basic for each model and synchronizes all six stages with the select
         stage(name);
         const region = screen.getByRole("region", {name});
         if (name === "Request") expect(region.querySelector("blockquote")?.textContent).toBe(requestText);
+        if (name === "Approve") {
+          expect(within(region).getByText("dsrs-naboo-worker-a100-04", { selector: "dd" })).toBeTruthy();
+          expect(region.textContent).not.toContain("offline-a100-node");
+        }
         expect(run.status).toBe("READY");
         expect(region.querySelector("header > span")?.textContent).toBe(labels[index]);
         const current = screen.getByRole("list", { name: "Deployment stages" }).querySelector('[aria-current="step"]');
@@ -126,6 +134,7 @@ it("traces both required automatic-choice settings from checked proposals to the
     expect(command).toContain(token);
   }
   stage("Configure");
+  await openYaml();
   await screen.findByLabelText("Generated YAML document");
   for (const token of ["--enable-auto-tool-choice", "--tool-call-parser=hermes"]) {
     const inputs = within(screen.getByLabelText("Configuration inputs"));
@@ -172,6 +181,7 @@ it.each(fixtures)("renders approval, installed command and bounded response for 
     : run.caseLabel === "FP16 runtime" ? ['"--dtype=float16"'] : [];
   for (const [name, title] of [["Configure", "Rendered container command"], ["Approve", "Approved container command"], ["Deploy", "Installed container command"]]) {
     stage(name);
+    if (name === "Configure") await openYaml();
     const command = await screen.findByRole("region", {name: title});
     expect(command.querySelector("code")?.textContent).toBe(expected);
     expect([...command.querySelectorAll("mark")].map(m => m.textContent)).toEqual(highlights);
@@ -182,4 +192,66 @@ it.each(fixtures)("renders approval, installed command and bounded response for 
   const response = screen.getByText("Response detail").closest("details")!;
   fireEvent.click(within(response).getByText("Response detail"));
   expect(JSON.parse(response.querySelector("pre")!.textContent!)).toEqual(run.simulation!.success!.response);
+});
+
+it("replays Configure from Inputs when opened directly and stays at the generated YAML", () => {
+  vi.useFakeTimers();
+  render(<OfflineWalkthrough run={catalogRuns[0]} documents={basicDocuments} selector={null} />);
+  const tick = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+  stage("Configure");
+  const configure = within(screen.getByRole("region", { name: "Configure" }));
+  expect(configure.getByText(/Initial DeployPlan.*Helm values.*Kubernetes manifest/)).toBeTruthy();
+  expect(configure.getByRole("status").textContent).toContain("Step 1 of 5. Inputs.");
+  expect(configure.queryByLabelText("Generated YAML document")).toBeNull();
+  for (let step = 2; step <= 5; step++) {
+    tick(2000);
+    expect(configure.getByRole("status").textContent).toContain("Step " + step + " of 5");
+  }
+  tick(4000);
+  const yaml = within(configure.getByLabelText("Generated YAML document"));
+  const inputs = within(configure.getByLabelText("Configuration inputs"));
+  fireEvent.click(inputs.getByRole("button", { name: /Node.*dsrs-naboo-worker-a100-04/ }));
+  expect(yaml.getByRole("button", { name: /nodeName.*dsrs-naboo-worker-a100-04/, pressed: true }).textContent)
+    .toBe("dsrs-naboo-worker-a100-04");
+  const output = within(configure.getByRole("group", { name: "Output document" }));
+  fireEvent.click(output.getByRole("button", { name: "Manifest" }));
+  expect(configure.getByLabelText("Rendered manifest document").textContent).toContain("kubernetes.io/hostname: dsrs-naboo-worker-a100-04");
+  expect(configure.getByRole("button", { name: "Replay assembly" })).toBeTruthy();
+  expect(screen.getByRole("region", { name: "Configure" }).textContent).not.toContain("offline-a100-node");
+  fireEvent.click(output.getByRole("button", { name: "Values" }));
+  fireEvent.click(configure.getByRole("button", { name: "Replay assembly" }));
+  expect(configure.getByRole("status").textContent).toContain("Step 1 of 5");
+  expect(configure.queryByLabelText("Generated YAML document")).toBeNull();
+  stage("Approve");
+  tick(4000);
+  expect(screen.getByRole("region", { name: "Approve" })).toBeTruthy();
+});
+
+it("lets whole deployment playback wait for assembly and pause it at the current step", () => {
+  vi.useFakeTimers();
+  render(<OfflineWalkthrough run={catalogRuns[0]} documents={basicDocuments} selector={null} />);
+  const tick = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+  const controls = within(screen.getByLabelText("Playback controls"));
+  fireEvent.click(screen.getByRole("button", { name: "Replay deployment" }));
+  tick(1100);
+  expect(screen.getByRole("region", { name: "Plan" })).toBeTruthy();
+  tick(1100);
+  const configure = within(screen.getByRole("region", { name: "Configure" }));
+  expect(configure.getByRole("status").textContent).toContain("Step 1 of 5");
+  tick(2000);
+  fireEvent.click(controls.getByRole("button", { name: "Pause" }));
+  tick(6000);
+  expect(configure.getByRole("status").textContent).toContain("Step 2 of 5");
+  fireEvent.click(controls.getByRole("button", { name: "Resume" }));
+  for (let step = 3; step <= 5; step++) {
+    tick(2000);
+    expect(configure.getByRole("status").textContent).toContain("Step " + step + " of 5");
+  }
+  expect(configure.getByLabelText("Generated YAML document")).toBeTruthy();
+  tick(2000);
+  expect(screen.getByRole("region", { name: "Approve" })).toBeTruthy();
+  tick(1100);
+  expect(screen.getByRole("region", { name: "Deploy" })).toBeTruthy();
+  tick(1100);
+  expect(screen.getByRole("region", { name: "Verify" })).toBeTruthy();
 });

@@ -3,6 +3,8 @@
   display: flex; flex-wrap: wrap; align-items: center; gap: .5rem;
 }
 .assembly-controls { align-items: end; gap: .75rem; }
+.assembly-handoff { align-self: center; color: var(--color-muted); }
+.assembly-handoff span { margin-inline: .25rem; }
 .assembly-controls label { display: grid; gap: .25rem; color: var(--color-muted); font-size: .75rem; }
 .assembly-controls select, .assembly-actions button {
   border: 1px solid var(--color-line); border-radius: .375rem; padding: .45rem .65rem;

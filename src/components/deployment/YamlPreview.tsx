@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { AssemblyTrace } from "../../data/configurationExamples";
+import { replayNodeText } from "./replayNode";
 
 interface Props {
   example: AssemblyTrace;
@@ -41,15 +42,17 @@ export function YamlPreview({ example, generated, blocked, selected, onSelect }:
           const number = index + 1;
           const fragment = fragments.find(part => part.line === number);
           const origin = example.expert.some(item => item.id === fragment?.item) ? "Expert" : "Base";
+          // Apply the display name after slicing at the recorded offsets.
+          const value = fragment ? replayNodeText(line.slice(fragment.start, fragment.end)) : "";
           return <div key={number} className="yaml-line" data-comment={line.startsWith("#")}>
             <span className="yaml-number" aria-hidden="true">{number}</span>
             <span aria-hidden="true" className="yaml-owner" data-origin={origin}>{fragment ? origin : ""}</span>
-            <code>{fragment ? <>{line.slice(0, fragment.start)}<button type="button"
+            <code>{fragment ? <>{replayNodeText(line.slice(0, fragment.start))}<button type="button"
               data-anchor={"yaml/" + fragment.id} data-origin={origin}
               data-muted={Boolean(selected && selected !== fragment.item)}
-              aria-label={fragment.id + ", " + line.slice(fragment.start, fragment.end) + ", " + origin}
+              aria-label={fragment.id + ", " + value + ", " + origin}
               aria-pressed={selected === fragment.item}
-              onClick={() => onSelect(fragment.item)}>{line.slice(fragment.start, fragment.end)}</button>{line.slice(fragment.end)}</> : line}</code>
+              onClick={() => onSelect(fragment.item)}>{value}</button>{replayNodeText(line.slice(fragment.end))}</> : replayNodeText(line)}</code>
           </div>;
         })}
       </div>
